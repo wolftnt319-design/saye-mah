@@ -19,8 +19,8 @@
     },
     {
       kw: ['امنیت پیام', 'رمزنگاری', 'رمز نگاری', 'رمزگذاری', 'encrypt', 'aes', 'e2ee', 'امن', 'security of messages', 'secure'],
-      fa: 'پیام‌ها با AES-GCM-256 در مرورگر خودت رمزنگاری می‌شوند و کلید از رمز عبورت با PBKDF2 ساخته می‌شود؛ کلید فقط در همان تب نگه داشته می‌شود.\nرمز عبور با PBKDF2-SHA256 و ۲۱۰٬۰۰۰ دور هش می‌شود و هیچ‌وقت به‌صورت ساده ذخیره نمی‌شود.\nنشست ۲۴ ساعته با توکن تصادفی ۲۵۶ بیتی است و خروجی‌ها ضد XSS پاک‌سازی می‌شوند.',
-      en: 'Messages are AES-GCM-256 encrypted inside your browser; the key is derived from your password with PBKDF2 and lives only in the current tab.\nPasswords are hashed with PBKDF2-SHA256 (210,000 rounds) and never stored in plain text.\nSessions last 24h with a random 256-bit token, and all output is XSS-escaped.'
+      fa: 'پیام‌ها با AES-GCM-256 در مرورگر خودت رمزنگاری می‌شوند و کلید از رمز عبورت با PBKDF2 ساخته می‌شود؛ کلید فقط در همان تب نگه داشته می‌شود.\nرمز عبور با PBKDF2-SHA256 و ۶۰۰٬۰۰۰ دور هش می‌شود و هیچ‌وقت به‌صورت ساده ذخیره نمی‌شود.\nنشست ۲۴ ساعته با توکن تصادفی ۲۵۶ بیتی است و خروجی‌ها ضد XSS پاک‌سازی می‌شوند.',
+      en: 'Messages are AES-GCM-256 encrypted inside your browser; the key is derived from your password with PBKDF2 and lives only in the current tab.\nPasswords are hashed with PBKDF2-SHA256 (600,000 rounds) and never stored in plain text.\nSessions last 24h with a random 256-bit token, and all output is XSS-escaped.'
     },
     {
       kw: ['اسکنر', 'scanner', 'qr', 'اسکن', 'scan', 'امنیت سایت', 'https', 'ssl', 'csp'],
@@ -69,8 +69,8 @@
     },
     {
       kw: ['تم', 'theme', 'تاریک', 'روشن', 'dark', 'light', 'بنفش', 'violet', 'ظاهر'],
-      fa: 'سه تم داری: ماه تاریک، بنفش کهکشانی و روشن شیشه‌ای — از منوی انتخاب تم در نوار بالا. انتخاب در مرورگرت ذخیره می‌شود.',
-      en: 'There are three themes: moon dark, cosmic violet and glass light — pick one from the theme menu in the top bar. Your choice is saved in the browser.'
+      fa: 'دو تم داری: ماه تاریک و بنفش کهکشانی — از منوی انتخاب تم در نوار بالا. انتخاب در مرورگرت ذخیره می‌شود.',
+      en: 'There are two themes: moon dark and cosmic violet — pick one from the theme menu in the top bar. Your choice is saved in the browser.'
     },
     {
       kw: ['ایمیل جعلی', 'جعلی', 'فیک', 'fake', 'موقت', 'temporary', 'disposable', 'چند اکانت', 'multi'],
@@ -130,7 +130,11 @@
   }
 
   /* ---------- حالت آنلاین اختیاری ---------- */
+  // کلید Gemini کاربر است و فقط در localStorage همین مرورگر می‌ماند؛
+  // هرگز در کد یا مخزن قرار نمی‌گیرد. توجه: کلید در URL درخواست (پارامتر ?key=)
+  // ارسال می‌شود که محدودیت API گوگل است؛ در لاگ‌های سمت گوگل دیده می‌شود.
   function apiKey() { try { return localStorage.getItem(KEY_SLOT) || ''; } catch (e) { return ''; } }
+  const validKey = k => typeof k === 'string' && /^AIza[0-9A-Za-z_-]{10,}$/.test(k.trim());
   async function onlineAnswer(q) {
     const key = apiKey();
     if (!key) return null;
@@ -221,6 +225,7 @@
   if (saveBtn) saveBtn.addEventListener('click', () => {
     const v = (keyInput.value || '').trim();
     try {
+      if (v && !validKey(v)) { toast(t('ai.badKey', 'کلید معتبر به نظر نمی‌رسد (باید با AIza شروع شود).')); return; }
       if (v) { localStorage.setItem(KEY_SLOT, v); toast(t('ai.savedKey', '✓')); }
       else { localStorage.removeItem(KEY_SLOT); toast(t('ai.noKey', '✓')); }
     } catch (e) { toast(t('ai.fail', '—')); }

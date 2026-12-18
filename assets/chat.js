@@ -2,13 +2,18 @@
    سایه‌ی ماه — چت رمزنگاری‌شده + احراز هویت جیمیل (نسخه ۳)
    ------------------------------------------------------------
    امنیت:
-   • رمز عبور: PBKDF2-SHA256، ۲۱۰٬۰۰۰ دور + نمک تصادفی ۱۶ بایتی
-   • پیام‌ها: AES-GCM-256؛ کلید فقط در حافظه/sessionStorage همان تب
-   • نشست: توکن تصادفی ۲۵۶ بیتی، انقضای ۲۴ ساعت، بدون ذخیره‌ی رمز
-   • خروجی‌ها: Escape کامل (ضد XSS)
+   • رمز عبور: PBKDF2-SHA256، ۶۰۰٬۰۰۰ دور (توصیه‌ی OWASP) + نمک تصادفی ۱۶ بایتی
+   • پیام‌ها: AES-GCM-256؛ کلید فقط در sessionStorage همان تب (با بستن تب پاک می‌شود)
+   • نشست: در sessionStorage همان تب (نه localStorage) تا بین تب‌ها نشت نکند؛
+     انقضای ۲۴ ساعت و اعتبارسنجی شکل داده
+   • ورود: قفل موقت بعد از ۵ تلاش ناموفق (فقط سمت کاربر؛ جایگزین بک‌اند نیست)
+   • خروجی‌ها: Escape کامل (ضد XSS) + اعتبارسنجی عددی رنگ آواتار
    • ضد جعل ایمیل: اعتبارسنجی سخت‌گیرانه + یکسان‌سازی نقطه/تگ
      + مسدودسازی ایمیل‌های تکراری و الگوهای جعلی
      + محدودیت تعداد حساب و فاصله‌ی زمانی روی هر دستگاه
+   ⚠️ محدودیت معماری: بدون بک‌اند، حساب‌ها و پیام‌ها روی همین مرورگر می‌مانند
+     و هر کسی با DevTools می‌تواند داده‌ی localStorage را ببیند/تغییر دهد.
+     برای احراز هویت واقعی، راهنمای Firebase در README و فایل firestore.rules را ببین.
    ============================================================ */
 (function () {
   'use strict';
@@ -17,16 +22,28 @@
   const t = (k, f) => (window.SM && SM.i18n ? SM.i18n.t(k, f) : (f || k));
   const enc = new TextEncoder(), dec = new TextDecoder();
 
-  const LS = { users: 'sm_users_v3', session: 'sm_session_v3', msgs: 'sm_msgs_v3' };
+  const LS = { users: 'sm_users_v3', msgs: 'sm_msgs_v3' };
+  // نشست و کلید رمزنگاری هر دو در sessionStorage همان تب‌اند (نه localStorage):
+  // با بستن تب پاک می‌شوند و بین تب‌ها/نشست‌های دیگر نشت نمی‌کنند.
+  const SS_SESSION = 'sm_session_v3';
   const KEY_SLOT = 'sm_key_v3';
   const RATE = { accounts: 'sm_reg_accounts', last: 'sm_reg_last' };
+  const LOCK = { fails: 'sm_login_fails', until: 'sm_login_until' };
   const SESSION_TTL = 24 * 60 * 60 * 1000;
   const MAX_MSG = 1000, COOLDOWN = 1200;
   const MAX_ACCOUNTS_PER_DEVICE = 3, REG_COOLDOWN = 60 * 1000;
+  const MAX_FAILS = 5, LOCK_MS = 60 * 1000, FAIL_WINDOW = 10 * 60 * 1000;
+  const PBKDF2_ITERS = 600000; // توصیه‌ی OWASP برای PBKDF2-HMAC-SHA256
   const ROOMS = ['public', 'team', 'ideas'];
 
   /* ---------------- رمزنگاری ---------------- */
-  const b64buf = b => btoa(String.fromCharCode.apply(null, new Uint8Array(b)));
+  // تبدیل بافر به base64 به‌صورت تکه‌تکه تا برای بافرهای بزرگ خطای پشته (stack) ندهد
+  const b64buf = b => {
+    const bytes = new Uint8Array(b);
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
   const bufB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
   function randBytes(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
@@ -34,7 +51,7 @@
     const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
     return crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iters, hash: 'SHA-256' }, key, 256);
   }
-  const hashPassword = async (pw, saltB64) => hex(await pbkdf2(pw, bufB64(saltB64), 210000));
+  const hashPassword = async (pw, saltB64) => hex(await pbkdf2(pw, bufB64(saltB64), PBKDF2_ITERS));
   async function msgKey(pw, saltB64) {
     const bits = await pbkdf2(pw + '::sm-chat-key', bufB64(saltB64), 100000);
     return crypto.subtle.importKey('raw', bits, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
@@ -117,13 +134,20 @@
   function showErr(msg) { const e = $('#authErr'); if (!e) return; e.textContent = msg; e.style.display = 'block'; }
   function hideErr() { const e = $('#authErr'); if (e) e.style.display = 'none'; }
 
-  /* ---------------- نشست ---------------- */
+  /* ---------------- نشست (sessionStorage همان تب) ---------------- */
   let current = null;
   function session() {
-    const s = store.get(LS.session, null);
-    if (!s || !s.exp || Date.now() > s.exp) { try { localStorage.removeItem(LS.session); } catch (e) {} return null; }
+    let s = null;
+    try { const v = sessionStorage.getItem(SS_SESSION); s = v ? JSON.parse(v) : null; } catch (e) { s = null; }
+    // اعتبارسنجی شکل: exp باید عدد محدود باشد، وگرنه نشست دست‌کاری‌شده هرگز منقضی نمی‌شود
+    if (!s || typeof s.exp !== 'number' || !isFinite(s.exp) || Date.now() > s.exp || typeof s.gmail !== 'string') {
+      try { sessionStorage.removeItem(SS_SESSION); } catch (e) {}
+      return null;
+    }
     return s;
   }
+  function saveSession(s) { try { sessionStorage.setItem(SS_SESSION, JSON.stringify(s)); } catch (e) {} }
+  function clearSession() { try { sessionStorage.removeItem(SS_SESSION); sessionStorage.removeItem(KEY_SLOT); } catch (e) {} }
   async function saveKey(key) {
     const raw = await crypto.subtle.exportKey('raw', key);
     try { sessionStorage.setItem(KEY_SLOT, b64buf(raw)); } catch (e) {}
@@ -132,24 +156,43 @@
     const s = session(); if (!s) return;
     const users = getUsers();
     const u = users[s.key] || users[s.gmail];
-    if (!u) return;
+    if (!u) { clearSession(); return; }
     let raw = null;
     try { raw = sessionStorage.getItem(KEY_SLOT); } catch (e) {}
     if (!raw) { // بدون کلید، نشست قبلی پاک می‌شود تا کاربر تمیز وارد شود
-      try { localStorage.removeItem(LS.session); } catch (e) {}
+      clearSession();
       return;
     }
-    const key = await crypto.subtle.importKey('raw', bufB64(raw), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    let key;
+    try {
+      key = await crypto.subtle.importKey('raw', bufB64(raw), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    } catch (e) { clearSession(); return; }
     current = { user: u, key };
     renderAll();
   }
   function logout() {
-    try { localStorage.removeItem(LS.session); sessionStorage.removeItem(KEY_SLOT); } catch (e) {}
+    clearSession();
     current = null; hideErr();
     const mi = $('#msgInput'); if (mi) mi.value = '';
+    const pw = $('#password'); if (pw) pw.value = '';
     renderAll();
     toast(t('cp.logoutDone', '👋 خارج شدی.'));
   }
+
+  /* ---------------- قفل ورود (سمت کاربر؛ جایگزین بک‌اند نیست) ---------------- */
+  function lockState() {
+    const until = store.num(LOCK.until, 0);
+    if (until && Date.now() < until) return { locked: true, sec: Math.ceil((until - Date.now()) / 1000) };
+    return { locked: false, sec: 0 };
+  }
+  function noteFail() {
+    const now = Date.now();
+    const arr = store.get(LOCK.fails, []).filter(x => typeof x === 'number' && now - x < FAIL_WINDOW);
+    arr.push(now);
+    store.set(LOCK.fails, arr);
+    if (arr.length >= MAX_FAILS) store.numSet(LOCK.until, now + LOCK_MS);
+  }
+  function noteSuccess() { store.set(LOCK.fails, []); store.numSet(LOCK.until, 0); }
 
   /* ---------------- ثبت‌نام / ورود ---------------- */
   let mode = 'login';
@@ -171,7 +214,7 @@
     const name = ($('#name').value || '').trim();
     const gmail = ($('#gmail').value || '').trim().toLowerCase();
     const pw = ($('#password').value || '');
-    if (name.length < 2) return showErr('نام نمایشی باید حداقل ۲ حرف باشد.');
+    if (name.length < 2 || name.length > 40) return showErr('نام نمایشی باید بین ۲ تا ۴۰ حرف باشد.');
     const issue = emailIssue(gmail);
     if (issue) return showErr(emailErrorMsg(issue));
 
@@ -211,26 +254,33 @@
     gmail = String(gmail || '').trim().toLowerCase();
     const issue = emailIssue(gmail);
     if (issue) return showErr(emailErrorMsg(issue));
+    const lock = lockState();
+    if (lock.locked) return showErr('به‌خاطر تلاش‌های ناموفق، ' + lock.sec + ' ثانیه صبر کن و دوباره تلاش کن.');
     const users = getUsers();
     const k = Object.keys(users).find(x => emailKey(users[x].gmail) === emailKey(gmail));
-    if (!k) return showErr('حسابی با این جیمیل پیدا نشد؛ اول ثبت‌نام کن.');
+    if (!k) { noteFail(); return showErr('حسابی با این جیمیل پیدا نشد؛ اول ثبت‌نام کن.'); }
     const u = users[k];
     const hash = await hashPassword(pw || '', u.salt);
-    if (hash !== u.hash) return showErr('رمز عبور اشتباه است.');
+    if (hash !== u.hash) { noteFail(); return showErr('رمز عبور اشتباه است.'); }
+    noteSuccess();
     u.lastLogin = Date.now();
     users[k] = u; saveUsers(users);
 
     const key = await msgKey(pw, u.salt);
     await saveKey(key);
-    store.set(LS.session, { gmail: u.gmail, key: k, exp: Date.now() + SESSION_TTL, token: hex(randBytes(32)) });
+    saveSession({ gmail: u.gmail, key: k, exp: Date.now() + SESSION_TTL, token: hex(randBytes(32)) });
     current = { user: u, key };
     hideErr();
+    const pwEl = $('#password'); if (pwEl) pwEl.value = ''; // رمز در DOM نماند
     if (!fresh) toast('👋 خوش برگشتی ' + u.name + '!');
     renderAll();
   }
 
   /* ---------------- رندر ---------------- */
   const initials = n => (String(n || '').trim().slice(0, 2) || '🌙');
+  // رنگ آواتار از داده‌ی ذخیره‌شده می‌آید و داخل style قرار می‌گیرد؛
+  // حتماً به عدد ۰ تا ۳۵۹ محدود شود تا تزریق CSS از طریق localStorage ممکن نباشد.
+  const safeColor = c => { const n = Number(c); return isFinite(n) ? ((Math.round(n) % 360) + 360) % 360 : 210; };
   function renderAll() {
     const gate = $('#authGate'), app = $('#chatApp'), side = $('#profilePanel'), top = $('#chatTop');
     if (current) {
@@ -242,7 +292,8 @@
       const av = $('#pAvatar');
       if (av) {
         av.textContent = initials(u.name);
-        av.style.background = `linear-gradient(135deg,hsl(${u.color},85%,58%),hsl(${(u.color + 60) % 360},85%,52%))`;
+        const col = safeColor(u.color);
+        av.style.background = `linear-gradient(135deg,hsl(${col},85%,58%),hsl(${(col + 60) % 360},85%,52%))`;
       }
       $('#pName').textContent = u.name;
       $('#pGmail').textContent = u.gmail;
@@ -265,8 +316,9 @@
     const users = Object.values(getUsers()).sort((a, b) => b.lastLogin - a.lastLogin);
     box.innerHTML = users.map(u => {
       const mine = emailKey(u.gmail) === emailKey(current.user.gmail);
+      const col = safeColor(u.color);
       return `<div class="user-row">
-        <div class="avatar sm" style="background:linear-gradient(135deg,hsl(${u.color},85%,58%),hsl(${(u.color + 60) % 360},85%,52%))">${esc(initials(u.name))}</div>
+        <div class="avatar sm" style="background:linear-gradient(135deg,hsl(${col},85%,58%),hsl(${(col + 60) % 360},85%,52%))">${esc(initials(u.name))}</div>
         <div style="flex:1;min-width:0"><div class="nm">${esc(u.name)} ${mine ? `<span style="color:var(--cyan);font-size:.68rem">${esc(t('cp.you', '(شما)'))}</span>` : ''}</div>
         <div class="em">${esc(u.gmail)}</div></div>
         <span class="online-dot" title="online"></span></div>`;

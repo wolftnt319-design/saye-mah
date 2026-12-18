@@ -92,6 +92,7 @@
     'st.fields': ['حوزه‌ی تخصصی', 'Specialist areas'],
     'st.satisfaction': ['رضایت مشتریان', 'Client satisfaction'],
     'st.support': ['پاسخ‌گویی', 'Support'],
+    'st.supportNum': ['۲۴', '24'],
 
     'about.quote': ['«ما باور داریم امنیت یک محصول نیست؛ یک <span class="hl">فرهنگ</span> است. در سایه‌ی ماه هر خط کد با دقت نوشته می‌شود و هر پروژه، مثل نور ماه در دل شب، روشن و قابل اعتماد است.»',
                     '“Security is not a product — it is a <span class="hl">culture</span>. At Saye Mah every line of code is written with care, and every project stays clear and dependable, like moonlight in the dark.”'],
@@ -196,6 +197,7 @@
     'cp.undecryptable': ['🔒 [بازگشایی ناموفق — کلید این دستگاه در دسترس نیست]', '🔒 [Could not decrypt — this device has no key]'],
     'cp.logoutDone': ['👋 از حساب خارج شدی.', '👋 Signed out.'],
     'ct.fill': ['لطفاً نام و پیام را کامل کن.', 'Please fill in your name and message.'],
+    'cp.noCrypto': ['رمزنگاری مرورگر در دسترس نیست. صفحه باید با HTTPS باز شود (یا روی localhost اجرا شود).', 'Browser cryptography is unavailable. The page must be served over HTTPS (or from localhost).'],
     'cp.locked': ['برای امنیت، بعد از بستن تب باید دوباره وارد شوی.', 'For security, closing the tab requires signing in again.'],
 
     /* ---------- اسکنر ---------- */
@@ -207,7 +209,6 @@
     'sp.url': ['آدرس سایت (URL)', 'Website URL'],
     'sp.start': ['شروع اسکن', 'Start scan'],
     'sp.scanning': ['در حال اسکن...', 'Scanning...'],
-    'sp.self': ['خودمان را اسکن کن!', 'Scan us!'],
     'sp.camOn': ['روشن کردن دوربین', 'Start camera'],
     'sp.camOff': ['توقف', 'Stop'],
     'sp.privacy': ['ویدیو فقط روی دستگاه تو پردازش می‌شود و هیچ‌جا ارسال نمی‌شود.', 'Video is processed on your device only — never uploaded.'],
@@ -219,6 +220,18 @@
     'sp.verdict.good': ['عالی', 'Great'],
     'sp.verdict.mid': ['قابل قبول', 'Fair'],
     'sp.verdict.low': ['نیاز به بهبود', 'Needs work'],
+    'sp.howTitle': ['این اسکن واقعاً چطور کار می‌کند؟', 'How does this scan actually work?'],
+    'sp.how1': ['DNS واقعی دامنه (A، AAAA، TXT، SPF، DMARC) از Google/Cloudflare DNS-over-HTTPS خوانده می‌شود.', 'Real DNS records (A, AAAA, TXT, SPF, DMARC) are read via Google/Cloudflare DNS-over-HTTPS.'],
+    'sp.how2': ['اتصال واقعی HTTP(S) برقرار می‌شود؛ اگر سایت CORS نداشته باشد، فقط پاسخ سرور اثبات می‌شود.', 'A real HTTP(S) connection is made; without CORS only the server response itself is proven.'],
+    'sp.how3': ['هدرهای امنیتی واقعی (CSP، HSTS، X-Frame-Options…) وقتی خواندن مجاز باشد، و در غیر این صورت از Mozilla HTTP Observatory.', 'Real security headers when readable — otherwise from Mozilla HTTP Observatory.'],
+    'sp.how4': ['HTML واقعی صفحه (منابع http، iframe، target=_blank، SRI، on*) در صورت دسترسی — یا با پروکسی اختیاری — تحلیل می‌شود.', 'Real page HTML (http resources, iframes, target=_blank, SRI, on*) when accessible — or via the optional proxy.'],
+    'sp.proxyLabel': ['خواندن HTML سایت‌های بدون CORS با پروکسی عمومی (اختیاری)', 'Read HTML of CORS-blocked sites via a public proxy (optional)'],
+    'sp.proxyNote': ['اگر فعال باشد، فقط آدرس دامنه برای خواندن صفحه به سرویس allorigins ارسال می‌شود؛ برای تحلیل کامل‌تر HTML (CSP، منابع ناامن، SRI).', 'If enabled, only the domain URL is sent to allorigins to read the page, enabling deeper HTML analysis (CSP, insecure resources, SRI).'],
+    'sp.tip': ['با یا بدون www و با یا بدون https — هر شکلی بنویسی درست خوانده می‌شود.', 'With or without www and http(s) — we normalise it.'],
+    'sp.exampleLabel': ['نمونه‌ها:', 'Examples:'],
+    'sp.self': ['خودمان را اسکن کن!', 'Scan our own site!'],
+    'sp.copy': ['کپی گزارش', 'Copy report'],
+    'sp.download': ['دانلود JSON', 'Download JSON'],
     'sp.disclaimer': ['این اسکن سمت کاربر است و جایگزین تست نفوذ حرفه‌ای نیست.', 'This is a client-side check, not a professional penetration test.'],
     'sp.invalid': ['آدرس نامعتبر است', 'Invalid URL']
   };

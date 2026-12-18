@@ -5,7 +5,7 @@
      • صفحات (navigation): network-first با fallback از کش
      • فایل‌های ثابت (css/js/font/img): stale-while-revalidate
    ============================================================ */
-const VERSION = 'sm-v3.2.0';
+const VERSION = 'sm-v3.3.0';
 const CORE = `${VERSION}-core`;
 const RUNTIME = `${VERSION}-runtime`;
 

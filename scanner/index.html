@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>اسکنر امنیتی | سایه‌ی ماه</title>
 <meta name="description" content="اسکنر امنیتی سایه‌ی ماه — بررسی HTTPS، CSP، هدرهای امنیتی و گواهی SSL سایت‌ها + اسکنر کد QR با دوربین.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <meta property="og:type" content="website">
@@ -45,7 +45,7 @@
 </nav>
 
 <header class="scan-hero">
-  <img src="../images/scanner.jpg" alt="اسکنر امنیتی سایه‌ی ماه">
+  <img src="../images/scanner.jpg" alt="اسکنر امنیتی سایه‌ی ماه" width="1408" height="1408" decoding="async">
   <div class="scan-hero-body">
     <span class="badge"><span class="dot"></span><span data-i18n="sp.badge">اسکنر آنلاین — بدون ثبت‌نام</span></span>
     <h1 data-i18n="sp.title">اسکنر امنیتی سایه‌ی ماه</h1>
@@ -54,28 +54,48 @@
 </header>
 
 <main class="scan-main">
-  <div class="tabs scan-tabs" role="tablist">
-    <button type="button" data-tab="web" class="active" data-i18n="sp.tabWeb">🌐 اسکن امنیت سایت</button>
-    <button type="button" data-tab="qr" data-i18n="sp.tabQr">📷 اسکنر کد QR</button>
+  <div class="tabs scan-tabs" role="tablist" aria-label="نوع اسکن">
+    <button type="button" data-tab="web" role="tab" aria-selected="true" aria-controls="tab-web" class="active" data-i18n="sp.tabWeb">🌐 اسکن امنیت سایت</button>
+    <button type="button" data-tab="qr" role="tab" aria-selected="false" aria-controls="tab-qr" data-i18n="sp.tabQr">📷 اسکنر کد QR</button>
   </div>
 
-  <section id="tab-web" class="panel scan-panel">
+  <section id="tab-web" class="panel scan-panel" role="tabpanel">
     <div class="panel-body">
-      <form id="scanForm">
+      <form id="scanForm" novalidate>
         <label for="target" data-i18n="sp.url">آدرس سایت (URL)</label>
         <div class="scan-row">
-          <input type="url" id="target" placeholder="https://example.com" dir="ltr" required>
+          <input type="text" id="target" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="example.com یا www.example.com" dir="ltr" aria-describedby="targetHelp">
           <button type="submit" class="btn btn-primary" id="scanBtn">🔍 <span data-i18n="sp.start">شروع اسکن</span></button>
         </div>
-        <p class="note"><span data-i18n="sp.self">خودمان را اسکن کن!</span>
-          <button type="button" class="linklike mono" data-fill="https://wolftnt319-design.github.io/saye-mah/">wolftnt319-design.github.io/saye-mah</button>
-        </p>
+        <p class="note" id="targetHelp" data-i18n="sp.tip">با یا بدون www و با یا بدون https — هر شکلی بنویسی درست خوانده می‌شود.</p>
+        <label class="proxy-row">
+          <input type="checkbox" id="useProxy">
+          <span data-i18n="sp.proxyLabel">خواندن HTML سایت‌های بدون CORS با پروکسی عمومی (اختیاری)</span>
+        </label>
+        <p class="note" data-i18n="sp.proxyNote">اگر فعال باشد، فقط آدرس دامنه برای خواندن صفحه به سرویس allorigins ارسال می‌شود. برای تحلیل کامل‌تر HTML (CSP، منابع ناامن، SRI).</p>
+        <div class="examples">
+          <span data-i18n="sp.exampleLabel">نمونه‌ها:</span>
+          <button type="button" class="chip-btn" data-fill="example.com">example.com</button>
+          <button type="button" class="chip-btn" data-fill="www.wikipedia.org">www.wikipedia.org</button>
+          <button type="button" class="chip-btn" data-fill="github.com">github.com</button>
+          <button type="button" class="chip-btn" data-fill="https://wolftnt319-design.github.io/saye-mah/" data-i18n="sp.self">خودمان را اسکن کن!</button>
+        </div>
       </form>
+      <details class="how">
+        <summary data-i18n="sp.howTitle">این اسکن واقعاً چطور کار می‌کند؟</summary>
+        <ul class="how-list">
+          <li data-i18n="sp.how1">DNS واقعی دامنه (A، AAAA، TXT، SPF، DMARC) از Google/Cloudflare DNS-over-HTTPS خوانده می‌شود.</li>
+          <li data-i18n="sp.how2">اتصال واقعی HTTP(S) برقرار می‌شود؛ اگر سایت CORS نداشته باشد، فقط «پاسخ سرور» اثبات می‌شود.</li>
+          <li data-i18n="sp.how3">هدرهای امنیتی واقعی (CSP، HSTS، X-Frame-Options…) وقتی خواندن مجاز باشد، و در غیر این صورت از Mozilla HTTP Observatory گرفته می‌شوند.</li>
+          <li data-i18n="sp.how4">HTML واقعی صفحه (منابع http، iframe، target=_blank، SRI، on*) در صورت دسترسی — یا با پروکسی اختیاری — تحلیل می‌شود.</li>
+        </ul>
+      </details>
       <div id="scanResult" style="margin-top:20px"></div>
     </div>
   </section>
 
-  <section id="tab-qr" class="panel scan-panel" style="display:none">
+  <section id="tab-qr" class="panel scan-panel" role="tabpanel" style="display:none">
     <div class="panel-body" style="text-align:center">
       <p style="color:var(--muted);font-size:.9rem" data-i18n="sp.qrHint">دوربین را روشن کن و کد QR را جلوی آن بگیر.</p>
       <div class="qr-wrap">
@@ -100,6 +120,7 @@
   </div>
 </footer>
 
+<noscript><p style="max-width:780px;margin:16px auto;padding:14px 18px;border:1px solid #fbbf24;border-radius:14px;color:#fbbf24;text-align:center">برای کار کردن اسکنر باید JavaScript فعال باشد. / JavaScript is required for the scanner.</p></noscript>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/i18n.js" defer></script>

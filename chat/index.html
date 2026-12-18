@@ -24,7 +24,7 @@
 
 <div class="chat-page">
   <!-- نوار بالای صفحه‌ی چت -->
-  <div class="chat-top">
+  <header class="chat-top">
     <div class="chat-top-inner">
       <a href="../" class="btn btn-ghost btn-sm">← <span class="lbl" data-i18n="cp.back">بازگشت به سایت</span></a>
       <div class="title">
@@ -43,10 +43,10 @@
         <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
       </div>
     </div>
-  </div>
+  </header>
 
   <!-- بدنه‌ی چت -->
-  <div class="chat-wrap">
+  <main class="chat-wrap">
     <div class="chat-layout">
 
       <!-- ستون پروفایل و اعضا -->
@@ -85,16 +85,16 @@
       </aside>
 
       <!-- ستون گفت‌وگو -->
-      <main class="panel chat-main">
+      <section class="panel chat-main" aria-label="گفت‌وگو">
         <!-- ورود / ثبت‌نام -->
         <div class="auth-gate" id="authGate">
           <div class="big"><span class="logo-mark" style="width:92px;height:92px;margin:0 auto"><img src="../images/logo-badge.webp" alt="لوگوی سایه‌ی ماه" width="92" height="92"></span></div>
           <h2 data-i18n="cp.authTitle">ورود به چت</h2>
           <p class="sub" data-i18n="cp.authSub">با ایمیل جیمیل حساب بساز؛ پروفایل اختصاصی داشته باش.</p>
 
-          <div class="tabs" role="tablist">
-            <button type="button" data-mode="login" class="active" data-i18n="cp.loginTab">ورود</button>
-            <button type="button" data-mode="register" data-i18n="cp.registerTab">ثبت‌نام با جیمیل</button>
+          <div class="tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
+            <button type="button" data-mode="login" role="tab" aria-selected="true" class="active" data-i18n="cp.loginTab">ورود</button>
+            <button type="button" data-mode="register" role="tab" aria-selected="false" data-i18n="cp.registerTab">ثبت‌نام با جیمیل</button>
           </div>
 
           <form id="authForm" novalidate>
@@ -137,9 +137,9 @@
             <button class="btn btn-primary" id="sendBtn" data-i18n="cp.send">ارسال</button>
           </div>
         </div>
-      </main>
+      </section>
     </div>
-  </div>
+  </main>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>

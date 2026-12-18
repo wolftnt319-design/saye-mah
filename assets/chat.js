@@ -82,8 +82,14 @@
     if (/^(.)\1+$/.test(local.replace(/\./g, ''))) return 'fake';
     return null;
   }
-  // برای تشخیص تکراری: نقطه‌های جیمیل نادیده گرفته می‌شوند (a.b@gmail ≡ ab@gmail)
-  const emailKey = e => String(e || '').trim().toLowerCase().replace(/\./g, '');
+  // برای تشخیص تکراری: نقطه‌های بخش محلی جیمیل نادیده گرفته می‌شوند (a.b@gmail ≡ ab@gmail)
+  // دامنه دست‌نخورده می‌ماند تا کلید کاربر خوانا و درست باشد.
+  const emailKey = e => {
+    const s = String(e || '').trim().toLowerCase();
+    const at = s.lastIndexOf('@');
+    if (at < 1) return s.replace(/\./g, '');
+    return s.slice(0, at).replace(/\./g, '') + s.slice(at);
+  };
 
   function emailErrorMsg(code) {
     const m = {
@@ -149,7 +155,11 @@
   let mode = 'login';
   function setMode(m) {
     mode = m;
-    $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    $$('.tabs button').forEach(b => {
+      const on = b.dataset.mode === m;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
     const nf = $('#nameField'), name = $('#name'), submit = $('#authSubmit');
     if (nf) nf.style.display = m === 'register' ? 'block' : 'none';
     if (name) name.required = m === 'register';
@@ -165,22 +175,24 @@
     const issue = emailIssue(gmail);
     if (issue) return showErr(emailErrorMsg(issue));
 
+    if (pw.length < 8) return showErr('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+    if (strength(pw) < 2) return showErr('رمز عبور ضعیف است؛ حرف بزرگ، عدد یا نماد اضافه کن.');
+
+    // تکراری بودن پیش از محدودیت‌های دستگاه بررسی می‌شود تا پیام دقیق‌تری ببیند
+    const users = getUsers();
+    const key = emailKey(gmail);
+    if (users[key] || Object.values(users).some(u => emailKey(u.gmail) === key))
+      return showErr('این جیمیل قبلاً ثبت شده است؛ وارد شو.');
+
     // محدودیت دستگاه: تعداد حساب و فاصله‌ی زمانی
     const used = store.num(RATE.accounts, 0);
     if (used >= MAX_ACCOUNTS_PER_DEVICE)
       return showErr('روی این دستگاه حداکثر ' + MAX_ACCOUNTS_PER_DEVICE + ' حساب ساخته می‌شود. برای حساب جدید از دستگاه دیگری استفاده کن.');
     const last = store.num(RATE.last, 0);
     if (last && Date.now() - last < REG_COOLDOWN) {
-      const s = Math.ceil((REG_COOLDOWN - (Date.now() - last)) / 1000);
-      return showErr('برای جلوگیری از ثبت‌نام انبوه، ' + s + ' ثانیه صبر کن.');
+      const sec = Math.ceil((REG_COOLDOWN - (Date.now() - last)) / 1000);
+      return showErr('برای جلوگیری از ثبت‌نام انبوه، ' + sec + ' ثانیه صبر کن.');
     }
-    if (pw.length < 8) return showErr('رمز عبور باید حداقل ۸ کاراکتر باشد.');
-    if (strength(pw) < 2) return showErr('رمز عبور ضعیف است؛ حرف بزرگ، عدد یا نماد اضافه کن.');
-
-    const users = getUsers();
-    const key = emailKey(gmail);
-    if (users[key] || Object.values(users).some(u => emailKey(u.gmail) === key))
-      return showErr('این جیمیل قبلاً ثبت شده است؛ وارد شو.');
 
     const salt = b64buf(randBytes(16));
     const hash = await hashPassword(pw, salt);

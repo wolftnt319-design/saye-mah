@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>چت رمزنگاری‌شده | سایه‌ی ماه</title>
+<meta name="description" content="چت رمزنگاری‌شده‌ی سایه‌ی ماه — ثبت‌نام با جیمیل، پروفایل اختصاصی و پیام‌های AES-GCM-256.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<div class="chat-page">
+  <!-- نوار بالای صفحه‌ی چت -->
+  <div class="chat-top">
+    <div class="chat-top-inner">
+      <a href="../" class="btn btn-ghost btn-sm">← <span class="lbl" data-i18n="cp.back">بازگشت به سایت</span></a>
+      <div class="title">
+        <span class="avatar sm">🌙</span>
+        <span>
+          <span data-i18n="cp.title">چت سایه‌ی ماه</span>
+          <small data-i18n="cp.sub">گفت‌وگوی رمزنگاری‌شده برای اعضای تیم و مهمان‌ها</small>
+        </span>
+      </div>
+      <div class="nav-actions">
+        <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
+          <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
+          <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
+          <option value="light" data-i18n="theme.light">☀️ روشن شیشه‌ای</option>
+        </select>
+        <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- بدنه‌ی چت -->
+  <div class="chat-wrap">
+    <div class="chat-layout">
+
+      <!-- ستون پروفایل و اعضا -->
+      <aside class="side" id="profilePanel" style="display:none" aria-label="پروفایل">
+        <div class="panel">
+          <div class="profile-card">
+            <div class="avatar" id="pAvatar">🌙</div>
+            <div class="profile-meta">
+              <b id="pName">—</b>
+              <span id="pGmail" dir="ltr">—</span>
+              <span style="color:var(--ok);font-size:.72rem"><span class="online-dot"></span> <span data-i18n="cp.online">آنلاین</span></span>
+            </div>
+          </div>
+          <div class="panel-body" style="padding-top:0">
+            <label for="pBio" data-i18n="cp.bio">درباره‌ی من</label>
+            <textarea id="pBio" maxlength="200" placeholder="یک جمله درباره‌ی خودت..." data-i18n-ph="cp.bioPh" style="min-height:74px"></textarea>
+            <button class="btn btn-ghost btn-sm btn-block" id="saveBio" style="margin-top:10px" data-i18n="cp.save">ذخیره‌ی پروفایل</button>
+            <div style="margin-top:14px">
+              <div class="stat-mini"><span data-i18n="cp.joined">عضویت از</span><b id="pJoined">—</b></div>
+              <div class="stat-mini"><span data-i18n="cp.last">آخرین ورود</span><b id="pLast">—</b></div>
+            </div>
+            <button class="btn btn-danger btn-sm btn-block" id="logoutBtn" style="margin-top:14px" data-i18n="cp.logout">خروج از حساب</button>
+            <p class="note" data-i18n="cp.sessionNote">نشست ۲۴ ساعته است و کلید رمزنگاری فقط در همین تب نگه داشته می‌شود.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="flex:0 0 auto">
+          <div class="panel-head">
+            <h3 data-i18n="cp.members">اعضا</h3>
+            <span class="badge" style="margin-inline-start:auto;font-size:.72rem;padding:4px 10px"><span class="dot"></span><span id="userCount">0</span></span>
+          </div>
+          <div class="panel-body" style="padding-top:12px">
+            <div class="users-list" id="usersList"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ستون گفت‌وگو -->
+      <main class="panel chat-main">
+        <!-- ورود / ثبت‌نام -->
+        <div class="auth-gate" id="authGate">
+          <div class="big">🌙</div>
+          <h2 data-i18n="cp.authTitle">ورود به چت</h2>
+          <p class="sub" data-i18n="cp.authSub">با ایمیل جیمیل حساب بساز؛ پروفایل اختصاصی داشته باش.</p>
+
+          <div class="tabs" role="tablist">
+            <button type="button" data-mode="login" class="active" data-i18n="cp.loginTab">ورود</button>
+            <button type="button" data-mode="register" data-i18n="cp.registerTab">ثبت‌نام با جیمیل</button>
+          </div>
+
+          <form id="authForm" novalidate>
+            <div id="nameField" style="display:none">
+              <label for="name" data-i18n="cp.name">نام نمایشی</label>
+              <input type="text" id="name" placeholder="مثلاً: علی رضایی" data-i18n-ph="cp.namePh" autocomplete="name" maxlength="40">
+            </div>
+            <label for="gmail" data-i18n="cp.gmail">ایمیل جیمیل</label>
+            <input type="email" id="gmail" placeholder="you@gmail.com" data-i18n-ph="cp.gmailPh" autocomplete="email" dir="ltr" required>
+            <label for="password" data-i18n="cp.pass">رمز عبور</label>
+            <input type="password" id="password" placeholder="حداقل ۸ کاراکتر" data-i18n-ph="cp.passPh" autocomplete="current-password" dir="ltr" required minlength="8">
+            <div class="strength" aria-hidden="true"><i id="pwBar"></i></div>
+            <div class="err" id="authErr" role="alert"></div>
+            <button type="submit" class="btn btn-primary btn-block" id="authSubmit" style="margin-top:18px" data-i18n="cp.loginBtn">ورود به چت</button>
+          </form>
+
+          <p class="note" data-i18n="cp.authNote">رمز عبور با PBKDF2-SHA256 هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
+          <ul class="hint-list">
+            <li data-i18n="cp.gmailOnly">فقط ایمیل‌های واقعی @gmail.com پذیرفته می‌شوند؛ ایمیل‌های موقت، تکراری و جعلی رد می‌شوند.</li>
+            <li data-i18n="cp.locked">برای امنیت، بعد از بستن تب باید دوباره وارد شوی.</li>
+          </ul>
+        </div>
+
+        <!-- گفت‌وگو -->
+        <div class="chat-box" id="chatApp" style="display:none;flex:1;min-height:0">
+          <div class="chat-toolbar">
+            <label for="roomSel" style="margin:0;font-size:.78rem" data-i18n="cp.room">اتاق</label>
+            <select id="roomSel" aria-label="انتخاب اتاق">
+              <option value="public" data-i18n="cp.roomPublic">💬 اتاق عمومی</option>
+              <option value="team" data-i18n="cp.roomTeam">🌙 اتاق تیم</option>
+              <option value="ideas" data-i18n="cp.roomIdeas">💡 ایده‌ها</option>
+            </select>
+            <span class="badge" style="font-size:.7rem;padding:4px 10px"><span id="msgCount">0</span></span>
+            <span class="lock-note">🔐 <span data-i18n="cp.encBadge">E2EE · AES-GCM-256</span></span>
+            <button class="btn btn-ghost btn-sm" id="clearBtn" title="پاک کردن" aria-label="پاک کردن پیام‌های این اتاق">🗑️</button>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="chat-input">
+            <input type="text" id="msgInput" placeholder="پیامت را بنویس... (Enter = ارسال)" data-i18n-ph="cp.input" maxlength="1000" autocomplete="off" aria-label="پیام">
+            <button class="btn btn-primary" id="sendBtn" data-i18n="cp.send">ارسال</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/i18n.js" defer></script>
+<script src="../assets/app.js" defer></script>
+<script src="../assets/chat.js" defer></script>
+</body>
+</html>

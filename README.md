@@ -1,25 +1,45 @@
-# 🌙 سایه‌ی ماه | Saye Mah Team
+# 🌙 سایه‌ی ماه | Saye Mah
 
 سایت رسمی گروه **سایه‌ی ماه** — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و C++، ساخت سایت و دستیار هوش مصنوعی.
 
-🔗 **سایت:** <https://wolftnt319-design.github.io/saye-mah/>
-🔍 **اسکنر امنیتی:** <https://wolftnt319-design.github.io/saye-mah/scanner/>
-💬 **چت رمزنگاری‌شده:** بخش `#chat` در صفحه‌ی اصلی
+| | |
+| --- | --- |
+| 🌐 سایت | <https://wolftnt319-design.github.io/saye-mah/> |
+| 💬 چت رمزنگاری‌شده | <https://wolftnt319-design.github.io/saye-mah/chat/> |
+| 🔍 اسکنر امنیتی | <https://wolftnt319-design.github.io/saye-mah/scanner/> |
 
 ---
 
-## ✨ چه چیزهایی در این نسخه اضافه شد؟
+## ✨ نسخه‌ی ۳ — چه چیزهایی تازه است؟
 
-| قابلیت | توضیح |
-| --- | --- |
-| 🪟 منوی شیشه‌ای | نوبار شیشه‌ای (Glassmorphism) با بلور پس‌زمینه، چسبیده به بالای صفحه و منوی همبرگری در موبایل |
-| 🎨 منوی انتخاب تم | سه تم «ماه تاریک»، «بنفش کهکشانی» و «روشن شیشه‌ای» — انتخاب در `localStorage` ذخیره می‌شود |
-| 💬 چت با ثبت‌نام جیمیل | ثبت‌نام/ورود فقط با `@gmail.com` و هر کاربر یک پروفایل اختصاصی |
-| 🔐 رمزنگاری پیام‌ها | AES-GCM-256 برای پیام‌ها + PBKDF2-SHA256 برای رمز عبور |
-| 👤 پروفایل کاربر | نام نمایشی، جیمیل، بیو، آواتار رنگی، تاریخ عضویت و آخرین ورود |
-| 🚪 منوی انتخاب اتاق | اتاق عمومی، اتاق تیم و اتاق ایده‌ها |
-| 🔍 اسکنر امنیتی | صفحه‌ی مستقل در `/scanner/` + اسکنر کد QR با دوربین |
-| 🛡️ سخت‌سازی امنیتی | CSP، `referrer` policy، `security.txt`، هش رمز، توکن نشست، ضد XSS/CSRF و ضد اسپم |
+### ۱) چت، یک صفحه‌ی اختصاصی شد
+بخش چت از وسط صفحه‌ی اصلی برداشته شد و یک صفحه‌ی کامل و تمام‌قد در مسیر **`/chat/`** ساختیم: ستون پروفایل و اعضا، ستون گفت‌وگو، بدون گوشه‌ی خالی و بدون شلوغی. دکمه‌های «ورود به چت» در نوار بالا، هیرو و فوتر مستقیم به همین صفحه می‌روند.
+
+### ۲) جلوگیری از ایمیل جعلی
+- فقط آدرس واقعی با قالب درست `@gmail.com` پذیرفته می‌شود (۶ تا ۳۰ کاراکتر، بدون نقطه‌ی ابتدا/انتها یا تکراری).
+- آدرس‌های `+tag` (مثل `you+1@gmail.com`) رد می‌شوند تا کسی با یک ایمیل چند حساب نسازد.
+- نقطه‌ها در مقایسه یکسان‌سازی می‌شوند: `a.li@gmail.com` و `ali@gmail.com` یک حساب حساب می‌شوند.
+- الگوهای آشکار آزمایشی (`test`, `admin`, `asdf`, `aaaa`, `123456` و…) بلاک می‌شوند.
+- محدودیت هر دستگاه: حداکثر **۳ حساب** و **۶۰ ثانیه** فاصله بین ثبت‌نام‌ها.
+- رمز ضعیف رد می‌شود (حداقل ۸ کاراکتر + امتیاز قدرت).
+> ⚠️ تأیید واقعی «صاحب ایمیل بودن» فقط با ارسال لینک تأیید از سمت سرور ممکن است؛ GitHub Pages بک‌اند ندارد. راه‌حل کامل در بخش Firebase پایین آمده است.
+
+### ۳) دو زبانه (فارسی / English)
+دکمه‌ی `EN / فا` در نوار بالا زبان، جهت صفحه (RTL/LTR)، فونت و همه‌ی متن‌ها را عوض می‌کند و انتخاب در مرورگر ذخیره می‌شود. واژه‌نامه در `assets/i18n.js` است.
+
+### ۴) عالی در اینترنت ضعیف و شبکه‌ی ملی
+- **هیچ فونت، اسکریپت یا CDN خارجی** استفاده نمی‌شود؛ فونت‌های Vazirmatn و Inter داخل مخزن‌اند (`assets/fonts/`). Google Fonts و cdnjs حذف شدند.
+- **Service Worker** (`sw.js`): بعد از اولین بازدید، صفحات، استایل‌ها، فونت‌ها و اسکریپت‌ها کش می‌شوند و سایت حتی با اینترنت قطع هم باز می‌شود.
+- صفحه‌ی `offline.html` برای حالت قطعی، و اسکنر به کتابخانه‌ی QR محلی (`scanner/vendor/jsQR.js`) وصل است.
+- تصاویر `lazy` هستند و حجم صفحه سبک نگه داشته شده.
+
+### ۵) دستیار هوش مصنوعی
+دکمه‌ی شیشه‌ای 🤖 گوشه‌ی سایت، یک دستیار است:
+- **حالت پیش‌فرض (آفلاین):** دانش‌نامه‌ی محلی فارسی/انگلیسی درباره‌ی خدمات، امنیت، چت، اسکنر، قیمت و تماس. هیچ داده‌ای از مرورگر خارج نمی‌شود.
+- **حالت اختیاری آنلاین:** اگر کلید شخصی Gemini خودت را در بخش «حالت آنلاین» بگذاری، پاسخ‌ها از مدل آنلاین می‌آیند و در صورت قطعی اینترنت یا نبود کلید، خودکار به دانش‌نامه‌ی محلی برمی‌گردد. کلید فقط در `localStorage` خودت ذخیره می‌شود.
+
+### ۶) ظاهر و تجربه‌ی کاربری
+منوی شیشه‌ای شناور، هاله‌های نوری ملایم، کارت‌های شیشه‌ای با بردر ظریف، تایپوگرافی و فاصله‌گذاری الهام‌گرفته از Canva، سه تم (ماه تاریک / بنفش کهکشانی / روشن شیشه‌ای) و انیمیشن‌های محترمانه نسبت به `prefers-reduced-motion`.
 
 ---
 
@@ -27,55 +47,52 @@
 
 ```
 .
-├── index.html                 # صفحه‌ی اصلی (خدمات، پروژه‌ها، اسکنر، چت، مهارت‌ها، تماس)
-├── assets/
-│   ├── style.css              # سیستم طراحی شیشه‌ای + تم‌ها + استایل چت و پروفایل
-│   ├── app.js                 # تعامل‌های عمومی (تایپ، انیمیشن، منو، فرم تماس)
-│   └── chat.js                # احراز هویت جیمیل + رمزنگاری چت + پروفایل
+├── index.html                 # صفحه‌ی اصلی (خدمات، پروژه‌ها، اسکنر، آمار، تماس، دستیار AI)
+├── chat/index.html            # صفحه‌ی اختصاصی چت (پروفایل + اتاق‌ها)
 ├── scanner/
-│   ├── index.html             # صفحه‌ی اسکنر امنیتی (رفع خطای ۴۰۴ لینک قبلی)
+│   ├── index.html             # اسکنر امنیت سایت + اسکنر QR
 │   ├── style.css
-│   └── app.js                 # اسکن امنیت سایت + اسکنر QR (jsQR)
-├── images/                    # تصاویر پروژه‌ها + scanner.jpg
-├── favicon.svg
-├── manifest.webmanifest       # قابلیت نصب به‌صورت اپ (PWA)
-├── 404.html
-├── robots.txt / sitemap.xml
-└── .well-known/security.txt   # کانال گزارش آسیب‌پذیری
+│   ├── app.js
+│   └── vendor/jsQR.js         # کتابخانه‌ی محلی QR (بدون CDN)
+├── assets/
+│   ├── style.css              # Design System v3 (شیشه‌ای، تم‌ها، ریسپانسیو)
+│   ├── i18n.js                # واژه‌نامه‌ی فارسی/انگلیسی + سوییچ زبان
+│   ├── app.js                 # نوبار، تم، انیمیشن‌ها، فرم تماس، ثبت Service Worker
+│   ├── ai.js                  # دستیار آفلاین + حالت آنلاین اختیاری
+│   ├── chat.js                # احراز هویت جیمیل + رمزنگاری + اعتبارسنجی ضد جعلی
+│   └── fonts/                 # Vazirmatn + Inter (OFL، همراه مجوز)
+├── sw.js                      # Service Worker (کش آفلاین)
+├── offline.html               # صفحه‌ی حالت آفلاین
+├── 404.html, favicon.svg, manifest.webmanifest
+├── robots.txt, sitemap.xml, .well-known/security.txt
+└── README.md
 ```
 
 ---
 
 ## 🔐 امنیت: چه کارهایی انجام شده؟
 
-1. **هش رمز عبور:** `PBKDF2-SHA256` با **۲۱۰٬۰۰۰ دور** و **نمک تصادفی ۱۶ بایتی**. رمز خام هرگز ذخیره نمی‌شود.
-2. **رمزنگاری پیام:** `AES-GCM-256` با کلید مشتق‌شده از رمز کاربر (`PBKDF2` با ۱۰۰٬۰۰۰ دور) و IV تصادفی برای هر پیام. کلید فقط در حافظه/`sessionStorage` همان تب است و با بستن تب پاک می‌شود.
-3. **نشست امن:** توکن تصادفی ۲۵۶ بیتی، انقضای ۲۴ ساعته، بدون ذخیره‌ی رمز.
-4. **ضد XSS:** همه‌ی خروجی‌ها قبل از درج در DOM `escape` می‌شوند؛ هیچ `innerHTML` بدون پاک‌سازی وجود ندارد.
-5. **CSP:** سیاست امنیت محتوا در متای صفحه؛ `object-src 'none'`، `base-uri 'self'`، `frame-ancestors 'none'`.
-6. **ضد اسپم:** سقف ۱۰۰۰ کاراکتر و ۱٫۲ ثانیه فاصله بین پیام‌ها.
-7. **حریم خصوصی:** `Referrer-Policy` سخت‌گیرانه، اسکنر کاملاً سمت کاربر (هیچ داده‌ای ارسال نمی‌شود)، بدون کوکی تبلیغاتی و بدون ردیاب.
+1. **هش رمز عبور:** `PBKDF2-SHA256` با **۲۱۰٬۰۰۰ دور** و نمک تصادفی ۱۶ بایتی؛ رمز خام هرگز ذخیره نمی‌شود.
+2. **رمزنگاری پیام:** `AES-GCM-256` با کلید مشتق‌شده از رمز کاربر؛ IV تصادفی برای هر پیام. کلید فقط در حافظه/`sessionStorage` همان تب است و با بستن تب پاک می‌شود.
+3. **نشست:** توکن تصادفی ۲۵۶ بیتی، انقضای ۲۴ ساعت، بدون ذخیره‌ی رمز.
+4. **ضد XSS:** همه‌ی خروجی‌ها `escape` می‌شوند و از `innerHTML` بدون پاک‌سازی استفاده نمی‌شود.
+5. **CSP:** برای هر سه صفحه متای `Content-Security-Policy` تنظیم شده (`object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`)، `Referrer-Policy` سخت‌گیرانه و `security.txt` برای گزارش آسیب‌پذیری.
+6. **ضد سوءاستفاده:** سقف ۱۰۰۰ کاراکتر و فاصله‌ی ۱٫۲ ثانیه بین پیام‌ها، محدودیت ثبت‌نام هر دستگاه، اعتبارسنجی سخت‌گیرانه‌ی ایمیل.
+7. **حریم خصوصی:** بدون ردیاب و کوکی تبلیغاتی؛ اسکنر کاملاً سمت کاربر است و داده‌ای ارسال نمی‌کند.
+8. **حفاظت در برابر صفحه‌ی ناامن:** اگر مرورگر Web Crypto را در دسترس نداشته باشد (صفحه‌ی HTTP)، چت با پیام روشن قفل می‌شود.
 
-> ⚠️ **نکته‌ی مهم و صادقانه:** GitHub Pages فقط فایل استاتیک سرو می‌کند و بک‌اند ندارد. بنابراین داده‌های چت و حساب‌ها **روی همان مرورگری** ذخیره می‌شوند که ثبت‌نام کرده‌اید. برای این‌که واقعاً همه‌ی کاربران از دستگاه‌های مختلف با هم چت کنند، به یک بک‌اند نیاز دارید — راه‌حل آماده در بخش بعد.
+> ⚠️ **محدودیت GitHub Pages:** بدون بک‌اند، حساب‌ها و پیام‌ها روی همان مرورگر ذخیره می‌شوند. برای چت واقعی بین دستگاه‌ها از راهنمای Firebase پایین استفاده کن.
 
 ---
 
-## 🔥 راهنمای فعال‌سازی چت چندکاربره‌ی واقعی با Firebase
-
-با ۱۰ دقیقه کار، چت از «فقط روی دستگاه خودم» به «همه‌ی کاربران، همه‌ی دستگاه‌ها» تبدیل می‌شود.
+## 🔥 فعال‌سازی چت چندکاربره‌ی واقعی + تأیید ایمیل (Firebase)
 
 ### ۱) ساخت پروژه
-
-1. به <https://console.firebase.google.com> بروید و **Add project** بزنید.
-2. نام پروژه را مثلاً `saye-mah` بگذارید و Google Analytics را اختیاری خاموش کنید.
-3. در صفحه‌ی پروژه، از منوی **Build** گزینه‌ی **Authentication** را باز کنید → **Get started**.
-4. تب **Sign-in method** → **Google** را فعال کنید (برای ورود با جیمیل) و ایمیل پشتیبانی را انتخاب کنید. اگر ورود با ایمیل/رمز می‌خواهید، **Email/Password** را هم فعال کنید.
-5. **Build → Firestore Database** → **Create database** → حالت **Production mode** → منطقه‌ی `europe-west` (نزدیک‌ترین به ایران).
+1. در <https://console.firebase.google.com> پروژه بساز (`saye-mah`).
+2. **Authentication → Get started → Sign-in method**: گزینه‌ی **Google** را فعال کن (ورود با جیمیل) و در صورت نیاز **Email/Password**.
+3. **Firestore Database → Create database → Production mode** (منطقه‌ی `europe-west`).
 
 ### ۲) قوانین امنیتی Firestore
-
-در تب **Rules** این قوانین را جای‌گذاری کنید (فقط کاربر لاگین‌شده می‌تواند بخواند/بنویسد):
-
 ```
 rules_version = '2';
 service cloud.firestore {
@@ -89,90 +106,60 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text.size() <= 2000;
-      allow update, delete: if false; // پیام‌ها تغییرناپذیرند
+      allow update, delete: if false;
     }
   }
 }
 ```
 
-### ۳) افزودن اسکریپت‌ها به سایت
+### ۳) تأیید واقعی ایمیل
+با `Email/Password` فعال، پس از `createUserWithEmailAndPassword` این را صدا بزن:
 
-در `index.html`، پیش از بسته‌ی `</body>` این‌ها را اضافه کنید (پس از `chat.js`):
+```js
+import { getAuth, createUserWithEmailAndPassword, sendEmailVerification, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-```html
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
-    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc, setDoc }
-    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-  const app = initializeApp({
-    apiKey: "…",
-    authDomain: "saye-mah.firebaseapp.com",
-    projectId: "saye-mah",
-    storageBucket: "saye-mah.appspot.com",
-    messagingSenderId: "…",
-    appId: "…"
-  });
-  const auth = getAuth(app), db = getFirestore(app);
-
-  // ورود با جیمیل (یک دکمه با id="gmailLogin" کنار فرم ورود اضافه کنید)
-  const gBtn = document.getElementById('gmailLogin');
-  if (gBtn) gBtn.addEventListener('click', () =>
-    signInWithPopup(auth, new GoogleAuthProvider()));
-
-  // ذخیره‌ی پروفایل
-  onAuthStateChanged(auth, async user => {
-    if (!user) return;
-    await setDoc(doc(db, 'profiles', user.uid), {
-      name: user.displayName, email: user.email,
-      photo: user.photoURL, lastLogin: serverTimestamp()
-    }, { merge: true });
-  });
-</script>
+const auth = getAuth(app);
+const { user } = await createUserWithEmailAndPassword(auth, email, password);
+await sendEmailVerification(user);
+onAuthStateChanged(auth, u => {
+  if (u && !u.emailVerified) { /* اجازه‌ی ورود به چت را نده */ }
+});
 ```
 
-> 🔴 **مهم:** آدرس‌های `*.googleapis.com` و `*.firebaseio.com` باید در متا تگ **CSP** صفحه اضافه شوند، وگرنه مرورگر اسکریپت‌ها را بلاک می‌کند:
->
-> ```html
-> <meta http-equiv="Content-Security-Policy" content="… script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://saye-mah.firebaseapp.com; …">
-> ```
-
-### ۴) افزودن دامنه‌ی مجاز
-
-**Authentication → Settings → Authorized domains** → `wolftnt319-design.github.io` را اضافه کنید (معمولاً خودکار اضافه می‌شود).
-
-### ۵) رمزنگاری سرتاسری با Firebase
-
-الگوی پیشنهادی: متن پیام را **در مرورگر** با `AES-GCM` (همان `msgKey` در `assets/chat.js`) رمز کنید و فقط `{iv, ct}` را در Firestore ذخیره کنید. کلید را با رمز اتاق (Room Passphrase) بسازید و بین اعضا دستی به اشتراک بگذارید — این‌طور حتی مدیر پروژه‌ی Firebase هم پیام‌ها را نمی‌خواند.
+### ۴) نکات مهم اتصال
+- در متای **CSP** این‌ها را اضافه کن: `script-src 'self' https://www.gstatic.com https://apis.google.com` و `connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com` و `frame-src https://saye-mah.firebaseapp.com`.
+- **Authentication → Settings → Authorized domains** → `wolftnt319-design.github.io` را اضافه کن.
+- برای رمزنگاری سرتاسری با Firebase: متن پیام را در مرورگر با همان `msgKey` در `assets/chat.js` رمز کن و فقط `{iv, ct}` را ذخیره کن؛ کلید اتاق را دستی بین اعضا به اشتراک بگذار.
 
 ---
 
-## 🚀 اجرای محلی
+## 🧪 اجرای محلی
 
 ```bash
 git clone https://github.com/wolftnt319-design/saye-mah.git
 cd saye-mah
-python3 -m http.server 8080
-# سپس http://localhost:8080
+python3 -m http.server 8080   # سپس http://localhost:8080
 ```
+> برای فعال شدن Web Crypto و Service Worker، `localhost` یا HTTPS لازم است.
 
 ---
 
-## 🧩 توسعه‌ی آسان
+## 🛠 سفارشی‌سازی
 
-- **تغییر رنگ‌ها:** متغیرهای `:root` در `assets/style.css`.
-- **افزودن اتاق چت:** کلید جدید به `ROOMS` در `assets/chat.js` و یک `<option>` در `#roomSel` در `index.html`.
-- **افزودن بخش جدید:** یک `<section>` با کلاس‌های `sec-head` و `reveal` بسازید؛ انیمیشن به‌صورت خودکار فعال می‌شود.
-- **افزودن بررسی امنیتی به اسکنر:** تابع `add()` در `scanner/app.js`.
+| کار | کجا |
+| --- | --- |
+| رنگ‌ها و شعاع گوشه‌ها | متغیرهای `:root` در `assets/style.css` |
+| متن‌های فارسی/انگلیسی | `assets/i18n.js` |
+| دانش‌نامه‌ی دستیار | آرایه‌ی `KB` در `assets/ai.js` |
+| اتاق‌های چت | `#roomSel` در `chat/index.html` و `ROOMS` در `assets/chat.js` |
+| معیارهای اسکنر | تابع `add()` در `scanner/app.js` |
+| نسخه‌بندی کش آفلاین | مقدار `VERSION` در `sw.js` |
 
 ---
 
 ## 📄 مجوز
 
-این پروژه تحت مجوز موجود در فایل [LICENSE](LICENSE) منتشر شده است.
-
----
+کد پروژه تحت مجوز [LICENSE](LICENSE) است. فونت‌ها با مجوز OFL (فایل مجوز داخل `assets/fonts/`) و کتابخانه‌ی jsQR با مجوز Apache-2.0 (`scanner/vendor/LICENSE-jsQR.txt`).
 
 <p align="center">🌙 ساخته‌شده با ❤️ و کد تمیز — گروه سایه‌ی ماه</p>

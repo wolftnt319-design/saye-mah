@@ -1,0 +1,76 @@
+/* ============================================================
+   سایه‌ی ماه — Service Worker
+   هدف: کارکرد پایدار در اینترنت ضعیف/قطع و شبکه‌ی ملی
+   راهبرد:
+     • صفحات (navigation): network-first با fallback از کش
+     • فایل‌های ثابت (css/js/font/img): stale-while-revalidate
+   ============================================================ */
+const VERSION = 'sm-v3.1.0';
+const CORE = `${VERSION}-core`;
+const RUNTIME = `${VERSION}-runtime`;
+
+const abs = p => new URL(p, self.registration.scope).href;
+
+const CORE_FILES = [
+  '', 'index.html', 'offline.html',
+  'chat/', 'chat/index.html',
+  'scanner/', 'scanner/index.html',
+  'assets/style.css', 'assets/i18n.js', 'assets/app.js', 'assets/ai.js', 'assets/chat.js',
+  'assets/fonts/vazirmatn.woff2', 'assets/fonts/inter.woff2', '404.html',
+  'scanner/style.css', 'scanner/app.js', 'scanner/vendor/jsQR.js',
+  'favicon.svg', 'manifest.webmanifest', 'images/hero-moon.jpg', 'images/scanner.jpg'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CORE);
+    // هر فایل جداگانه تا یک خطا کل نصب را خراب نکند
+    await Promise.all(CORE_FILES.map(async f => {
+      try { await cache.add(new Request(abs(f), { cache: 'reload' })); } catch (err) {}
+    }));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return; // درخواست‌های خارجی را دست نمی‌زنیم
+
+  // ناوبری: شبکه اول، در نبود شبکه از کش
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        const cache = await caches.open(RUNTIME);
+        cache.put(req, fresh.clone());
+        return fresh;
+      } catch (err) {
+        const cached = await caches.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        const inst = await caches.match(abs('index.html'));
+        return inst || caches.match(abs('offline.html'));
+      }
+    })());
+    return;
+  }
+
+  // فایل‌های ثابت: از کش فوری + به‌روزرسانی پس‌زمینه
+  e.respondWith((async () => {
+    const cached = await caches.match(req, { ignoreSearch: false });
+    const network = fetch(req).then(res => {
+      if (res && res.ok) caches.open(RUNTIME).then(c => c.put(req, res.clone()));
+      return res;
+    }).catch(() => null);
+    return cached || (await network) || new Response('', { status: 504, statusText: 'offline' });
+  })());
+});

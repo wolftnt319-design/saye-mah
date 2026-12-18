@@ -4,274 +4,278 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سایه‌ی ماه | هوش مصنوعی، امنیت شبکه و برنامه‌نویسی</title>
-<meta name="description" content="گروه سایه‌ی ماه — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و سی‌پلاس‌پلاس، ساخت سایت، دستیار هوش مصنوعی و ایجنت.">
-<!-- ===== امنیت: سیاست امنیت محتوا (CSP) — بدون اسکریپت خارجی ===== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta name="description" content="گروه سایه‌ی ماه — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و C++، ساخت سایت، چت رمزنگاری‌شده و اسکنر امنیتی.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#05070f">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <div class="stars" aria-hidden="true"></div>
 
-<!-- ===== منوی شیشه‌ای ===== -->
-<nav aria-label="منوی اصلی">
-  <a href="#" class="logo"><span class="moon" aria-hidden="true"></span><span>سایه‌ی ماه<small>SAYE MAH · TEAM</small></span></a>
-  <div class="nav-links" id="navLinks">
-    <a href="#services">خدمات</a>
-    <a href="#projects">پروژه‌ها</a>
-    <a href="#scanner">اسکنر</a>
-    <a href="#chat">چت</a>
-    <a href="#skills">مهارت‌ها</a>
-    <a href="#about">درباره ما</a>
-    <a href="#contact">تماس</a>
-  </div>
-  <div class="nav-actions">
-    <!-- منوی انتخاب تم -->
-    <label class="mono" for="themeSel" style="font-size:.75rem;color:var(--muted);margin:0">تم:</label>
-    <select id="themeSel" aria-label="انتخاب تم سایت" style="width:auto;padding:8px 12px;border-radius:99px;font-size:.85rem">
-      <option value="dark">🌙 ماه تاریک</option>
-      <option value="violet">🔮 بنفش کهکشانی</option>
-      <option value="light">☀️ روشن شیشه‌ای</option>
-    </select>
-    <a href="#chat" class="btn btn-primary btn-sm"><span class="lbl">ورود به چت</span> 💬</a>
-    <button class="burger" id="burger" aria-label="باز کردن منو">☰</button>
+<!-- ================= نوبار شیشه‌ای ================= -->
+<nav class="nav" aria-label="منوی اصلی">
+  <div class="nav-inner" id="navInner">
+    <a href="#top" class="logo" aria-label="سایه‌ی ماه">
+      <span class="moon" aria-hidden="true"></span>
+      <span>سایه‌ی ماه<small>SAYE MAH · TEAM</small></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#services" data-i18n="nav.services">خدمات</a>
+      <a href="#projects" data-i18n="nav.projects">پروژه‌ها</a>
+      <a href="#scanner" data-i18n="nav.scanner">اسکنر</a>
+      <a href="#skills" data-i18n="nav.skills">مهارت‌ها</a>
+      <a href="#about" data-i18n="nav.about">درباره</a>
+      <a href="#contact" data-i18n="nav.contact">تماس</a>
+    </div>
+    <div class="nav-actions">
+      <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
+        <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
+        <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
+        <option value="light" data-i18n="theme.light">☀️ روشن شیشه‌ای</option>
+      </select>
+      <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
+      <a href="chat/" class="btn btn-primary btn-sm"><span class="lbl" data-i18n="nav.chatCta">ورود به چت</span> 💬</a>
+      <button class="burger" id="burger" aria-label="باز کردن منو" data-i18n-aria="nav.menu">☰</button>
+    </div>
   </div>
 </nav>
 
-<header class="hero">
-  <div class="hero-bg"><img src="images/hero-moon.jpg" alt="سایه‌ی ماه" fetchpriority="high"></div>
-  <div class="hero-content">
-    <span class="badge"><span class="dot"></span> آنلاین و آماده‌ی همکاری</span>
-    <h1>در سایه‌ی <span class="grad">ماه</span><br>کد می‌نویسیم،<br>امنیت می‌سازیم</h1>
-    <p class="lead">گروه <b style="color:var(--text)">سایه‌ی ماه</b> — تیمی از برنامه‌نویس‌ها و متخصص‌های امنیت که در حوزه‌ی هوش مصنوعی، هک اخلاقی، امنیت شبکه و توسعه‌ی نرم‌افزار کنار هم کار می‌کنیم. مثل ماه که در تاریکی شب می‌درخشد، ما هم در دنیای دیجیتال، نور و امنیت می‌آوریم.</p>
-    <div class="hero-btns">
-      <a href="#projects" class="btn btn-primary">دیدن پروژه‌ها ←</a>
-      <a href="#chat" class="btn btn-ghost">💬 چت رمزنگاری‌شده</a>
-      <a href="scanner/" class="btn btn-ghost">🔍 اسکنر امنیتی</a>
+<!-- ================= هیرو ================= -->
+<header class="hero" id="top">
+  <div class="hero-bg"><img src="images/hero-moon.jpg" alt="" fetchpriority="high"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="badge"><span class="dot"></span><span data-i18n="hero.badge">آنلاین و آماده‌ی همکاری</span></span>
+      <h1 data-i18n-html="hero.title">در سایه‌ی <span class="grad">ماه</span><br>کد می‌نویسیم،<br>امنیت می‌سازیم</h1>
+      <p class="lead" data-i18n-html="hero.lead">گروه <b>سایه‌ی ماه</b> — تیمی از برنامه‌نویس‌ها و متخصص‌های امنیت در حوزه‌ی هوش مصنوعی، هک اخلاقی، امنیت شبکه و توسعه‌ی نرم‌افزار. مثل ماه که در تاریکی شب می‌درخشد، ما هم در دنیای دیجیتال نور و امنیت می‌آوریم.</p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn btn-primary" data-i18n="hero.cta1">دیدن پروژه‌ها</a>
+        <a href="chat/" class="btn btn-ghost">💬 <span data-i18n="hero.cta2">چت رمزنگاری‌شده</span></a>
+        <a href="scanner/" class="btn btn-ghost">🔍 <span data-i18n="hero.cta3">اسکنر امنیتی</span></a>
+      </div>
+      <p class="hero-note" data-i18n="hero.offline">سبک و آفلاین‌پسند · بدون فونت یا اسکریپت خارجی</p>
     </div>
-    <div class="terminal">
-      <div class="bar"><span></span><span></span><span></span></div>
-      <code><span id="typed"></span><span class="cursor"></span></code>
+
+    <div class="hero-card reveal">
+      <div class="card-top">
+        <div class="who"><span class="avatar-dot">🌙</span><span data-i18n="ai.title">دستیار سایه‌ی ماه</span></div>
+        <span class="badge" style="padding:5px 11px;font-size:.72rem"><span class="dot"></span><span data-i18n="sc.online">آنلاین</span></span>
+      </div>
+      <div class="terminal">
+        <div class="bar"><span></span><span></span><span></span></div>
+        <code><span id="typed"></span><span class="cursor"></span></code>
+      </div>
+      <div class="hero-chips">
+        <span class="chip">Python</span><span class="chip">C++</span><span class="chip">AI / Agents</span>
+        <span class="chip">Linux</span><span class="chip">Pentest</span><span class="chip">AES-GCM-256</span>
+      </div>
     </div>
   </div>
 </header>
 
-<section id="services">
+<!-- ================= خدمات ================= -->
+<section class="section" id="services">
   <div class="sec-head reveal">
-    <span class="tag">// خدمات ما</span>
-    <h2>چه کارهایی انجام می‌دهیم؟</h2>
-    <p>از ایده تا اجرا، کنار شما هستیم؛ با کیفیت، سرعت و امنیت.</p>
+    <span class="tag" data-i18n="svc.tag">// خدمات ما</span>
+    <h2 data-i18n="svc.title">چه کارهایی انجام می‌دهیم؟</h2>
+    <p data-i18n="svc.sub">از ایده تا اجرا، کنار شما هستیم؛ با کیفیت، سرعت و امنیت.</p>
   </div>
   <div class="grid">
-    <div class="card reveal"><div class="icon">🤖</div><h3>هوش مصنوعی و ایجنت</h3><p>ساخت دستیار هوش مصنوعی، چت‌بات اختصاصی و ایجنت‌های هوشمند که کارهای تکراری را خودکار انجام می‌دهند.</p><div class="tags"><span>AI Assistant</span><span>Agent</span><span>Automation</span></div></div>
-    <div class="card reveal"><div class="icon">🛡️</div><h3>هک اخلاقی و تست نفوذ</h3><p>بررسی امنیتی سیستم‌ها و وب‌سایت‌ها به‌صورت قانونی و اخلاقی؛ پیدا کردن حفره‌ها قبل از اینکه مهاجم‌ها پیدا کنند.</p><div class="tags"><span>Pentest</span><span>Security Audit</span></div></div>
-    <div class="card reveal"><div class="icon">🐧</div><h3>امنیت شبکه با لینوکس</h3><p>راه‌اندازی و امن‌سازی سرورهای لینوکسی، فایروال، مانیتورینگ شبکه و محافظت از زیرساخت شما.</p><div class="tags"><span>Linux</span><span>Firewall</span><span>Server</span></div></div>
-    <div class="card reveal"><div class="icon">🐍</div><h3>برنامه‌نویسی پایتون</h3><p>توسعه‌ی نرم‌افزارهای پایتونی، اسکریپت‌نویسی، اتوماسیون و ابزارهای کاربردی با کد تمیز و حرفه‌ای.</p><div class="tags"><span>Python</span><span>Script</span><span>Software</span></div></div>
-    <div class="card reveal"><div class="icon">⚡</div><h3>برنامه‌نویسی سی‌پلاس‌پلاس</h3><p>برنامه‌های پرسرعت و بهینه با C++ برای پروژه‌هایی که عملکرد بالا و کنترل کامل سخت‌افزار می‌خواهند.</p><div class="tags"><span>C++</span><span>Performance</span></div></div>
-    <div class="card reveal"><div class="icon">🌐</div><h3>ساخت سایت</h3><p>طراحی و ساخت وب‌سایت‌های مدرن، سریع و واکنش‌گرا؛ از سایت شخصی و رزومه تا سایت شرکتی و فروشگاهی.</p><div class="tags"><span>Web Design</span><span>GitHub Pages</span></div></div>
+    <article class="card reveal"><div class="icon">🤖</div><h3 data-i18n="svc1.t">هوش مصنوعی و ایجنت</h3><p data-i18n="svc1.d">دستیار هوش مصنوعی، چت‌بات اختصاصی و ایجنت‌های هوشمند برای خودکارسازی کارهای تکراری.</p><div class="tags"><span>Assistant</span><span>Agent</span><span>Automation</span></div></article>
+    <article class="card reveal"><div class="icon">🛡️</div><h3 data-i18n="svc2.t">هک اخلاقی و تست نفوذ</h3><p data-i18n="svc2.d">بررسی قانونی و اخلاقی امنیت سیستم‌ها؛ پیدا کردن حفره‌ها قبل از مهاجم‌ها.</p><div class="tags"><span>Pentest</span><span>Audit</span></div></article>
+    <article class="card reveal"><div class="icon">🐧</div><h3 data-i18n="svc3.t">امنیت شبکه با لینوکس</h3><p data-i18n="svc3.d">امن‌سازی سرور، فایروال، مانیتورینگ شبکه و محافظت از زیرساخت.</p><div class="tags"><span>Linux</span><span>Firewall</span></div></article>
+    <article class="card reveal"><div class="icon">🐍</div><h3 data-i18n="svc4.t">برنامه‌نویسی پایتون</h3><p data-i18n="svc4.d">اسکریپت، اتوماسیون و ابزارهای کاربردی با کد تمیز و حرفه‌ای.</p><div class="tags"><span>Python</span><span>Script</span></div></article>
+    <article class="card reveal"><div class="icon">⚡</div><h3 data-i18n="svc5.t">برنامه‌نویسی C++</h3><p data-i18n="svc5.d">برنامه‌های پرسرعت و بهینه برای پروژه‌هایی که عملکرد بالا می‌خواهند.</p><div class="tags"><span>C++</span><span>Performance</span></div></article>
+    <article class="card reveal"><div class="icon">🌐</div><h3 data-i18n="svc6.t">ساخت سایت</h3><p data-i18n="svc6.d">سایت‌های مدرن، سریع و واکنش‌گرا؛ از رزومه شخصی تا سایت شرکتی.</p><div class="tags"><span>Web</span><span>GitHub Pages</span></div></article>
   </div>
 </section>
 
-<section id="projects">
+<!-- ================= پروژه‌ها ================= -->
+<section class="section" id="projects">
   <div class="sec-head reveal">
-    <span class="tag">// نمونه کارها</span>
-    <h2>پروژه‌هایی که به آن‌ها افتخار می‌کنیم</h2>
-    <p>هر پروژه برای ما یک داستان است؛ داستانی که با کد، خلاقیت و وسواس در جزئیات نوشته می‌شود.</p>
+    <span class="tag" data-i18n="prj.tag">// نمونه کارها</span>
+    <h2 data-i18n="prj.title">پروژه‌هایی که به آن‌ها افتخار می‌کنیم</h2>
+    <p data-i18n="prj.sub">هر پروژه یک داستان است؛ داستانی که با کد، خلاقیت و وسواس در جزئیات نوشته می‌شود.</p>
   </div>
   <div class="grid">
-    <div class="proj reveal"><img src="images/ai-assistant.jpg" alt="دستیار هوش مصنوعی" loading="lazy"><div class="body"><h3>🤖 دستیار هوش مصنوعی «ماه‌بان»</h3><p>دستیار هوشمند فارسی‌زبان که به سؤال‌ها پاسخ می‌دهد، متن خلاصه می‌کند و کارهای روزمره را خودکار انجام می‌دهد.</p><div class="meta"><span>Python · AI</span><span>در حال توسعه</span></div></div></div>
-    <div class="proj reveal"><img src="images/ethical-hacking.jpg" alt="هک اخلاقی" loading="lazy"><div class="body"><h3>🛡️ سامانه‌ی تست نفوذ اخلاقی</h3><p>ابزار و گزارش امنیتی برای بررسی آسیب‌پذیری وب‌سایت‌ها و شبکه‌ها؛ امنیت، قبل از مهاجم.</p><div class="meta"><span>Security · Linux</span><span>آماده‌ی سفارش</span></div></div></div>
-    <div class="proj reveal"><img src="images/coding.jpg" alt="برنامه‌نویسی" loading="lazy"><div class="body"><h3>⚡ نرم‌افزارهای پایتون و C++</h3><p>از ابزارهای اتوماسیون و اسکریپت‌های کاربردی تا برنامه‌های پرسرعت C++ با بهینه‌سازی بالا.</p><div class="meta"><span>Python · C++</span><span>آماده‌ی سفارش</span></div></div></div>
-    <div class="proj reveal"><img src="images/linux-network.jpg" alt="امنیت شبکه لینوکس" loading="lazy"><div class="body"><h3>🐧 امن‌سازی سرور لینوکسی</h3><p>راه‌اندازی سرور امن با فایروال، مانیتورینگ لحظه‌ای و پشتیبان‌گیری خودکار برای کسب‌وکارها.</p><div class="meta"><span>Linux · Network</span><span>آماده‌ی سفارش</span></div></div></div>
+    <article class="proj reveal"><div class="thumb"><img src="images/ai-assistant.jpg" alt="دستیار هوش مصنوعی" loading="lazy"></div><div class="body"><h3 data-i18n="prj1.t">🤖 دستیار هوش مصنوعی «ماه‌بان»</h3><p data-i18n="prj1.d">دستیار فارسی‌زبان که پاسخ می‌دهد، متن خلاصه می‌کند و کارهای روزمره را خودکار می‌کند.</p><div class="meta"><span data-i18n="prj1.m1">پایتون · هوش مصنوعی</span><span data-i18n="prj1.m2">در حال توسعه</span></div></div></article>
+    <article class="proj reveal"><div class="thumb"><img src="images/ethical-hacking.jpg" alt="هک اخلاقی" loading="lazy"></div><div class="body"><h3 data-i18n="prj2.t">🛡️ سامانه‌ی تست نفوذ اخلاقی</h3><p data-i18n="prj2.d">ابزار و گزارش امنیتی برای بررسی آسیب‌پذیری سایت‌ها و شبکه‌ها.</p><div class="meta"><span data-i18n="prj2.m1">امنیت · لینوکس</span><span data-i18n="prj2.m2">آماده‌ی سفارش</span></div></div></article>
+    <article class="proj reveal"><div class="thumb"><img src="images/coding.jpg" alt="برنامه‌نویسی" loading="lazy"></div><div class="body"><h3 data-i18n="prj3.t">⚡ نرم‌افزارهای پایتون و C++</h3><p data-i18n="prj3.d">از ابزارهای اتوماسیون تا برنامه‌های پرسرعت C++ با بهینه‌سازی بالا.</p><div class="meta"><span data-i18n="prj3.m1">پایتون · C++</span><span data-i18n="prj3.m2">آماده‌ی سفارش</span></div></div></article>
+    <article class="proj reveal"><div class="thumb"><img src="images/linux-network.jpg" alt="امنیت شبکه لینوکس" loading="lazy"></div><div class="body"><h3 data-i18n="prj4.t">🐧 امن‌سازی سرور لینوکسی</h3><p data-i18n="prj4.d">سرور امن با فایروال، مانیتورینگ لحظه‌ای و پشتیبان‌گیری خودکار.</p><div class="meta"><span data-i18n="prj4.m1">لینوکس · شبکه</span><span data-i18n="prj4.m2">آماده‌ی سفارش</span></div></div></article>
   </div>
 </section>
 
-<!-- ===== اسکنر امنیتی — رفع مشکل لینک /scanner/ ===== -->
-<section id="scanner">
+<!-- ================= اسکنر ================= -->
+<section class="section" id="scanner">
   <div class="sec-head reveal">
-    <span class="tag">// اسکنر امنیتی</span>
-    <h2>اسکنر امنیتی سایه‌ی ماه 🔍</h2>
-    <p>آدرس هر سایتی را بده؛ وضعیت HTTPS، هدرهای امنیتی و نقاط ضعف رایج را در چند ثانیه بررسی می‌کنیم.</p>
+    <span class="tag" data-i18n="sc.tag">// اسکنر امنیتی</span>
+    <h2 data-i18n="sc.title">اسکنر امنیتی سایه‌ی ماه</h2>
+    <p data-i18n="sc.sub">آدرس سایت را بده؛ وضعیت HTTPS، هدرهای امنیتی و نقاط ضعف رایج را در چند ثانیه ببین.</p>
   </div>
   <div class="scanner-hero reveal">
     <img src="images/scanner.jpg" alt="اسکنر امنیتی سایه‌ی ماه" loading="lazy">
     <div class="overlay">
-      <h3>🔍 اسکنر وب و QR سایه‌ی ماه</h3>
-      <p>بررسی امنیت سایت‌ها (HTTPS، CSP، هدرهای امنیتی، گواهی SSL) + اسکنر کد QR با دوربین. کاملاً رایگان و بدون ثبت‌نام.</p>
+      <h3 data-i18n="sc.cardTitle">🔍 اسکنر وب و QR سایه‌ی ماه</h3>
+      <p data-i18n="sc.cardDesc">بررسی امنیت سایت‌ها (HTTPS، CSP، هدرهای امنیتی، SSL) + اسکن کد QR با دوربین. رایگان و بدون ثبت‌نام.</p>
       <div class="row">
-        <a href="scanner/" class="btn btn-primary">شروع اسکن ←</a>
-        <span class="badge"><span class="dot"></span> آنلاین</span>
-        <span class="mono" style="font-size:.8rem;color:var(--muted)">wolftnt319-design.github.io/saye-mah/scanner/</span>
+        <a href="scanner/" class="btn btn-primary"><span data-i18n="sc.cta">شروع اسکن</span> ←</a>
+        <span class="badge"><span class="dot"></span><span data-i18n="sc.online">آنلاین</span></span>
+        <span class="url mono">wolftnt319-design.github.io/saye-mah/scanner/</span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== چت رمزنگاری‌شده با ثبت‌نام جیمیل و پروفایل ===== -->
-<section id="chat">
+<!-- ================= چت ================= -->
+<section class="section" id="chat">
   <div class="sec-head reveal">
-    <span class="tag">// چت امن</span>
-    <h2>چت رمزنگاری‌شده‌ی سایه‌ی ماه 💬</h2>
-    <p>با جیمیل ثبت‌نام کن، پروفایل بساز و در اتاق‌های گفت‌وگو پیام بده. همه‌ی پیام‌ها با <b>AES-GCM-256</b> رمزنگاری می‌شوند و رمز عبور تو با <b>PBKDF2</b> هش می‌شود — هیچ‌وقت به‌صورت ساده ذخیره نمی‌شود.</p>
+    <span class="tag" data-i18n="chat.tag">// چت امن</span>
+    <h2 data-i18n="chat.title">چت رمزنگاری‌شده‌ی سایه‌ی ماه</h2>
+    <p data-i18n="chat.sub">با جیمیل ثبت‌نام کن، پروفایل بساز و در اتاق‌های گفت‌وگو پیام بده؛ همه‌ی پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
   </div>
-
-  <div class="chat-shell">
-    <!-- پنل پروفایل -->
-    <aside class="panel reveal" id="profilePanel" style="display:none">
-      <div class="panel-head">
-        <div class="avatar" id="pAvatar">🌙</div>
-        <div class="profile-meta">
-          <b id="pName">—</b>
-          <span id="pGmail" dir="ltr">—</span>
-          <div><span class="online-dot"></span> آنلاین</div>
-        </div>
+  <div class="cta-split">
+    <div class="cta-card reveal">
+      <h3 data-i18n="chat.cardTitle">یک صفحه‌ی اختصاصی برای گفت‌وگو</h3>
+      <p data-i18n="chat.cardDesc">چت حالا یک صفحه‌ی کامل و تمام‌صفحه است: پروفایل و کاربران در یک ستون، گفت‌وگو در ستون اصلی. بدون شلوغی و بدون گوشه‌های خالی.</p>
+      <ul class="feature-list">
+        <li data-i18n="chat.p1">هش رمز با PBKDF2-SHA256 (۲۱۰٬۰۰۰ دور)</li>
+        <li data-i18n="chat.p2">رمزنگاری پیام‌ها با AES-GCM-256</li>
+        <li data-i18n="chat.p3">پروفایل، اتاق‌های موضوعی و ورود امن با جیمیل</li>
+      </ul>
+      <div class="cta-actions">
+        <a href="chat/" class="btn btn-primary">💬 <span data-i18n="chat.cta">ورود / ثبت‌نام و شروع چت</span></a>
+        <a href="README.md" class="btn btn-ghost" data-i18n="chat.cta2">امکانات امنیتی</a>
       </div>
-      <div class="panel-body">
-        <label for="pBio">درباره‌ی من (بیو)</label>
-        <textarea id="pBio" maxlength="200" placeholder="یه جمله درباره‌ی خودت بنویس..."></textarea>
-        <button class="btn btn-ghost btn-sm" id="saveBio" style="margin-top:10px;width:100%;justify-content:center">💾 ذخیره‌ی پروفایل</button>
-        <div style="margin-top:18px">
-          <div class="stat-mini"><span>📅 عضویت از</span><b id="pJoined">—</b></div>
-          <div class="stat-mini"><span>🕐 آخرین ورود</span><b id="pLast">—</b></div>
-          <div class="stat-mini"><span>👥 کاربران ثبت‌شده (این دستگاه)</span><b id="userCount">0</b></div>
-          <div class="stat-mini"><span>💬 پیام‌های این اتاق</span><b id="msgCount">0</b></div>
-        </div>
-        <button class="btn btn-danger btn-sm" id="logoutBtn" style="margin-top:18px;width:100%;justify-content:center">🚪 خروج از حساب</button>
-        <p class="note">🔐 نشست شما ۲۴ ساعته است و کلید رمزنگاری فقط در حافظه‌ی موقت مرورگر نگه داشته می‌شود.</p>
-      </div>
-      <div class="panel-head" style="border-top:1px solid var(--glass-brd);border-bottom:none">
-        <h3>👥 کاربران</h3>
-      </div>
-      <div class="panel-body" style="padding-top:8px">
-        <div class="users-list" id="usersList"></div>
-      </div>
-    </aside>
-
-    <!-- پنل چت -->
-    <div class="panel reveal">
-      <!-- دروازه‌ی ورود / ثبت‌نام -->
-      <div class="auth-gate" id="authGate">
-        <div class="big">🌙</div>
-        <h3 style="font-size:1.4rem">ورود به چت سایه‌ی ماه</h3>
-        <p style="color:var(--muted);font-size:.92rem;margin:8px 0 20px">با ایمیل جیمیل حساب بساز؛ پروفایل اختصاصی داشته باش و پیام‌هایت رمزنگاری‌شده بمانند.</p>
-        <div class="tabs" role="tablist">
-          <button type="button" data-mode="login" class="active">🔐 ورود</button>
-          <button type="button" data-mode="register">✨ ثبت‌نام با جیمیل</button>
-        </div>
-        <form id="authForm" novalidate>
-          <div id="nameField" style="display:none">
-            <label for="name">نام نمایشی</label>
-            <input type="text" id="name" placeholder="مثلاً: علی رضایی" autocomplete="name" maxlength="40">
-          </div>
-          <label for="gmail">ایمیل جیمیل</label>
-          <input type="email" id="gmail" placeholder="you@gmail.com" autocomplete="email" dir="ltr" style="text-align:left" required>
-          <label for="password">رمز عبور</label>
-          <input type="password" id="password" placeholder="حداقل ۸ کاراکتر" autocomplete="current-password" dir="ltr" style="text-align:left" required minlength="8">
-          <div class="strength" aria-hidden="true"><i id="pwBar"></i></div>
-          <div class="err" id="authErr" role="alert"></div>
-          <button type="submit" class="btn btn-primary" id="authSubmit" style="width:100%;justify-content:center;margin-top:20px">🔐 ورود به چت</button>
-        </form>
-        <p class="note">🛡️ رمز عبور با PBKDF2-SHA256 (۲۱۰ هزار دور) هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.<br>فقط ایمیل‌های <b>@gmail.com</b> پذیرفته می‌شوند.</p>
-      </div>
-
-      <!-- اپ چت -->
-      <div class="chat-box" id="chatApp" style="display:none">
-        <div class="chat-toolbar">
-          <!-- منوی انتخاب اتاق -->
-          <label for="roomSel" style="margin:0">اتاق:</label>
-          <select id="roomSel" aria-label="انتخاب اتاق گفت‌وگو">
-            <option value="public">💬 اتاق عمومی</option>
-            <option value="team">🌙 اتاق تیم</option>
-            <option value="ideas">💡 ایده‌ها و پیشنهادها</option>
-          </select>
-          <span class="lock-note">🔐 E2EE · AES-GCM-256</span>
-          <button class="btn btn-ghost btn-sm" id="clearBtn" title="پاک کردن پیام‌های این اتاق">🗑️</button>
-        </div>
-        <div class="messages" id="messages" aria-live="polite"></div>
-        <div class="chat-input">
-          <input type="text" id="msgInput" placeholder="پیامت را بنویس... (Enter = ارسال)" maxlength="1000" autocomplete="off">
-          <button class="btn btn-primary" id="sendBtn">ارسال ✦</button>
-        </div>
-      </div>
+      <p class="note" data-i18n="chat.note">چت روی GitHub Pages داده‌ها را در مرورگر خودت نگه می‌دارد؛ برای گفت‌وگوی واقعی بین دستگاه‌ها راهنمای Firebase در README آمده است.</p>
+    </div>
+    <div class="card reveal" style="display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <div class="icon">🔐</div>
+      <h3>E2EE · AES-GCM-256</h3>
+      <p data-i18n="cp.authNote">رمز عبور با PBKDF2-SHA256 (۲۱۰ هزار دور) هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
+      <div class="tags"><span>PBKDF2</span><span>AES-GCM</span><span>Web Crypto</span><span>Zero-tracking</span></div>
     </div>
   </div>
 </section>
 
-<section id="skills">
+<!-- ================= مهارت‌ها ================= -->
+<section class="section" id="skills">
   <div class="split">
     <div class="reveal">
-      <span class="tag" style="color:var(--cyan)">// مهارت‌های ما</span>
-      <h2 style="font-size:2.2rem;font-weight:900;margin:10px 0 26px">تیم ما چه بلد است؟</h2>
+      <span class="tag" style="display:block;margin:0 0 10px" data-i18n="sk.tag">// مهارت‌های ما</span>
+      <h2 style="font-size:clamp(1.6rem,3.4vw,2.3rem);margin-bottom:26px" data-i18n="sk.title">تیم ما چه بلد است؟</h2>
       <div class="skill"><div class="row"><span>🐍 Python</span><span>92%</span></div><div class="bar-bg"><div class="bar-fill" data-w="92"></div></div></div>
       <div class="skill"><div class="row"><span>⚡ C++</span><span>85%</span></div><div class="bar-bg"><div class="bar-fill" data-w="85"></div></div></div>
-      <div class="skill"><div class="row"><span>🤖 هوش مصنوعی و ایجنت</span><span>90%</span></div><div class="bar-bg"><div class="bar-fill" data-w="90"></div></div></div>
-      <div class="skill"><div class="row"><span>🛡️ هک اخلاقی و امنیت شبکه</span><span>88%</span></div><div class="bar-bg"><div class="bar-fill" data-w="88"></div></div></div>
-      <div class="skill"><div class="row"><span>🐧 لینوکس و سرور</span><span>86%</span></div><div class="bar-bg"><div class="bar-fill" data-w="86"></div></div></div>
-      <div class="skill"><div class="row"><span>🌐 طراحی و ساخت سایت</span><span>94%</span></div><div class="bar-bg"><div class="bar-fill" data-w="94"></div></div></div>
+      <div class="skill"><div class="row"><span>🤖 <span data-i18n="svc1.t">هوش مصنوعی و ایجنت</span></span><span>90%</span></div><div class="bar-bg"><div class="bar-fill" data-w="90"></div></div></div>
+      <div class="skill"><div class="row"><span>🛡️ <span data-i18n="svc2.t">هک اخلاقی و تست نفوذ</span></span><span>88%</span></div><div class="bar-bg"><div class="bar-fill" data-w="88"></div></div></div>
+      <div class="skill"><div class="row"><span>🐧 <span data-i18n="svc3.t">امنیت شبکه با لینوکس</span></span><span>86%</span></div><div class="bar-bg"><div class="bar-fill" data-w="86"></div></div></div>
+      <div class="skill"><div class="row"><span>🌐 <span data-i18n="svc6.t">ساخت سایت</span></span><span>94%</span></div><div class="bar-bg"><div class="bar-fill" data-w="94"></div></div></div>
     </div>
     <div class="stats reveal">
-      <div class="stat"><div class="num"><span class="count" data-to="2">0</span>+</div><p>پروژه‌ی انجام‌شده</p></div>
-      <div class="stat"><div class="num"><span class="count" data-to="6">0</span></div><p>حوزه‌ی تخصصی</p></div>
-      <div class="stat"><div class="num"><span class="count" data-to="100">0</span>%</div><p>رضایت مشتریان</p></div>
-      <div class="stat"><div class="num">۲۴</div><p>پشتیبانی و پاسخ‌گویی</p></div>
+      <div class="stat"><div class="num"><span class="count" data-to="2">0</span>+</div><p data-i18n="st.projects">پروژه‌ی انجام‌شده</p></div>
+      <div class="stat"><div class="num"><span class="count" data-to="6">0</span></div><p data-i18n="st.fields">حوزه‌ی تخصصی</p></div>
+      <div class="stat"><div class="num"><span class="count" data-to="100">0</span>%</div><p data-i18n="st.satisfaction">رضایت مشتریان</p></div>
+      <div class="stat"><div class="num">۲۴</div><p data-i18n="st.support">پاسخ‌گویی</p></div>
     </div>
   </div>
 </section>
 
-<section id="about">
+<!-- ================= درباره ================= -->
+<section class="section" id="about">
   <div class="quote reveal">
-    <p>«ما باور داریم امنیت، یک محصول نیست؛ یک <span style="color:var(--cyan)">فرهنگ</span> است. در سایه‌ی ماه، هر خط کد با دقت نوشته می‌شود و هر پروژه، مثل نور ماه در دل شب، روشن و قابل اعتماد است.»</p>
-    <div class="who">— گروه سایه‌ی ماه 🌙</div>
+    <p data-i18n-html="about.quote">«ما باور داریم امنیت یک محصول نیست؛ یک <span class="hl">فرهنگ</span> است. در سایه‌ی ماه هر خط کد با دقت نوشته می‌شود و هر پروژه، مثل نور ماه در دل شب، روشن و قابل اعتماد است.»</p>
+    <div class="who" data-i18n="about.who">— گروه سایه‌ی ماه</div>
   </div>
 </section>
 
-<section id="contact">
+<!-- ================= تماس ================= -->
+<section class="section" id="contact">
   <div class="sec-head reveal">
-    <span class="tag">// تماس با ما</span>
-    <h2>پروژه‌ای در ذهن داری؟ حرف بزنیم</h2>
-    <p>فرم را پر کن؛ پیامت مستقیم از طریق جیمیل برای ما ارسال می‌شود.</p>
+    <span class="tag" data-i18n="ct.tag">// تماس با ما</span>
+    <h2 data-i18n="ct.title">پروژه‌ای در ذهن داری؟ حرف بزنیم</h2>
+    <p data-i18n="ct.sub">فرم را پر کن؛ پیامت از طریق جیمیل برای ما ارسال می‌شود.</p>
   </div>
   <div class="contact-box">
     <div class="contact-info reveal">
-      <div class="item"><div>📧</div><div><b>ایمیل (جیمیل)</b><span>wolftnt319@gmail.com</span></div></div>
-      <div class="item"><div>💻</div><div><b>گیت‌هاب</b><span>github.com/wolftnt319-design</span></div></div>
-      <div class="item"><div>🕐</div><div><b>ساعات پاسخ‌گویی</b><span>شنبه تا پنجشنبه — ۹ صبح تا ۹ شب</span></div></div>
-      <div class="item"><div>🌙</div><div><b>حوزه‌ی فعالیت</b><span>هوش مصنوعی · امنیت شبکه · برنامه‌نویسی · ساخت سایت</span></div></div>
+      <div class="info-item"><div class="ic">📧</div><div><b data-i18n="ct.emailLabel">ایمیل (جیمیل)</b><span class="ltr">wolftnt319@gmail.com</span></div></div>
+      <div class="info-item"><div class="ic">💻</div><div><b data-i18n="ct.github">گیت‌هاب</b><span class="ltr">github.com/wolftnt319-design</span></div></div>
+      <div class="info-item"><div class="ic">🕐</div><div><b data-i18n="ct.hours">ساعات پاسخ‌گویی</b><span data-i18n="ct.hoursVal">شنبه تا پنجشنبه — ۹ صبح تا ۹ شب</span></div></div>
+      <div class="info-item"><div class="ic">🌙</div><div><b data-i18n="ct.fields">حوزه‌ی فعالیت</b><span data-i18n="ct.fieldsVal">هوش مصنوعی · امنیت شبکه · برنامه‌نویسی · ساخت سایت</span></div></div>
     </div>
-    <form id="contactForm" class="glass-form reveal">
-      <label for="cname">نام شما</label>
-      <input type="text" id="cname" placeholder="مثلاً: علی رضایی" required maxlength="60">
-      <label for="cemail">ایمیل شما</label>
-      <input type="email" id="cemail" placeholder="you@example.com" required dir="ltr" style="text-align:left">
-      <label for="csubject">موضوع پروژه</label>
+    <form id="contactForm" class="glass-form reveal" novalidate>
+      <label for="cname" data-i18n="ct.name">نام شما</label>
+      <input type="text" id="cname" placeholder="مثلاً: علی رضایی" data-i18n-ph="ct.namePh" required maxlength="60" autocomplete="name">
+      <label for="cemail" data-i18n="ct.email">ایمیل شما</label>
+      <input type="email" id="cemail" placeholder="you@example.com" dir="ltr" style="text-align:left" required autocomplete="email">
+      <label for="csubject" data-i18n="ct.subject">موضوع پروژه</label>
       <select id="csubject">
-        <option>ساخت سایت</option><option>دستیار هوش مصنوعی / ایجنت</option><option>نرم‌افزار پایتون</option>
-        <option>برنامه C++</option><option>امنیت شبکه و لینوکس</option><option>هک اخلاقی / تست نفوذ</option><option>سایر</option>
+        <option data-i18n="ct.opt1">ساخت سایت</option>
+        <option data-i18n="ct.opt2">دستیار هوش مصنوعی / ایجنت</option>
+        <option data-i18n="ct.opt3">نرم‌افزار پایتون</option>
+        <option data-i18n="ct.opt4">برنامه C++</option>
+        <option data-i18n="ct.opt5">امنیت شبکه و لینوکس</option>
+        <option data-i18n="ct.opt6">هک اخلاقی / تست نفوذ</option>
+        <option data-i18n="ct.opt7">سایر</option>
       </select>
-      <label for="cmessage">پیام شما</label>
-      <textarea id="cmessage" placeholder="درباره‌ی پروژه‌ات برامون بنویس..." required maxlength="2000"></textarea>
-      <button type="submit" class="btn btn-primary">📩 ارسال از طریق جیمیل</button>
-      <p class="note">با کلیک روی ارسال، جیمیل شما باز می‌شود و پیام آماده‌ی ارسال خواهد بود.</p>
+      <label for="cmessage" data-i18n="ct.msg">پیام شما</label>
+      <textarea id="cmessage" placeholder="درباره‌ی پروژه‌ات برامون بنویس..." data-i18n-ph="ct.msgPh" required maxlength="2000"></textarea>
+      <button type="submit" class="btn btn-primary btn-block">📩 <span data-i18n="ct.send">ارسال از طریق جیمیل</span></button>
+      <p class="note" data-i18n="ct.note">با کلیک روی ارسال، جیمیل باز می‌شود و پیام آماده‌ی ارسال است.</p>
     </form>
   </div>
 </section>
 
 <footer>
-  <p><span class="moon-mini"></span> © ۱۴۰۵ گروه سایه‌ی ماه — ساخته‌شده با ❤️ و کد تمیز</p>
-  <p class="mono" style="font-size:.8rem;margin-top:6px">AI · Ethical Hacking · Network Security · Python · C++ · Linux</p>
-  <p style="font-size:.8rem;margin-top:8px">🔐 چت با AES-GCM-256 رمزنگاری می‌شود · <a href="scanner/" style="color:var(--cyan)">اسکنر امنیتی</a> · <a href=".well-known/security.txt" style="color:var(--cyan)">security.txt</a></p>
+  <div class="foot-inner">
+    <p><span class="moon-mini"></span><span data-i18n="f.copy">© ۱۴۰۵ گروه سایه‌ی ماه — ساخته‌شده با ❤️ و کد تمیز</span></p>
+    <div class="foot-links">
+      <a href="scanner/" data-i18n="f.scanner">اسکنر امنیتی</a>
+      <a href="chat/" data-i18n="nav.chatCta">ورود به چت</a>
+      <a href=".well-known/security.txt" data-i18n="f.security">گزارش آسیب‌پذیری</a>
+    </div>
+  </div>
+  <p class="note mono" style="text-align:center;margin-top:12px" data-i18n="f.tagline">هوش مصنوعی · هک اخلاقی · امنیت شبکه · پایتون · C++ · لینوکس</p>
 </footer>
+
+<!-- ================= دستیار هوش مصنوعی ================= -->
+<button class="ai-fab" id="aiFab" aria-label="دستیار هوش مصنوعی" aria-expanded="false" data-i18n-aria="ai.fab">
+  <span class="pulse" aria-hidden="true"></span>🤖 <span class="txt" data-i18n="ai.fab">دستیار هوش مصنوعی</span>
+</button>
+<section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle">
+  <div class="ai-head">
+    <span class="avatar sm">🌙</span>
+    <div class="t"><b id="aiTitle" data-i18n="ai.title">دستیار سایه‌ی ماه</b><span data-i18n="ai.sub">آفلاین کار می‌کند؛ درباره‌ی سایت، خدمات و امنیت بپرس.</span></div>
+    <button class="ai-close" id="aiClose" aria-label="بستن" data-i18n-aria="ai.close" style="font-size:1.2rem;color:var(--muted)">✕</button>
+  </div>
+  <div class="ai-body" id="aiBody" aria-live="polite"></div>
+  <div class="ai-chips" id="aiChips">
+    <button data-q="ai.s1" data-i18n="ai.s1">چطور در چت ثبت‌نام کنم؟</button>
+    <button data-q="ai.s2" data-i18n="ai.s2">امنیت پیام‌ها چطور است؟</button>
+    <button data-q="ai.s3" data-i18n="ai.s3">اسکنر چه کاری می‌کند؟</button>
+    <button data-q="ai.s4" data-i18n="ai.s4">هزینه‌ی ساخت سایت؟</button>
+  </div>
+  <form class="ai-io" id="aiForm">
+    <input type="text" id="aiInput" placeholder="سؤالت را بنویس..." data-i18n-ph="ai.ph" maxlength="500" autocomplete="off" aria-label="سؤال">
+    <button type="submit" aria-label="ارسال" data-i18n-aria="ai.send">➤</button>
+  </form>
+  <details class="ai-settings">
+    <summary data-i18n="ai.online">حالت آنلاین (کلید Gemini)</summary>
+    <div class="row">
+      <input type="password" id="aiKey" placeholder="کلید API (اختیاری)" data-i18n-ph="ai.keyPh" autocomplete="off" dir="ltr">
+      <button class="btn btn-ghost" id="aiSave" type="button" data-i18n="ai.save">ذخیره</button>
+    </div>
+    <p class="note" style="margin-top:8px" data-i18n="ai.note">پاسخ‌ها از دانش‌نامه‌ی محلی سایت می‌آیند و هیچ داده‌ای ارسال نمی‌شود.</p>
+  </details>
+</section>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/i18n.js" defer></script>
 <script src="assets/app.js" defer></script>
-<script src="assets/chat.js" defer></script>
+<script src="assets/ai.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+Contact: mailto:wolftnt319@gmail.com
+Contact: https://github.com/wolftnt319-design/saye-mah/issues
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: fa, en
+Canonical: https://wolftnt319-design.github.io/saye-mah/.well-known/security.txt
+Policy: https://wolftnt319-design.github.io/saye-mah/#about
+# برای گزارش آسیب‌پذیری، لطفاً ایمیل بزنید و از افشای عمومی خودداری کنید.

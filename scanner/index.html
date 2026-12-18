@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اسکنر امنیتی سایه‌ی ماه | بررسی امنیت سایت و اسکن QR</title>
+<meta name="description" content="اسکنر امنیتی سایه‌ی ماه — بررسی HTTPS، هدرهای امنیتی، CSP و گواهی SSL سایت‌ها + اسکنر کد QR با دوربین.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<nav aria-label="منوی اصلی">
+  <a href="../" class="logo"><span class="moon" aria-hidden="true"></span><span>سایه‌ی ماه<small>SECURITY SCANNER</small></span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="../#services">خدمات</a>
+    <a href="../#projects">پروژه‌ها</a>
+    <a href="../#chat">چت</a>
+    <a href="../#contact">تماس</a>
+  </div>
+  <div class="nav-actions">
+    <a href="../" class="btn btn-ghost btn-sm">← بازگشت به سایت</a>
+    <button class="burger" id="burger" aria-label="باز کردن منو">☰</button>
+  </div>
+</nav>
+
+<header class="scan-hero">
+  <img src="../images/scanner.jpg" alt="اسکنر امنیتی سایه‌ی ماه">
+  <div class="scan-hero-body">
+    <span class="badge"><span class="dot"></span> اسکنر آنلاین — بدون ثبت‌نام</span>
+    <h1>اسکنر امنیتی <span class="grad">سایه‌ی ماه</span> 🔍</h1>
+    <p>آدرس یک سایت را وارد کن تا وضعیت امنیتی آن را بررسی کنیم؛ یا با دوربین، کد QR را اسکن کن.</p>
+  </div>
+</header>
+
+<main>
+  <!-- تب‌ها: منوی انتخاب نوع اسکن -->
+  <div class="tabs scan-tabs" role="tablist">
+    <button type="button" data-tab="web" class="active">🌐 اسکن امنیت سایت</button>
+    <button type="button" data-tab="qr">📷 اسکنر کد QR</button>
+  </div>
+
+  <!-- اسکن وب -->
+  <section id="tab-web" class="panel scan-panel">
+    <div class="panel-body">
+      <form id="scanForm">
+        <label for="target">آدرس سایت (URL)</label>
+        <div class="scan-row">
+          <input type="url" id="target" placeholder="https://example.com" dir="ltr" style="text-align:left;flex:1" required>
+          <button type="submit" class="btn btn-primary" id="scanBtn">🔍 شروع اسکن</button>
+        </div>
+        <p class="note">مثال: <button type="button" class="linklike" data-fill="https://wolftnt319-design.github.io/saye-mah/">wolftnt319-design.github.io/saye-mah</button> — خودمان را اسکن کن! 🌙</p>
+      </form>
+      <div id="scanResult" style="margin-top:24px"></div>
+    </div>
+  </section>
+
+  <!-- اسکن QR -->
+  <section id="tab-qr" class="panel scan-panel" style="display:none">
+    <div class="panel-body" style="text-align:center">
+      <p style="color:var(--muted)">دوربین را روشن کن و کد QR را جلوی آن بگیر؛ نتیجه بلافاصله نمایش داده می‌شود.</p>
+      <div class="qr-wrap">
+        <video id="qrVideo" playsinline muted></video>
+        <canvas id="qrCanvas" width="640" height="480" hidden></canvas>
+        <div class="qr-frame" aria-hidden="true"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="qrStart">📷 روشن کردن دوربین</button>
+        <button class="btn btn-ghost" id="qrStop" disabled>⏹ توقف</button>
+      </div>
+      <div id="qrResult" class="qr-result" hidden></div>
+      <p class="note">🔐 ویدیو فقط روی دستگاه تو پردازش می‌شود و هیچ‌جا ارسال نمی‌شود.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><span class="moon-mini"></span> © ۱۴۰۵ گروه سایه‌ی ماه — اسکنر امنیتی</p>
+  <p style="font-size:.82rem;margin-top:6px">اسکنر فقط بررسی‌های سمت کاربر (Client-Side) انجام می‌دهد و داده‌ای ذخیره یا ارسال نمی‌کند.</p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js" defer></script>
+</body>
+</html>

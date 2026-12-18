@@ -5,147 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سایه‌ی ماه | هوش مصنوعی، امنیت شبکه و برنامه‌نویسی</title>
 <meta name="description" content="گروه سایه‌ی ماه — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و سی‌پلاس‌پلاس، ساخت سایت، دستیار هوش مصنوعی و ایجنت.">
+<!-- ===== امنیت: سیاست امنیت محتوا (CSP) — بدون اسکریپت خارجی ===== -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#05070d; --bg2:#0a0f1e; --card:#0d1426; --line:#1c2a4a;
-  --cyan:#22d3ee; --violet:#8b5cf6; --moon:#f5e6b8; --text:#e8eefc; --muted:#94a3c4;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Vazirmatn',Tahoma,sans-serif;overflow-x:hidden;line-height:1.8}
-::selection{background:var(--cyan);color:#001018}
-::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--cyan),var(--violet));border-radius:99px}
-a{color:inherit;text-decoration:none}
-.mono{font-family:'JetBrains Mono',monospace}
-/* stars */
-.stars{position:fixed;inset:0;z-index:0;pointer-events:none;background:
- radial-gradient(1px 1px at 12% 22%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 78% 12%,#fff 50%,transparent 51%),
- radial-gradient(2px 2px at 45% 8%,#cfe9ff 50%,transparent 51%),
- radial-gradient(1px 1px at 88% 38%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 25% 55%,#fff 50%,transparent 51%),
- radial-gradient(2px 2px at 62% 30%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 8% 70%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 92% 78%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 35% 85%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 55% 65%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 70% 90%,#fff 50%,transparent 51%),
- radial-gradient(1px 1px at 18% 40%,#fff 50%,transparent 51%);
- opacity:.55;animation:twinkle 4s ease-in-out infinite alternate}
-@keyframes twinkle{from{opacity:.35}to{opacity:.7}}
-/* nav */
-nav{position:fixed;top:0;right:0;left:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 5%;background:rgba(5,7,13,.72);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.25rem}
-.logo .moon{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8dd,var(--moon) 55%,#c9a94f);box-shadow:0 0 28px rgba(245,230,184,.55);position:relative;flex-shrink:0}
-.logo .moon::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:18px 6px 0 0 rgba(139,92,246,.35)}
-.logo small{display:block;font-size:.68rem;color:var(--cyan);font-weight:400;letter-spacing:2px}
-.nav-links{display:flex;gap:28px;font-size:.95rem;color:var(--muted)}
-.nav-links a{transition:.3s}.nav-links a:hover{color:var(--cyan)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:99px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:.3s;font-family:inherit;font-size:1rem}
-.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;box-shadow:0 8px 30px rgba(34,211,238,.35)}
-.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(139,92,246,.45)}
-.btn-ghost{background:transparent;border-color:var(--line);color:var(--text)}
-.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
-/* hero */
-.hero{min-height:100vh;display:flex;align-items:center;position:relative;padding:130px 5% 70px;z-index:1}
-.hero-bg{position:absolute;inset:0;z-index:-1}
-.hero-bg img{width:100%;height:100%;object-fit:cover;opacity:.5}
-.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to left,rgba(5,7,13,.25) 0%,rgba(5,7,13,.82) 55%,var(--bg) 100%),linear-gradient(to top,var(--bg),transparent 40%)}
-.hero-content{max-width:680px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(13,20,38,.7);font-size:.85rem;color:var(--cyan)}
-.badge .dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.hero h1{font-size:clamp(2.6rem,7vw,4.8rem);font-weight:900;line-height:1.25;margin:22px 0 10px}
-.hero h1 .grad{background:linear-gradient(90deg,var(--moon),var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.lead{color:var(--muted);font-size:1.15rem;max-width:560px}
-.hero-btns{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
-.terminal{margin-top:38px;background:rgba(5,10,20,.85);border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:560px;backdrop-filter:blur(8px)}
-.terminal .bar{display:flex;gap:7px;margin-bottom:12px}
-.terminal .bar span{width:11px;height:11px;border-radius:50%}
-.terminal .bar span:nth-child(1){background:#f87171}.terminal .bar span:nth-child(2){background:#fbbf24}.terminal .bar span:nth-child(3){background:#34d399}
-.terminal code{font-family:'JetBrains Mono',monospace;font-size:.88rem;color:#a5f3fc;direction:ltr;display:block;text-align:left;min-height:66px}
-.cursor{display:inline-block;width:9px;height:16px;background:var(--cyan);vertical-align:middle;animation:blink 1s infinite}
-@keyframes blink{50%{opacity:0}}
-/* sections */
-section{padding:90px 5%;position:relative;z-index:1;max-width:1280px;margin:auto}
-.sec-head{text-align:center;margin-bottom:52px}
-.sec-head .tag{color:var(--cyan);font-size:.9rem;letter-spacing:1px}
-.sec-head h2{font-size:clamp(1.9rem,4.5vw,2.9rem);font-weight:900;margin-top:8px}
-.sec-head p{color:var(--muted);max-width:640px;margin:12px auto 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
-.card{background:linear-gradient(160deg,var(--card),rgba(13,20,38,.5));border:1px solid var(--line);border-radius:20px;padding:30px;transition:.35s;position:relative;overflow:hidden}
-.card::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet));transform:scaleX(0);transition:.4s}
-.card:hover{transform:translateY(-8px);border-color:rgba(34,211,238,.5);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.card:hover::before{transform:scaleX(1)}
-.card .icon{font-size:2.2rem;margin-bottom:14px}
-.card h3{font-size:1.25rem;margin-bottom:8px}
-.card p{color:var(--muted);font-size:.95rem}
-.card .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.card .tags span{font-size:.75rem;padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:var(--cyan)}
-/* projects */
-.proj{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);transition:.35s}
-.proj:hover{transform:translateY(-8px);border-color:rgba(139,92,246,.55);box-shadow:0 22px 55px rgba(0,0,0,.55)}
-.proj img{width:100%;height:210px;object-fit:cover;display:block}
-.proj .body{padding:24px}
-.proj h3{margin-bottom:6px}.proj p{color:var(--muted);font-size:.93rem}
-.proj .meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:.85rem;color:var(--cyan)}
-/* skills + stats */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
-@media(max-width:860px){.split{grid-template-columns:1fr}.nav-links{display:none}}
-.skill{margin-bottom:20px}
-.skill .row{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:7px}
-.bar-bg{height:9px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
-.bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width 1.4s ease}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;text-align:center}
-.stat .num{font-size:2.3rem;font-weight:900;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat p{color:var(--muted);font-size:.9rem}
-/* about quote */
-.quote{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(139,92,246,.1));border:1px solid var(--line);border-radius:24px;padding:48px 40px;text-align:center}
-.quote p{font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:600;line-height:2}
-.quote .who{margin-top:18px;color:var(--cyan);font-size:.95rem}
-/* contact */
-.contact-box{display:grid;grid-template-columns:1fr 1.15fr;gap:40px}
-@media(max-width:860px){.contact-box{grid-template-columns:1fr}}
-.contact-info .item{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.contact-info .item b{display:block}
-.contact-info .item span{color:var(--muted);font-size:.9rem;word-break:break-all}
-form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px}
-form label{display:block;font-size:.9rem;margin:16px 0 6px;color:var(--muted)}
-form input,form select,form textarea{width:100%;padding:13px 16px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:var(--text);font-family:inherit;font-size:1rem;transition:.3s}
-form input:focus,form select:focus,form textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
-form textarea{min-height:110px;resize:vertical}
-form .btn{width:100%;justify-content:center;margin-top:22px}
-.note{font-size:.82rem;color:var(--muted);text-align:center;margin-top:12px}
-footer{border-top:1px solid var(--line);padding:36px 5%;text-align:center;color:var(--muted);font-size:.9rem;position:relative;z-index:1}
-footer .moon-mini{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8dd,var(--moon));vertical-align:middle;margin-left:6px}
-.reveal{opacity:0;transform:translateY(34px);transition:.8s ease}
-.reveal.visible{opacity:1;transform:none}
-@media(max-width:640px){.hero h1{font-size:2.4rem}section{padding:64px 5%}}
-</style>
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="stars"></div>
+<div class="stars" aria-hidden="true"></div>
 
-<nav>
-  <a href="#" class="logo"><span class="moon"></span><span>سایه‌ی ماه<small>SAYE MAH · TEAM</small></span></a>
-  <div class="nav-links">
-    <a href="#services">خدمات</a><a href="#projects">پروژه‌ها</a><a href="#skills">مهارت‌ها</a><a href="#about">درباره ما</a><a href="#contact">تماس</a>
+<!-- ===== منوی شیشه‌ای ===== -->
+<nav aria-label="منوی اصلی">
+  <a href="#" class="logo"><span class="moon" aria-hidden="true"></span><span>سایه‌ی ماه<small>SAYE MAH · TEAM</small></span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="#services">خدمات</a>
+    <a href="#projects">پروژه‌ها</a>
+    <a href="#scanner">اسکنر</a>
+    <a href="#chat">چت</a>
+    <a href="#skills">مهارت‌ها</a>
+    <a href="#about">درباره ما</a>
+    <a href="#contact">تماس</a>
   </div>
-  <a href="#contact" class="btn btn-primary" style="padding:9px 20px;font-size:.9rem">شروع پروژه ✦</a>
+  <div class="nav-actions">
+    <!-- منوی انتخاب تم -->
+    <label class="mono" for="themeSel" style="font-size:.75rem;color:var(--muted);margin:0">تم:</label>
+    <select id="themeSel" aria-label="انتخاب تم سایت" style="width:auto;padding:8px 12px;border-radius:99px;font-size:.85rem">
+      <option value="dark">🌙 ماه تاریک</option>
+      <option value="violet">🔮 بنفش کهکشانی</option>
+      <option value="light">☀️ روشن شیشه‌ای</option>
+    </select>
+    <a href="#chat" class="btn btn-primary btn-sm"><span class="lbl">ورود به چت</span> 💬</a>
+    <button class="burger" id="burger" aria-label="باز کردن منو">☰</button>
+  </div>
 </nav>
 
 <header class="hero">
-  <div class="hero-bg"><img src="images/hero-moon.jpg" alt="سایه‌ی ماه"></div>
+  <div class="hero-bg"><img src="images/hero-moon.jpg" alt="سایه‌ی ماه" fetchpriority="high"></div>
   <div class="hero-content">
     <span class="badge"><span class="dot"></span> آنلاین و آماده‌ی همکاری</span>
     <h1>در سایه‌ی <span class="grad">ماه</span><br>کد می‌نویسیم،<br>امنیت می‌سازیم</h1>
     <p class="lead">گروه <b style="color:var(--text)">سایه‌ی ماه</b> — تیمی از برنامه‌نویس‌ها و متخصص‌های امنیت که در حوزه‌ی هوش مصنوعی، هک اخلاقی، امنیت شبکه و توسعه‌ی نرم‌افزار کنار هم کار می‌کنیم. مثل ماه که در تاریکی شب می‌درخشد، ما هم در دنیای دیجیتال، نور و امنیت می‌آوریم.</p>
     <div class="hero-btns">
       <a href="#projects" class="btn btn-primary">دیدن پروژه‌ها ←</a>
-      <a href="#contact" class="btn btn-ghost">تماس با ما</a>
+      <a href="#chat" class="btn btn-ghost">💬 چت رمزنگاری‌شده</a>
+      <a href="scanner/" class="btn btn-ghost">🔍 اسکنر امنیتی</a>
     </div>
     <div class="terminal">
       <div class="bar"><span></span><span></span><span></span></div>
@@ -177,10 +86,121 @@ footer .moon-mini{display:inline-block;width:16px;height:16px;border-radius:50%;
     <p>هر پروژه برای ما یک داستان است؛ داستانی که با کد، خلاقیت و وسواس در جزئیات نوشته می‌شود.</p>
   </div>
   <div class="grid">
-    <div class="proj reveal"><img src="images/ai-assistant.jpg" alt="دستیار هوش مصنوعی"><div class="body"><h3>🤖 دستیار هوش مصنوعی «ماه‌بان»</h3><p>دستیار هوشمند فارسی‌زبان که به سؤال‌ها پاسخ می‌دهد، متن خلاصه می‌کند و کارهای روزمره را خودکار انجام می‌دهد.</p><div class="meta"><span>Python · AI</span><span>در حال توسعه</span></div></div></div>
-    <div class="proj reveal"><img src="images/ethical-hacking.jpg" alt="هک اخلاقی"><div class="body"><h3>🛡️ سامانه‌ی تست نفوذ اخلاقی</h3><p>ابزار و گزارش امنیتی برای بررسی آسیب‌پذیری وب‌سایت‌ها و شبکه‌ها؛ امنیت، قبل از مهاجم.</p><div class="meta"><span>Security · Linux</span><span>آماده‌ی سفارش</span></div></div></div>
-    <div class="proj reveal"><img src="images/coding.jpg" alt="برنامه‌نویسی"><div class="body"><h3>⚡ نرم‌افزارهای پایتون و C++</h3><p>از ابزارهای اتوماسیون و اسکریپت‌های کاربردی تا برنامه‌های پرسرعت C++ با بهینه‌سازی بالا.</p><div class="meta"><span>Python · C++</span><span>آماده‌ی سفارش</span></div></div></div>
-    <div class="proj reveal"><img src="images/linux-network.jpg" alt="امنیت شبکه لینوکس"><div class="body"><h3>🐧 امن‌سازی سرور لینوکسی</h3><p>راه‌اندازی سرور امن با فایروال، مانیتورینگ لحظه‌ای و پشتیبان‌گیری خودکار برای کسب‌وکارها.</p><div class="meta"><span>Linux · Network</span><span>آماده‌ی سفارش</span></div></div></div>
+    <div class="proj reveal"><img src="images/ai-assistant.jpg" alt="دستیار هوش مصنوعی" loading="lazy"><div class="body"><h3>🤖 دستیار هوش مصنوعی «ماه‌بان»</h3><p>دستیار هوشمند فارسی‌زبان که به سؤال‌ها پاسخ می‌دهد، متن خلاصه می‌کند و کارهای روزمره را خودکار انجام می‌دهد.</p><div class="meta"><span>Python · AI</span><span>در حال توسعه</span></div></div></div>
+    <div class="proj reveal"><img src="images/ethical-hacking.jpg" alt="هک اخلاقی" loading="lazy"><div class="body"><h3>🛡️ سامانه‌ی تست نفوذ اخلاقی</h3><p>ابزار و گزارش امنیتی برای بررسی آسیب‌پذیری وب‌سایت‌ها و شبکه‌ها؛ امنیت، قبل از مهاجم.</p><div class="meta"><span>Security · Linux</span><span>آماده‌ی سفارش</span></div></div></div>
+    <div class="proj reveal"><img src="images/coding.jpg" alt="برنامه‌نویسی" loading="lazy"><div class="body"><h3>⚡ نرم‌افزارهای پایتون و C++</h3><p>از ابزارهای اتوماسیون و اسکریپت‌های کاربردی تا برنامه‌های پرسرعت C++ با بهینه‌سازی بالا.</p><div class="meta"><span>Python · C++</span><span>آماده‌ی سفارش</span></div></div></div>
+    <div class="proj reveal"><img src="images/linux-network.jpg" alt="امنیت شبکه لینوکس" loading="lazy"><div class="body"><h3>🐧 امن‌سازی سرور لینوکسی</h3><p>راه‌اندازی سرور امن با فایروال، مانیتورینگ لحظه‌ای و پشتیبان‌گیری خودکار برای کسب‌وکارها.</p><div class="meta"><span>Linux · Network</span><span>آماده‌ی سفارش</span></div></div></div>
+  </div>
+</section>
+
+<!-- ===== اسکنر امنیتی — رفع مشکل لینک /scanner/ ===== -->
+<section id="scanner">
+  <div class="sec-head reveal">
+    <span class="tag">// اسکنر امنیتی</span>
+    <h2>اسکنر امنیتی سایه‌ی ماه 🔍</h2>
+    <p>آدرس هر سایتی را بده؛ وضعیت HTTPS، هدرهای امنیتی و نقاط ضعف رایج را در چند ثانیه بررسی می‌کنیم.</p>
+  </div>
+  <div class="scanner-hero reveal">
+    <img src="images/scanner.jpg" alt="اسکنر امنیتی سایه‌ی ماه" loading="lazy">
+    <div class="overlay">
+      <h3>🔍 اسکنر وب و QR سایه‌ی ماه</h3>
+      <p>بررسی امنیت سایت‌ها (HTTPS، CSP، هدرهای امنیتی، گواهی SSL) + اسکنر کد QR با دوربین. کاملاً رایگان و بدون ثبت‌نام.</p>
+      <div class="row">
+        <a href="scanner/" class="btn btn-primary">شروع اسکن ←</a>
+        <span class="badge"><span class="dot"></span> آنلاین</span>
+        <span class="mono" style="font-size:.8rem;color:var(--muted)">wolftnt319-design.github.io/saye-mah/scanner/</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== چت رمزنگاری‌شده با ثبت‌نام جیمیل و پروفایل ===== -->
+<section id="chat">
+  <div class="sec-head reveal">
+    <span class="tag">// چت امن</span>
+    <h2>چت رمزنگاری‌شده‌ی سایه‌ی ماه 💬</h2>
+    <p>با جیمیل ثبت‌نام کن، پروفایل بساز و در اتاق‌های گفت‌وگو پیام بده. همه‌ی پیام‌ها با <b>AES-GCM-256</b> رمزنگاری می‌شوند و رمز عبور تو با <b>PBKDF2</b> هش می‌شود — هیچ‌وقت به‌صورت ساده ذخیره نمی‌شود.</p>
+  </div>
+
+  <div class="chat-shell">
+    <!-- پنل پروفایل -->
+    <aside class="panel reveal" id="profilePanel" style="display:none">
+      <div class="panel-head">
+        <div class="avatar" id="pAvatar">🌙</div>
+        <div class="profile-meta">
+          <b id="pName">—</b>
+          <span id="pGmail" dir="ltr">—</span>
+          <div><span class="online-dot"></span> آنلاین</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <label for="pBio">درباره‌ی من (بیو)</label>
+        <textarea id="pBio" maxlength="200" placeholder="یه جمله درباره‌ی خودت بنویس..."></textarea>
+        <button class="btn btn-ghost btn-sm" id="saveBio" style="margin-top:10px;width:100%;justify-content:center">💾 ذخیره‌ی پروفایل</button>
+        <div style="margin-top:18px">
+          <div class="stat-mini"><span>📅 عضویت از</span><b id="pJoined">—</b></div>
+          <div class="stat-mini"><span>🕐 آخرین ورود</span><b id="pLast">—</b></div>
+          <div class="stat-mini"><span>👥 کاربران ثبت‌شده (این دستگاه)</span><b id="userCount">0</b></div>
+          <div class="stat-mini"><span>💬 پیام‌های این اتاق</span><b id="msgCount">0</b></div>
+        </div>
+        <button class="btn btn-danger btn-sm" id="logoutBtn" style="margin-top:18px;width:100%;justify-content:center">🚪 خروج از حساب</button>
+        <p class="note">🔐 نشست شما ۲۴ ساعته است و کلید رمزنگاری فقط در حافظه‌ی موقت مرورگر نگه داشته می‌شود.</p>
+      </div>
+      <div class="panel-head" style="border-top:1px solid var(--glass-brd);border-bottom:none">
+        <h3>👥 کاربران</h3>
+      </div>
+      <div class="panel-body" style="padding-top:8px">
+        <div class="users-list" id="usersList"></div>
+      </div>
+    </aside>
+
+    <!-- پنل چت -->
+    <div class="panel reveal">
+      <!-- دروازه‌ی ورود / ثبت‌نام -->
+      <div class="auth-gate" id="authGate">
+        <div class="big">🌙</div>
+        <h3 style="font-size:1.4rem">ورود به چت سایه‌ی ماه</h3>
+        <p style="color:var(--muted);font-size:.92rem;margin:8px 0 20px">با ایمیل جیمیل حساب بساز؛ پروفایل اختصاصی داشته باش و پیام‌هایت رمزنگاری‌شده بمانند.</p>
+        <div class="tabs" role="tablist">
+          <button type="button" data-mode="login" class="active">🔐 ورود</button>
+          <button type="button" data-mode="register">✨ ثبت‌نام با جیمیل</button>
+        </div>
+        <form id="authForm" novalidate>
+          <div id="nameField" style="display:none">
+            <label for="name">نام نمایشی</label>
+            <input type="text" id="name" placeholder="مثلاً: علی رضایی" autocomplete="name" maxlength="40">
+          </div>
+          <label for="gmail">ایمیل جیمیل</label>
+          <input type="email" id="gmail" placeholder="you@gmail.com" autocomplete="email" dir="ltr" style="text-align:left" required>
+          <label for="password">رمز عبور</label>
+          <input type="password" id="password" placeholder="حداقل ۸ کاراکتر" autocomplete="current-password" dir="ltr" style="text-align:left" required minlength="8">
+          <div class="strength" aria-hidden="true"><i id="pwBar"></i></div>
+          <div class="err" id="authErr" role="alert"></div>
+          <button type="submit" class="btn btn-primary" id="authSubmit" style="width:100%;justify-content:center;margin-top:20px">🔐 ورود به چت</button>
+        </form>
+        <p class="note">🛡️ رمز عبور با PBKDF2-SHA256 (۲۱۰ هزار دور) هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.<br>فقط ایمیل‌های <b>@gmail.com</b> پذیرفته می‌شوند.</p>
+      </div>
+
+      <!-- اپ چت -->
+      <div class="chat-box" id="chatApp" style="display:none">
+        <div class="chat-toolbar">
+          <!-- منوی انتخاب اتاق -->
+          <label for="roomSel" style="margin:0">اتاق:</label>
+          <select id="roomSel" aria-label="انتخاب اتاق گفت‌وگو">
+            <option value="public">💬 اتاق عمومی</option>
+            <option value="team">🌙 اتاق تیم</option>
+            <option value="ideas">💡 ایده‌ها و پیشنهادها</option>
+          </select>
+          <span class="lock-note">🔐 E2EE · AES-GCM-256</span>
+          <button class="btn btn-ghost btn-sm" id="clearBtn" title="پاک کردن پیام‌های این اتاق">🗑️</button>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="chat-input">
+          <input type="text" id="msgInput" placeholder="پیامت را بنویس... (Enter = ارسال)" maxlength="1000" autocomplete="off">
+          <button class="btn btn-primary" id="sendBtn">ارسال ✦</button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -200,7 +220,7 @@ footer .moon-mini{display:inline-block;width:16px;height:16px;border-radius:50%;
       <div class="stat"><div class="num"><span class="count" data-to="2">0</span>+</div><p>پروژه‌ی انجام‌شده</p></div>
       <div class="stat"><div class="num"><span class="count" data-to="6">0</span></div><p>حوزه‌ی تخصصی</p></div>
       <div class="stat"><div class="num"><span class="count" data-to="100">0</span>%</div><p>رضایت مشتریان</p></div>
-      <div class="stat"><div class="num">۲۴</div><p>پشتیبانی و پاسخ‌گویی</p></div>  
+      <div class="stat"><div class="num">۲۴</div><p>پشتیبانی و پاسخ‌گویی</p></div>
     </div>
   </div>
 </section>
@@ -225,18 +245,18 @@ footer .moon-mini{display:inline-block;width:16px;height:16px;border-radius:50%;
       <div class="item"><div>🕐</div><div><b>ساعات پاسخ‌گویی</b><span>شنبه تا پنجشنبه — ۹ صبح تا ۹ شب</span></div></div>
       <div class="item"><div>🌙</div><div><b>حوزه‌ی فعالیت</b><span>هوش مصنوعی · امنیت شبکه · برنامه‌نویسی · ساخت سایت</span></div></div>
     </div>
-    <form id="contactForm" class="reveal">
-      <label>نام شما</label>
-      <input type="text" id="name" placeholder="مثلاً: علی رضایی" required>
-      <label>ایمیل شما</label>
-      <input type="email" id="email" placeholder="you@example.com" required>
-      <label>موضوع پروژه</label>
-      <select id="subject">
+    <form id="contactForm" class="glass-form reveal">
+      <label for="cname">نام شما</label>
+      <input type="text" id="cname" placeholder="مثلاً: علی رضایی" required maxlength="60">
+      <label for="cemail">ایمیل شما</label>
+      <input type="email" id="cemail" placeholder="you@example.com" required dir="ltr" style="text-align:left">
+      <label for="csubject">موضوع پروژه</label>
+      <select id="csubject">
         <option>ساخت سایت</option><option>دستیار هوش مصنوعی / ایجنت</option><option>نرم‌افزار پایتون</option>
         <option>برنامه C++</option><option>امنیت شبکه و لینوکس</option><option>هک اخلاقی / تست نفوذ</option><option>سایر</option>
       </select>
-      <label>پیام شما</label>
-      <textarea id="message" placeholder="درباره‌ی پروژه‌ات برامون بنویس..." required></textarea>
+      <label for="cmessage">پیام شما</label>
+      <textarea id="cmessage" placeholder="درباره‌ی پروژه‌ات برامون بنویس..." required maxlength="2000"></textarea>
       <button type="submit" class="btn btn-primary">📩 ارسال از طریق جیمیل</button>
       <p class="note">با کلیک روی ارسال، جیمیل شما باز می‌شود و پیام آماده‌ی ارسال خواهد بود.</p>
     </form>
@@ -246,44 +266,12 @@ footer .moon-mini{display:inline-block;width:16px;height:16px;border-radius:50%;
 <footer>
   <p><span class="moon-mini"></span> © ۱۴۰۵ گروه سایه‌ی ماه — ساخته‌شده با ❤️ و کد تمیز</p>
   <p class="mono" style="font-size:.8rem;margin-top:6px">AI · Ethical Hacking · Network Security · Python · C++ · Linux</p>
+  <p style="font-size:.8rem;margin-top:8px">🔐 چت با AES-GCM-256 رمزنگاری می‌شود · <a href="scanner/" style="color:var(--cyan)">اسکنر امنیتی</a> · <a href=".well-known/security.txt" style="color:var(--cyan)">security.txt</a></p>
 </footer>
 
-<script>
-// typing effect
-const lines=["$ whoami","saye_mah_team — AI & Security Developers","$ ./run --project your-idea","loading creativity... done ✓","$ moonlight --status: shining"];
-let li=0,ci=0,del=false;
-const el=document.getElementById('typed');
-function type(){
-  const line=lines[li];
-  el.textContent=line.slice(0,ci);
-  if(!del){ ci++; if(ci>line.length){del=true; setTimeout(type,1600); return;} }
-  else{ ci--; if(ci===0){del=false; li=(li+1)%lines.length;} }
-  setTimeout(type, del?18:42);
-}
-type();
-// reveal on scroll
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(x=>io.observe(x));
-// skill bars + counters
-const io2=new IntersectionObserver(es=>es.forEach(e=>{
-  if(!e.isIntersecting)return;
-  e.target.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w+'%');
-  e.target.querySelectorAll('.count').forEach(c=>{
-    let n=0;const to=+c.dataset.to;const t=setInterval(()=>{n++;c.textContent=n;if(n>=to)clearInterval(t);},28);
-  });
-  io2.unobserve(e.target);
-}),{threshold:.3});
-document.querySelectorAll('#skills .reveal').forEach(x=>io2.observe(x));
-// contact via gmail
-document.getElementById('contactForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const name=document.getElementById('name').value,
-        email=document.getElementById('email').value,
-        subject=document.getElementById('subject').value,
-        msg=document.getElementById('message').value;
-  const body=`نام: ${name}%0Aایمیل: ${email}%0Aموضوع: ${subject}%0A%0Aپیام:%0A${encodeURIComponent(msg)}`;
-  window.location.href=`mailto:wolftnt319@gmail.com?subject=${encodeURIComponent('پروژه جدید: '+subject+' — '+name)}&body=${body}`;
-});
-</script>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/app.js" defer></script>
+<script src="assets/chat.js" defer></script>
 </body>
 </html>

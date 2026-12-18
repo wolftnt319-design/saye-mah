@@ -12,23 +12,28 @@
   };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- تم ---------- */
+  /* ---------- تم (دو تم: ماه تاریک / بنفش کهکشانی) ---------- */
   const themeSel = $('#themeSel');
+  const themeBtn = $('#themeBtn');
+  const THEMES = ['dark', 'violet'];
+  let theme = store.get('sm_theme', 'dark');
+  if (THEMES.indexOf(theme) === -1) theme = 'dark'; // تم حذف‌شده (روشن) به تاریک برمی‌گردد
+
   function applyTheme(v) {
-    document.body.dataset.theme = v === 'dark' ? '' : v;
-    if (v === 'dark') document.body.removeAttribute('data-theme');
+    theme = THEMES.indexOf(v) === -1 ? 'dark' : v;
+    if (theme === 'dark') document.body.removeAttribute('data-theme');
+    else document.body.dataset.theme = theme;
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', v === 'light' ? '#f4f6fd' : '#05070f');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#05070f' : '#0a0618');
+    if (themeSel) themeSel.value = theme;
+    if (themeBtn) themeBtn.textContent = theme === 'violet' ? '🌙' : '🔮';
+    store.set('sm_theme', theme);
   }
-  if (themeSel) {
-    const saved = store.get('sm_theme', 'dark');
-    themeSel.value = saved;
-    applyTheme(saved);
-    themeSel.addEventListener('change', () => {
-      applyTheme(themeSel.value);
-      store.set('sm_theme', themeSel.value);
-    });
-  }
+  applyTheme(theme);
+  if (themeSel) themeSel.addEventListener('change', () => applyTheme(themeSel.value));
+  if (themeBtn) themeBtn.addEventListener('click', () => {
+    applyTheme(theme === 'dark' ? 'violet' : 'dark');
+  });
 
   /* ---------- زبان (هماهنگ با i18n.js) ---------- */
   const langBtn = $('#langBtn');
@@ -47,11 +52,9 @@
     });
     $$('a', navLinks).forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
   }
-  let lastY = 0;
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
     if (navInner) navInner.classList.toggle('scrolled', y > 20);
-    lastY = y;
   }, { passive: true });
 
   /* ---------- افکت تایپ ---------- */

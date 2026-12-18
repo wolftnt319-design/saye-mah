@@ -17,7 +17,6 @@
     'nav.theme': ['تم', 'Theme'],
     'theme.dark': ['🌙 ماه تاریک', '🌙 Moon dark'],
     'theme.violet': ['🔮 بنفش کهکشانی', '🔮 Cosmic violet'],
-    'theme.light': ['☀️ روشن شیشه‌ای', '☀️ Glass light'],
 
     'hero.badge': ['آنلاین و آماده‌ی همکاری', 'Online and open for work'],
     'hero.title': ['در سایه‌ی <span class="grad">ماه</span><br>کد می‌نویسیم،<br>امنیت می‌سازیم',

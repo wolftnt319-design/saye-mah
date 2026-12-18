@@ -9,8 +9,19 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="images/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="images/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="سایه‌ی ماه | MoonShadow">
+<meta property="og:title" content="سایه‌ی ماه | هوش مصنوعی، امنیت شبکه و برنامه‌نویسی">
+<meta property="og:description" content="هوش مصنوعی، هک اخلاقی، امنیت شبکه، پایتون و C++ — همراه با چت رمزنگاری‌شده، اسکنر امنیتی و دستیار هوش مصنوعی.">
+<meta property="og:image" content="https://wolftnt319-design.github.io/saye-mah/images/logo.png">
+<meta property="og:image:alt" content="لوگوی سایه‌ی ماه — MoonShadow">
+<meta property="og:url" content="https://wolftnt319-design.github.io/saye-mah/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wolftnt319-design.github.io/saye-mah/images/logo.png">
 <link rel="preload" href="assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -20,9 +31,9 @@
 <!-- ================= نوبار شیشه‌ای ================= -->
 <nav class="nav" aria-label="منوی اصلی">
   <div class="nav-inner" id="navInner">
-    <a href="#top" class="logo" aria-label="سایه‌ی ماه">
-      <span class="moon" aria-hidden="true"></span>
-      <span>سایه‌ی ماه<small>SAYE MAH · TEAM</small></span>
+    <a href="#top" class="logo" aria-label="سایه‌ی ماه — MoonShadow">
+      <span class="logo-mark"><img src="images/logo-badge-96.webp" srcset="images/logo-badge-96.webp 1x, images/logo-badge-256.webp 2x" alt="لوگوی سایه‌ی ماه" width="42" height="42" decoding="async"></span>
+      <span>سایه‌ی ماه<small>MOONSHADOW · TEAM</small></span>
     </a>
     <div class="nav-links" id="navLinks">
       <a href="#services" data-i18n="nav.services">خدمات</a>
@@ -36,8 +47,8 @@
       <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
         <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
         <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
-        <option value="light" data-i18n="theme.light">☀️ روشن شیشه‌ای</option>
       </select>
+      <button class="theme-chip" id="themeBtn" aria-label="تغییر تم" data-i18n-aria="nav.theme">🔮</button>
       <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
       <a href="chat/" class="btn btn-primary btn-sm"><span class="lbl" data-i18n="nav.chatCta">ورود به چت</span> 💬</a>
       <button class="burger" id="burger" aria-label="باز کردن منو" data-i18n-aria="nav.menu">☰</button>
@@ -63,7 +74,7 @@
 
     <div class="hero-card reveal">
       <div class="card-top">
-        <div class="who"><span class="avatar-dot">🌙</span><span data-i18n="ai.title">دستیار سایه‌ی ماه</span></div>
+        <div class="who"><span class="avatar-dot"><img src="images/logo-badge-96.webp" alt="" width="32" height="32"></span><span data-i18n="ai.title">دستیار سایه‌ی ماه</span></div>
         <span class="badge" style="padding:5px 11px;font-size:.72rem"><span class="dot"></span><span data-i18n="sc.online">آنلاین</span></span>
       </div>
       <div class="terminal">
@@ -231,7 +242,7 @@
 
 <footer>
   <div class="foot-inner">
-    <p><span class="moon-mini"></span><span data-i18n="f.copy">© ۱۴۰۵ گروه سایه‌ی ماه — ساخته‌شده با ❤️ و کد تمیز</span></p>
+    <p><span class="moon-mini"><img src="images/logo-badge-96.webp" alt="" width="22" height="22"></span><span data-i18n="f.copy">© ۱۴۰۵ گروه سایه‌ی ماه — ساخته‌شده با ❤️ و کد تمیز</span></p>
     <div class="foot-links">
       <a href="scanner/" data-i18n="f.scanner">اسکنر امنیتی</a>
       <a href="chat/" data-i18n="nav.chatCta">ورود به چت</a>
@@ -247,7 +258,7 @@
 </button>
 <section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle">
   <div class="ai-head">
-    <span class="avatar sm">🌙</span>
+    <span class="avatar sm"><img src="images/logo-badge-96.webp" alt=""></span>
     <div class="t"><b id="aiTitle" data-i18n="ai.title">دستیار سایه‌ی ماه</b><span data-i18n="ai.sub">آفلاین کار می‌کند؛ درباره‌ی سایت، خدمات و امنیت بپرس.</span></div>
     <button class="ai-close" id="aiClose" aria-label="بستن" data-i18n-aria="ai.close" style="font-size:1.2rem;color:var(--muted)">✕</button>
   </div>

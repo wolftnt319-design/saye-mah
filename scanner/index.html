@@ -8,7 +8,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="اسکنر امنیتی | سایه‌ی ماه">
+<meta property="og:description" content="بررسی HTTPS، CSP، هدرهای امنیتی و SSL هر سایت + اسکن کد QR با دوربین — رایگان و بدون ثبت‌نام.">
+<meta property="og:image" content="https://wolftnt319-design.github.io/saye-mah/images/scanner.jpg">
+<link rel="icon" href="../images/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../images/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../images/icon-180.png">
 <link rel="preload" href="../assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="style.css">
@@ -18,7 +24,7 @@
 
 <nav class="nav" aria-label="منوی اصلی">
   <div class="nav-inner">
-    <a href="../" class="logo"><span class="moon" aria-hidden="true"></span><span>سایه‌ی ماه<small>SECURITY SCANNER</small></span></a>
+    <a href="../" class="logo"><span class="logo-mark"><img src="../images/logo-badge-96.webp" srcset="../images/logo-badge-96.webp 1x, ../images/logo-badge-256.webp 2x" alt="لوگوی سایه‌ی ماه" width="42" height="42" decoding="async"></span><span>سایه‌ی ماه<small>MOONSHADOW · SCANNER</small></span></a>
     <div class="nav-links" id="navLinks">
       <a href="../#services" data-i18n="nav.services">خدمات</a>
       <a href="../#projects" data-i18n="nav.projects">پروژه‌ها</a>
@@ -29,8 +35,8 @@
       <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
         <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
         <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
-        <option value="light" data-i18n="theme.light">☀️ روشن شیشه‌ای</option>
       </select>
+      <button class="theme-chip" id="themeBtn" aria-label="تغییر تم" data-i18n-aria="nav.theme">🔮</button>
       <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
       <a href="../" class="btn btn-ghost btn-sm">← <span class="lbl" data-i18n="cp.back">بازگشت به سایت</span></a>
       <button class="burger" id="burger" aria-label="منو">☰</button>

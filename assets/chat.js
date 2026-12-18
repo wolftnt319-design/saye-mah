@@ -129,14 +129,19 @@
     if (!u) return;
     let raw = null;
     try { raw = sessionStorage.getItem(KEY_SLOT); } catch (e) {}
-    if (!raw) return; // بدون کلید، ورود دوباره لازم است
+    if (!raw) { // بدون کلید، نشست قبلی پاک می‌شود تا کاربر تمیز وارد شود
+      try { localStorage.removeItem(LS.session); } catch (e) {}
+      return;
+    }
     const key = await crypto.subtle.importKey('raw', bufB64(raw), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
     current = { user: u, key };
     renderAll();
   }
   function logout() {
     try { localStorage.removeItem(LS.session); sessionStorage.removeItem(KEY_SLOT); } catch (e) {}
-    current = null; renderAll();
+    current = null; hideErr();
+    const mi = $('#msgInput'); if (mi) mi.value = '';
+    renderAll();
     toast(t('cp.logoutDone', '👋 خارج شدی.'));
   }
 

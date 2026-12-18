@@ -1,7 +1,7 @@
 {
   "name": "سایه‌ی ماه | Saye Mah Team",
   "short_name": "سایه‌ی ماه",
-  "description": "هوش مصنوعی، امنیت شبکه، هک اخلاقی و برنامه‌نویسی + چت رمزنگاری‌شده و اسکنر امنیتی",
+  "description": "هوش مصنوعی، امنیت شبکه، هک اخلاقی و برنامه‌نویسی + چت رمزنگاری‌شده، اسکنر امنیتی و دستیار هوش مصنوعی — دو زبانه و آفلاین‌پسند",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,10 +10,21 @@
   "lang": "fa",
   "dir": "rtl",
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "اسکنر امنیتی", "url": "./scanner/" },
-    { "name": "چت", "url": "./#chat" }
+    {
+      "name": "چت رمزنگاری‌شده",
+      "url": "./chat/"
+    },
+    {
+      "name": "اسکنر امنیتی",
+      "url": "./scanner/"
+    }
   ]
 }

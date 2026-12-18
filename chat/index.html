@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>چت رمزنگاری‌شده | سایه‌ی ماه</title>
 <meta name="description" content="چت رمزنگاری‌شده‌ی سایه‌ی ماه — ثبت‌نام با جیمیل، پروفایل اختصاصی و پیام‌های AES-GCM-256.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <link rel="icon" href="../images/icon-32.png" sizes="32x32" type="image/png">
@@ -65,6 +65,7 @@
             <textarea id="pBio" maxlength="200" placeholder="یک جمله درباره‌ی خودت..." data-i18n-ph="cp.bioPh" style="min-height:74px"></textarea>
             <button class="btn btn-ghost btn-sm btn-block" id="saveBio" style="margin-top:10px" data-i18n="cp.save">ذخیره‌ی پروفایل</button>
             <div style="margin-top:14px">
+              <div class="stat-mini"><span data-i18n="cp.username">نام کاربری</span><b id="pUsername" dir="ltr" class="copyable" title="کلیک برای کپی">—</b></div>
               <div class="stat-mini"><span data-i18n="cp.joined">عضویت از</span><b id="pJoined">—</b></div>
               <div class="stat-mini"><span data-i18n="cp.last">آخرین ورود</span><b id="pLast">—</b></div>
             </div>
@@ -79,6 +80,7 @@
             <span class="badge" style="margin-inline-start:auto;font-size:.72rem;padding:4px 10px"><span class="dot"></span><span id="userCount">0</span></span>
           </div>
           <div class="panel-body" style="padding-top:12px">
+            <input type="search" id="userSearch" class="search-mini" placeholder="جست‌وجو: نام یا @نام‌کاربری..." data-i18n-ph="cp.searchUsers" autocomplete="off" spellcheck="false" aria-label="جست‌وجوی عضو">
             <div class="users-list" id="usersList"></div>
           </div>
         </div>
@@ -113,6 +115,7 @@
 
           <p class="note" data-i18n="cp.authNote">رمز عبور با PBKDF2-SHA256 هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
           <ul class="hint-list">
+            <li data-i18n="cp.usernameNote">سایت برای هر حساب یک نام کاربری یکتا می‌سازد (مثل moon-482)؛ دوستت را با همین نام پیدا و به لیست دوستان اضافه کن.</li>
             <li data-i18n="cp.gmailOnly">فقط ایمیل‌های واقعی @gmail.com پذیرفته می‌شوند؛ ایمیل‌های موقت، تکراری و جعلی رد می‌شوند.</li>
             <li data-i18n="cp.locked">برای امنیت، بعد از بستن تب باید دوباره وارد شوی.</li>
           </ul>
@@ -144,6 +147,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="../assets/security.js" defer></script>
 <script src="../assets/i18n.js" defer></script>
 <script src="../assets/app.js" defer></script>
 <script src="../assets/chat.js" defer></script>

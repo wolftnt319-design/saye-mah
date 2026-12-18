@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سایه‌ی ماه | هوش مصنوعی، امنیت شبکه و برنامه‌نویسی</title>
 <meta name="description" content="گروه سایه‌ی ماه — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و C++، ساخت سایت، چت رمزنگاری‌شده و اسکنر امنیتی.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <meta name="color-scheme" content="dark light">
@@ -74,7 +74,7 @@
 
     <div class="hero-card reveal">
       <div class="card-top">
-        <div class="who"><span class="avatar-dot"><img src="images/logo-badge-96.webp" alt="" width="32" height="32"></span><span data-i18n="ai.title">دستیار سایه‌ی ماه</span></div>
+        <div class="who"><span class="avatar-dot ai-dot"><img src="images/ai-logo.webp" alt="" width="32" height="32" decoding="async"></span><span data-i18n="ai.title">دستیار سایه‌ی ماه</span></div>
         <span class="badge" style="padding:5px 11px;font-size:.72rem"><span class="dot"></span><span data-i18n="sc.online">آنلاین</span></span>
       </div>
       <div class="terminal">
@@ -259,11 +259,11 @@
 
 <!-- ================= دستیار هوش مصنوعی ================= -->
 <button class="ai-fab" id="aiFab" aria-label="دستیار هوش مصنوعی" aria-expanded="false" data-i18n-aria="ai.fab">
-  <span class="pulse" aria-hidden="true"></span>🤖 <span class="txt" data-i18n="ai.fab">دستیار هوش مصنوعی</span>
+  <span class="pulse" aria-hidden="true"></span><img class="ai-ic" src="images/ai-logo.webp" alt="" width="24" height="24" decoding="async"> <span class="txt" data-i18n="ai.fab">دستیار هوش مصنوعی</span>
 </button>
 <section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle">
   <div class="ai-head">
-    <span class="avatar sm"><img src="images/logo-badge-96.webp" alt=""></span>
+    <span class="avatar sm ai-av"><img src="images/ai-logo.webp" alt="" width="34" height="34" decoding="async"></span>
     <div class="t"><b id="aiTitle" data-i18n="ai.title">دستیار سایه‌ی ماه</b><span data-i18n="ai.sub">آفلاین کار می‌کند؛ درباره‌ی سایت، خدمات و امنیت بپرس.</span></div>
     <button class="ai-close" id="aiClose" aria-label="بستن" data-i18n-aria="ai.close" style="font-size:1.2rem;color:var(--muted)">✕</button>
   </div>
@@ -290,6 +290,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/security.js" defer></script>
 <script src="assets/i18n.js" defer></script>
 <script src="assets/app.js" defer></script>
 <script src="assets/ai.js" defer></script>

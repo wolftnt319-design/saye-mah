@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>اسکنر امنیتی | سایه‌ی ماه</title>
 <meta name="description" content="اسکنر امنیتی سایه‌ی ماه — بررسی HTTPS، CSP، هدرهای امنیتی و گواهی SSL سایت‌ها + اسکنر کد QR با دوربین.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
 <div class="stars" aria-hidden="true"></div>
 
 <nav class="nav" aria-label="منوی اصلی">
-  <div class="nav-inner">
+  <div class="nav-inner" id="navInner">
     <a href="../" class="logo"><span class="logo-mark"><img src="../images/logo-badge-96.webp" srcset="../images/logo-badge-96.webp 1x, ../images/logo-badge-256.webp 2x" alt="لوگوی سایه‌ی ماه" width="42" height="42" decoding="async"></span><span>سایه‌ی ماه<small>MOONSHADOW · SCANNER</small></span></a>
     <div class="nav-links" id="navLinks">
       <a href="../#services" data-i18n="nav.services">خدمات</a>
@@ -123,6 +123,7 @@
 <noscript><p style="max-width:780px;margin:16px auto;padding:14px 18px;border:1px solid #fbbf24;border-radius:14px;color:#fbbf24;text-align:center">برای کار کردن اسکنر باید JavaScript فعال باشد. / JavaScript is required for the scanner.</p></noscript>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="../assets/security.js" defer></script>
 <script src="../assets/i18n.js" defer></script>
 <script src="../assets/app.js" defer></script>
 <script src="vendor/jsQR.js" defer></script>

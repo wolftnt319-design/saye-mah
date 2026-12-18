@@ -23,7 +23,7 @@ body[data-theme="light"] .scan-hero-body{background:linear-gradient(to top,rgba(
 .check{
   display:flex;gap:12px;align-items:flex-start;padding:13px 15px;margin-bottom:9px;
   border:1px solid var(--stroke);border-radius:var(--r-md);
-  background:color-mix(in srgb,var(--bg-2) 55%,transparent);
+  background:var(--bg-2);background:color-mix(in srgb,var(--bg-2) 55%,transparent);
 }
 .check .ic{font-size:1.15rem;flex:none;line-height:1.6}
 .check b{display:block;font-size:.92rem}
@@ -39,7 +39,7 @@ body[data-theme="light"] .scan-hero-body{background:linear-gradient(to top,rgba(
 .score .ring{
   width:82px;height:82px;border-radius:50%;flex:none;display:grid;place-items:center;
   font-weight:900;font-size:1.35rem;position:relative;
-  background:conic-gradient(var(--cyan) var(--p,0%),color-mix(in srgb,var(--bg) 70%,transparent) 0);
+  background:conic-gradient(var(--cyan) var(--p,0%),var(--bg-2) 0);background:conic-gradient(var(--cyan) var(--p,0%),color-mix(in srgb,var(--bg) 70%,transparent) 0);
 }
 .score .ring::after{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--bg-2)}
 .score .ring b{position:relative;z-index:1}
@@ -60,3 +60,41 @@ body[data-theme="light"] .scan-hero-body{background:linear-gradient(to top,rgba(
 }
 .spin{display:inline-block;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- عناصر اسکنر واقعی ---------- */
+.examples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px;font-size:.78rem;color:var(--faint)}
+.chip-btn{
+  padding:5px 11px;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:var(--surface);color:var(--muted);font-size:.74rem;transition:.2s;font-family:inherit;
+}
+.chip-btn:hover{color:var(--cyan);border-color:var(--cyan)}
+.scan-progress{margin:6px 0 14px}
+.scan-steps{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--muted)}
+.scan-steps li{display:flex;align-items:center;gap:9px;transition:.2s}
+.scan-steps li .dot{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+.scan-steps li.run{color:var(--text)}
+.scan-steps li.run .dot{background:var(--warn);box-shadow:0 0 9px var(--warn);animation:pulse 1.1s infinite}
+.scan-steps li.done .dot{background:var(--ok)}
+.scan-steps li.done{color:var(--muted)}
+.scan-steps li.fail .dot{background:var(--danger)}
+.scan-steps li.fail{color:var(--danger)}
+.check .src{
+  display:inline-block;margin-top:6px;font-size:.66rem;font-style:normal;
+  padding:2px 8px;border-radius:99px;border:1px solid var(--stroke);
+  color:var(--faint);background:var(--surface);
+}
+.src-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.src-chip{font-size:.64rem;padding:2px 8px;border-radius:99px;border:1px solid var(--stroke);color:var(--faint);background:var(--surface);direction:ltr}
+.scan-list{display:flex;flex-direction:column;gap:0}
+.scan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+.score{gap:16px}
+.score .t{flex:1;min-width:220px}
+
+.proxy-row{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.8rem;color:var(--muted);cursor:pointer}
+.proxy-row input{width:16px;height:16px;accent-color:var(--cyan);flex:none}
+
+.how{margin-top:16px;border:1px solid var(--stroke);border-radius:var(--r-md);background:var(--surface);padding:12px 16px;font-size:.82rem}
+.how summary{cursor:pointer;color:var(--muted);font-weight:600}
+.how-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:10px;color:var(--faint);line-height:1.85}
+.how-list li{display:flex;gap:8px}
+.how-list li::before{content:'▸';color:var(--cyan);flex:none}

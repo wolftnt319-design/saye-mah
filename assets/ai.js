@@ -24,8 +24,8 @@
     },
     {
       kw: ['اسکنر', 'scanner', 'qr', 'اسکن', 'scan', 'امنیت سایت', 'https', 'ssl', 'csp'],
-      fa: 'اسکنر در آدرس /scanner/ است: آدرس هر سایتی را بدهی، وضعیت HTTPS، سیاست CSP، Referrer-Policy، اسکریپت‌های خارجی و SSL را بررسی می‌کند و یک امتیاز امنیتی می‌دهد.\nهمچنین اسکنر کد QR با دوربین دارد که ویدیو را فقط روی دستگاه خودت پردازش می‌کند و چیزی ارسال نمی‌کند.',
-      en: 'The scanner lives at /scanner/. Give it any URL and it checks HTTPS, CSP, Referrer-Policy, third-party scripts and SSL, then gives a security score.\nIt also has a camera QR scanner that processes video only on your device.'
+      fa: 'اسکنر در /scanner/ واقعاً کار می‌کند و نتیجه‌ی ساختگی نمی‌دهد:\n• رکوردهای واقعی DNS (A، AAAA، TXT، SPF، DMARC) از Google/Cloudflare DNS-over-HTTPS\n• اتصال واقعی HTTP(S) به سرور\n• هدرهای واقعی امنیتی (CSP، HSTS، X-Frame-Options و…) وقتی مرورگر اجازه دهد، و در غیر این صورت نمره و تست‌های Mozilla HTTP Observatory\n• تحلیل HTML واقعی (منابع http، iframe، target=_blank، SRI، رویدادهای on*) — با گزینه‌ی پروکسی اختیاری برای سایت‌های بدون CORS\nآدرس را با یا بدون www و http(s) می‌توانی وارد کنی. اسکنر QR هم با دوربین کار می‌کند و ویدیو فقط روی دستگاه خودت پردازش می‌شود.',
+      en: 'The /scanner/ tool performs a real scan: real DNS records (A, AAAA, TXT, SPF, DMARC) via Google/Cloudflare DoH, a real HTTP(S) connection, real security headers when the browser allows it (otherwise the Mozilla HTTP Observatory grade and tests), and real HTML analysis (http resources, iframes, target=_blank, SRI, inline handlers) with an optional proxy for CORS-blocked sites. Enter a URL with or without www/http(s). The QR scanner runs entirely on your device.'
     },
     {
       kw: ['قیمت', 'هزینه', 'تعرفه', 'price', 'cost', 'how much', 'pricing', 'بودجه'],

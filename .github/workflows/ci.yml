@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Syntax check (all JS)
+        run: |
+          for f in $(find . -name '*.js' -not -path './.git/*' -not -path './node_modules/*'); do
+            echo "node --check $f"
+            node --check "$f"
+          done
+
+      - name: Security & structure tests
+        run: node --test tests/security.test.js
+
+      - name: HTML sanity (balanced tags, CSP present)
+        run: |
+          python3 - <<'PY'
+          import re, sys, pathlib
+          pages = ['index.html', 'chat/index.html', 'scanner/index.html', '404.html', 'offline.html']
+          ok = True
+          for p in pages:
+              s = pathlib.Path(p).read_text(encoding='utf-8')
+              if 'Content-Security-Policy' not in s:
+                  print(f'FAIL: {p} has no CSP meta'); ok = False
+              if '<meta charset' not in s.lower():
+                  print(f'FAIL: {p} has no charset'); ok = False
+              import re as _re
+              for tag in ['html', 'head', 'body']:
+                  opens = len(_re.findall(rf'<{tag}[\s>]', s.lower()))
+                  closes = s.lower().count(f'</{tag}>')
+                  if opens != closes:
+                      print(f'FAIL: {p} unbalanced <{tag}> ({opens} open, {closes} close)'); ok = False
+          print('HTML checks passed' if ok else 'HTML checks FAILED')
+          sys.exit(0 if ok else 1)
+          PY

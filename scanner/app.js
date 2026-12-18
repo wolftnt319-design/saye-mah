@@ -21,6 +21,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------------- شبکه ---------------- */
+  const MAX_HTML = 2 * 1024 * 1024; // سقف حجم پاسخ برای تحلیل HTML (۲ مگابایت)
   function fetchJSON(url, ms, opts) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), ms);
@@ -33,6 +34,26 @@
     const timer = setTimeout(() => ctl.abort(), ms);
     return fetch(url, Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {}))
       .finally(() => clearTimeout(timer));
+  }
+  // خواندن متن پاسخ با سقف حجم؛ اگر پاسخ بزرگ‌تر بود، فقط بخش اول خوانده می‌شود
+  async function readLimited(res, limit) {
+    if (!res || !res.body || !res.body.getReader) {
+      const t = await res.text();
+      return t.slice(0, limit);
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let out = '', total = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > limit) { try { await reader.cancel(); } catch (e) {} break; }
+        out += dec.decode(value, { stream: true });
+      }
+    } finally { try { reader.releaseLock(); } catch (e) {} }
+    return out;
   }
 
   /* ---------------- ورودی ---------------- */
@@ -52,6 +73,7 @@
   }
   // دامنه‌ی اصلی (حذف www و زیردامنه‌های معمول) برای پرس‌وجوی DMARC
   function apexDomain(host) {
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return host; // آدرس IP دامنه نیست
     const parts = host.split('.');
     if (parts.length <= 2) return host;
     const twoLevel = ['co.uk', 'com.au', 'co.jp', 'com.br', 'co.in', 'com.tr', 'co.za', 'com.cn', 'co.kr', 'com.mx', 'co.il'];
@@ -154,9 +176,11 @@
     const { url, host } = parsed;
     const apex = apexDomain(host);
     // از صفحه‌ی HTTPS مرورگر درخواست HTTP را بلاک می‌کند؛ پس نسخه‌ی امن را تست می‌کنیم
+    // اطلاعات کاربری (user:pass@) از URL حذف می‌شود تا به سرور هدف نشت نکند
     let probe = url;
-    if (url.protocol === 'http:') {
-      try { probe = new URL('https://' + url.host + url.pathname + url.search); } catch (e) { probe = url; }
+    try { probe = new URL(url.protocol + '//' + url.host + url.pathname + url.search); } catch (e) { probe = url; }
+    if (probe.protocol === 'http:') {
+      try { probe = new URL('https://' + probe.host + probe.pathname + probe.search); } catch (e) { /* همان probe */ }
     }
     const results = [];
     if (url.protocol === 'http:') {
@@ -189,7 +213,7 @@
         out.innerHTML = card({
           status: 'bad',
           title: pick('دامنه وجود ندارد (NXDOMAIN)', 'Domain does not exist (NXDOMAIN)'),
-          desc: pick(`${esc(host)} در DNS پیدا نشد؛ آدرس را بررسی کن.`, `${host} was not found in DNS; check the address.`),
+          desc: pick(`${host} در DNS پیدا نشد؛ آدرس را بررسی کن.`, `${host} was not found in DNS; check the address.`),
           source: 'DNS over HTTPS'
         });
         btn.disabled = false; btn.innerHTML = btnHTML;
@@ -198,6 +222,7 @@
       }
       if (d && d.Status !== 0) throw new Error('dns-status-' + d.Status); // SERVFAIL/REFUSED
       dnsOK = true;
+      sources.dns = 'ok';
       dnsRecords = d;
       ips = answers(d, 'A');
       results.push({
@@ -235,7 +260,7 @@
           `Status ${res.status} — responded in ${ttfb}ms (full response readable).`),
         source: 'HTTP'
       });
-      try { htmlText = await res.text(); sources.html = 'ok'; } catch (e) {}
+      try { htmlText = await readLimited(res, MAX_HTML); sources.html = 'ok'; } catch (e) {}
     } catch (e) {
       // بدون CORS: بررسی واقعی دسترسی با درخواست opaque
       try {
@@ -267,7 +292,7 @@
       try {
         const pr = await fetchAny('https://api.allorigins.win/raw?url=' + encodeURIComponent(probe.href), 20000, { mode: 'cors' });
         if (pr && pr.ok) {
-          htmlText = await pr.text();
+          htmlText = await readLimited(pr, MAX_HTML);
           viaProxy = !!htmlText;
           sources.html = 'proxy';
           results.push({
@@ -347,7 +372,6 @@
         desc: leak,
         source: 'HTTP headers'
       });
-      if (url.protocol === 'https:' && !/^https:/i.test(url.href)) { /* unreachable */ }
     } else {
       results.push({
         status: 'info',
@@ -535,7 +559,8 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     });
 
-    btn.disabled = false; btn.innerHTML = btnHTML;
+    // مکث کوتاه بعد از اسکن تا سرویس‌های خارجی (DoH/Mozilla) زیر بار اسپم نروند
+    setTimeout(() => { btn.disabled = false; btn.innerHTML = btnHTML; }, 3000);
     toast('✅ ' + pct + '% · ' + verdict);
   }
 

@@ -111,8 +111,14 @@
       toast(t('ct.fill', 'لطفاً نام و پیام را کامل کن.'));
       return;
     }
-    const body = encodeURIComponent(`نام: ${name}\nایمیل: ${email}\nموضوع: ${subject}\n\n${msg}`);
-    const mail = `mailto:wolftnt319@gmail.com?subject=${encodeURIComponent(subject + ' — ' + name)}&body=${body}`;
+    // اعتبارسنجی ایمیل قبل از ساخت mailto تا آدرس خراب/بیش‌ازحد طولانی ساخته نشود
+    const em = email.trim();
+    if (em && (em.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))) {
+      toast(t('ct.fill', 'لطفاً نام و پیام را کامل کن.'));
+      return;
+    }
+    const body = encodeURIComponent(`نام: ${name.slice(0, 60)}\nایمیل: ${em.slice(0, 120)}\nموضوع: ${subject.slice(0, 80)}\n\n${msg.slice(0, 2000)}`);
+    const mail = `mailto:wolftnt319@gmail.com?subject=${encodeURIComponent(subject.slice(0, 80) + ' — ' + name.slice(0, 60))}&body=${body}`;
     window.location.href = mail;
   });
 

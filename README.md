@@ -87,6 +87,14 @@
 ├── offline.html               # صفحه‌ی حالت آفلاین
 ├── 404.html, manifest.webmanifest
 ├── robots.txt, sitemap.xml, .well-known/security.txt
+├── firestore.rules            # قوانین امنیتی Firestore (UID + عضویت اتاق + اسکیما)
+├── _headers                   # هدرهای امنیتی (Cloudflare Pages / Netlify)
+├── SECURITY.md                # سیاست گزارش آسیب‌پذیری
+├── docs/ARCHITECTURE.md       # مستندات معماری و مرزهای اعتماد
+├── tests/security.test.js     # تست‌های امنیتی (npm test)
+├── .github/workflows/ci.yml   # CI: سینتکس + تست + بررسی HTML
+├── .github/dependabot.yml     # به‌روزرسانی ماهانه‌ی اکشن‌ها
+├── package.json               # فقط اسکریپت تست (بدون وابستگی npm)
 └── README.md
 ```
 
@@ -94,16 +102,19 @@
 
 ## 🔐 امنیت: چه کارهایی انجام شده؟
 
-1. **هش رمز عبور:** `PBKDF2-SHA256` با **۲۱۰٬۰۰۰ دور** و نمک تصادفی ۱۶ بایتی؛ رمز خام هرگز ذخیره نمی‌شود.
-2. **رمزنگاری پیام:** `AES-GCM-256` با کلید مشتق‌شده از رمز کاربر؛ IV تصادفی برای هر پیام. کلید فقط در حافظه/`sessionStorage` همان تب است و با بستن تب پاک می‌شود.
-3. **نشست:** توکن تصادفی ۲۵۶ بیتی، انقضای ۲۴ ساعت، بدون ذخیره‌ی رمز.
-4. **ضد XSS:** همه‌ی خروجی‌ها `escape` می‌شوند و از `innerHTML` بدون پاک‌سازی استفاده نمی‌شود.
-5. **CSP:** برای هر سه صفحه متای `Content-Security-Policy` تنظیم شده (`object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`)، `Referrer-Policy` سخت‌گیرانه و `security.txt` برای گزارش آسیب‌پذیری.
-6. **ضد سوءاستفاده:** سقف ۱۰۰۰ کاراکتر و فاصله‌ی ۱٫۲ ثانیه بین پیام‌ها، محدودیت ثبت‌نام هر دستگاه، اعتبارسنجی سخت‌گیرانه‌ی ایمیل.
-7. **حریم خصوصی:** بدون ردیاب و کوکی تبلیغاتی؛ اسکنر کاملاً سمت کاربر است و داده‌ای ارسال نمی‌کند.
-8. **حفاظت در برابر صفحه‌ی ناامن:** اگر مرورگر Web Crypto را در دسترس نداشته باشد (صفحه‌ی HTTP)، چت با پیام روشن قفل می‌شود.
+1. **هش رمز عبور:** `PBKDF2-SHA256` با **۶۰۰٬۰۰۰ دور** (توصیه‌ی OWASP) و نمک تصادفی ۱۶ بایتی؛ رمز خام هرگز ذخیره نمی‌شود.
+2. **رمزنگاری پیام:** `AES-GCM-256` با کلید مشتق‌شده از رمز کاربر؛ IV تصادفی ۱۲ بایتی برای هر پیام. کلید فقط در `sessionStorage` همان تب است و با بستن تب پاک می‌شود.
+3. **نشست:** توکن تصادفی ۲۵۶ بیتی، انقضای ۲۴ ساعت، ذخیره در `sessionStorage` (نه `localStorage`) با اعتبارسنجی سخت‌گیرانه‌ی انقضا، بدون ذخیره‌ی رمز.
+4. **ضد brute-force (سمت کاربر):** بعد از ۵ ورود ناموفق در ۱۰ دقیقه، ورود برای ۶۰ ثانیه قفل می‌شود؛ کنترل واقعی نرخ نیاز به سرور دارد (بند Firebase).
+5. **ضد XSS:** همه‌ی خروجی‌ها `escape` می‌شوند و از `innerHTML` روی داده‌ی کاربر استفاده نمی‌شود؛ رنگ آواتار قبل از ورود به `style` اعتبارسنجی می‌شود.
+6. **CSP:** برای هر پنج صفحه متای `Content-Security-Policy` تنظیم شده (`object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`، بدون `unsafe-inline` روی اسکریپت‌ها)، به‌همراه `Referrer-Policy`، `theme-color` و `security.txt`.
+7. **هدرهای امنیتی واقعی:** فایل `_headers` برای `HSTS`، `nosniff`، `X-Frame-Options`، `Permissions-Policy` و `COOP` آماده است (برای میزبان‌هایی مانند Cloudflare Pages؛ GitHub Pages هدر سفارشی نمی‌دهد — جزئیات در `docs/ARCHITECTURE.md`).
+8. **ضد سوءاستفاده:** سقف ۱۰۰۰ کاراکتر و فاصله‌ی ۱٫۲ ثانیه بین پیام‌ها، محدودیت ثبت‌نام هر دستگاه، اعتبارسنجی سخت‌گیرانه‌ی ایمیل، اعتبارسنجی نام/رنگ آواتار.
+9. **حریم خصوصی:** بدون ردیاب و کوکی تبلیغاتی؛ اسکنر کاملاً سمت‌کاربر است، حداکثر ۲ مگابایت از پاسخ HTML خوانده می‌شود و فقط آدرس دامنه‌ی هدف (نه داده‌ی شخصی) به سرویس‌های اختیاری خارجی می‌رود.
+10. **Service Worker ایمن:** فقط کش‌های با پیشوند `sm-` پاک می‌شوند (کش پروژه‌های دیگر روی همین مبدأ دست‌نخورده می‌ماند) و فقط پاسخ‌های موفق کش می‌شوند.
+11. **حفاظت در برابر صفحه‌ی ناامن:** اگر مرورگر Web Crypto را در دسترس نداشته باشد (صفحه‌ی HTTP)، چت با پیام روشن قفل می‌شود.
 
-> ⚠️ **محدودیت GitHub Pages:** بدون بک‌اند، حساب‌ها و پیام‌ها روی همان مرورگر ذخیره می‌شوند. برای چت واقعی بین دستگاه‌ها از راهنمای Firebase پایین استفاده کن.
+> ⚠️ **محدودیت GitHub Pages:** بدون بک‌اند، حساب‌ها و پیام‌ها روی همان مرورگر ذخیره می‌شوند و احراز هویت «سمت‌کاربر» است نه واقعی. برای چت واقعی بین دستگاه‌ها از راهنمای Firebase پایین و فایل `firestore.rules` همین مخزن استفاده کن.
 
 ---
 
@@ -115,24 +126,25 @@
 3. **Firestore Database → Create database → Production mode** (منطقه‌ی `europe-west`).
 
 ### ۲) قوانین امنیتی Firestore
+
+قوانین سخت‌گیرانه و کامل در فایل **`firestore.rules`** همین مخزن آمده است؛
+قبل از استقرار اجرا کن:
+
+```bash
+firebase deploy --only firestore:rules
 ```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /profiles/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
-    }
-    match /rooms/{room}/messages/{msgId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.text.size() <= 2000;
-      allow update, delete: if false;
-    }
-  }
-}
-```
+
+قوانین کلیدی آن:
+- هیچ‌کس بدون ورود به هیچ داده‌ای دسترسی ندارد.
+- هر کاربر فقط پروفایل خودش (`profiles/{uid}`) را می‌نویسد؛ نام ۲–۴۰ کاراکتر، بیو حداکثر ۲۰۰، رنگ ۰–۳۵۹.
+- خواندن پیام فقط برای **اعضای اتاق** (یا اتاق عمومی) مجاز است.
+- پیام فقط با اسکیمای دقیق `{uid, name, time, iv, ct, createdAt}` ساخته می‌شود؛
+  `uid` باید برابر `request.auth.uid` باشد، `ct` حداکثر ۴۰۰۰ کاراکتر و
+  `createdAt == request.time` (تایم‌استمپ جعلی رد می‌شود).
+- متن ساده هرگز به سرور نمی‌رسد؛ فقط `{iv, ct}` رمزنگاری‌شده.
+- ویرایش/حذف پیام و حذف پروفایل ممنوع است.
+- **نکته:** محدودیت نرخ (Rate Limit) با قوانین به‌تنهایی ممکن نیست؛ برای آن
+  Cloud Function لازم است (بخش محدودیت‌ها در `docs/ARCHITECTURE.md`).
 
 ### ۳) تأیید واقعی ایمیل
 با `Email/Password` فعال، پس از `createUserWithEmailAndPassword` این را صدا بزن:
@@ -153,6 +165,24 @@ onAuthStateChanged(auth, u => {
 - در متای **CSP** این‌ها را اضافه کن: `script-src 'self' https://www.gstatic.com https://apis.google.com` و `connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com` و `frame-src https://saye-mah.firebaseapp.com`.
 - **Authentication → Settings → Authorized domains** → `wolftnt319-design.github.io` را اضافه کن.
 - برای رمزنگاری سرتاسری با Firebase: متن پیام را در مرورگر با همان `msgKey` در `assets/chat.js` رمز کن و فقط `{iv, ct}` را ذخیره کن؛ کلید اتاق را دستی بین اعضا به اشتراک بگذار.
+
+---
+
+## 🧪 تست‌ها و CI
+
+```bash
+npm test                      # تست‌های امنیتی/ساختاری (بدون وابستگی، فقط Node ≥ 18)
+node --check assets/chat.js   # بررسی سینتکس یک فایل
+```
+
+- **تست‌ها (`tests/security.test.js`):** وجود CSP در همه‌ی صفحه‌ها، نبود `eval`/`document.write`،
+  Escape بودن خروجی‌های چت، `sessionStorage` به‌جای `localStorage` برای نشست، ۶۰۰هزار دور PBKDF2،
+  قفل ورود، محدودیت حجم پاسخ اسکنر، پاک‌سازی فقط کش‌های `sm-`، نبود کلید API مخفی در کد و
+  نبود منبع خارجی (CDN) در صفحه‌ها.
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) روی هر push/PR: سینتکس همه‌ی فایل‌های JS،
+  اجرای تست‌ها و بررسی سلامت HTML.
+- **به‌روزرسانی اکشن‌ها:** `dependabot.yml` ماهانه نسخه‌های `actions/*` را چک می‌کند.
+  (پروژه وابستگی npm ندارد؛ تنها کتابخانه‌ی خارجی `jsQR` داخل `scanner/vendor/` است.)
 
 ---
 

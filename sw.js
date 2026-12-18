@@ -5,9 +5,12 @@
      • صفحات (navigation): network-first با fallback از کش
      • فایل‌های ثابت (css/js/font/img): stale-while-revalidate
    ============================================================ */
-const VERSION = 'sm-v3.3.0';
+const VERSION = 'sm-v3.4.0';
 const CORE = `${VERSION}-core`;
 const RUNTIME = `${VERSION}-runtime`;
+// پیشوند کش‌های همین پروژه؛ فقط کش‌هایی با این پیشوند پاک می‌شوند تا
+// کش‌های سایر پروژه‌های روی همین مبدأ (مثلاً بقیه‌ی سایت‌های *.github.io) دست نخورند.
+const PREFIX = 'sm-';
 
 const abs = p => new URL(p, self.registration.scope).href;
 
@@ -37,7 +40,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k)));
+    // فقط کش‌های قدیمیِ همین پروژه (پیشوند sm-) پاک می‌شوند؛
+    // کش‌های پروژه‌های دیگر روی همین مبدأ هرگز حذف نمی‌شوند.
+    await Promise.all(keys.filter(k => k.startsWith(PREFIX) && !k.startsWith(VERSION)).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -53,8 +58,11 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       try {
         const fresh = await fetch(req);
-        const cache = await caches.open(RUNTIME);
-        cache.put(req, fresh.clone());
+        // فقط پاسخ‌های موفق کش می‌شوند؛ صفحه‌ی خطای ۴۰۴/۵۰۰ نباید کش شود
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(RUNTIME);
+          cache.put(req, fresh.clone());
+        }
         return fresh;
       } catch (err) {
         const cached = await caches.match(req, { ignoreSearch: true });

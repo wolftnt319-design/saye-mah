@@ -1,0 +1,84 @@
+// ============================================================
+// سایه‌ی ماه — قوانین امنیتی Firestore (نسخه‌ی Production)
+// ------------------------------------------------------------
+// مدل داده:
+//   profiles/{uid}            پروفایل کاربر (نام، بیو، رنگ آواتار)
+//   rooms/{room}              اتاق: { name, public, members: [uid, ...] }
+//   rooms/{room}/messages/{id} پیام رمزنگاری‌شده: { uid, name, time, iv, ct, createdAt }
+//
+// اصول:
+//   • هیچ‌کس بدون ورود (request.auth) به هیچ داده‌ای دسترسی ندارد.
+//   • هر کاربر فقط پروفایل خودش را می‌نویسد.
+//   • پیام فقط توسط عضو اتاق و فقط با اسکیمای دقیق ساخته می‌شود؛
+//     ویرایش/حذف پیام ممنوع است (تاریخچه‌ی تغییرناپذیر).
+//   • متن ساده هرگز به سرور نمی‌رسد؛ فقط {iv, ct} رمزنگاری‌شده ذخیره می‌شود.
+//   • محدودیت نرخ (Rate Limit) با قوانین به‌تنهایی ممکن نیست؛
+//     برای آن Cloud Function لازم است (بخش «محدودیت‌ها» در README).
+// ============================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- پروفایل ----------
+    match /profiles/{uid} {
+      // خواندن برای هر کاربر واردشده (لازم برای فهرست اعضا در چت)
+      allow read: if request.auth != null;
+      // نوشتن فقط روی پروفایل خود + اعتبارسنجی سخت‌گیرانه‌ی فیلدها
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'bio', 'color', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 200
+        && request.resource.data.color is int
+        && request.resource.data.color >= 0
+        && request.resource.data.color <= 359
+        && request.resource.data.createdAt is timestamp;
+      allow delete: if false;
+    }
+
+    // ---------- اتاق‌ها ----------
+    match /rooms/{room} {
+      // خواندن: اتاق عمومی یا عضو اتاق
+      allow read: if request.auth != null
+        && (resource.data.public == true
+            || request.auth.uid in resource.data.members);
+      // ساخت اتاق: سازنده باید خودش عضو باشد
+      allow create: if request.auth != null
+        && request.resource.data.public is bool
+        && request.resource.data.members is list
+        && request.auth.uid in request.resource.data.members;
+      // تغییر عضویت/نام فقط توسط اعضای فعلی اتاق
+      allow update: if request.auth != null
+        && request.auth.uid in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['members', 'name', 'public']);
+      allow delete: if false;
+
+      // ---------- پیام‌ها ----------
+      match /messages/{msgId} {
+        allow read: if request.auth != null
+          && (get(/databases/$(database)/documents/rooms/$(room)).data.public == true
+              || request.auth.uid in get(/databases/$(database)/documents/rooms/$(room)).data.members);
+        // فقط عضو اتاق می‌تواند پیام بسازد و اسکیما دقیقاً کنترل می‌شود
+        allow create: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(room)).data.members
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'time', 'iv', 'ct', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.time is string
+          && request.resource.data.time.size() <= 20
+          && request.resource.data.iv is string
+          && request.resource.data.iv.size() <= 64
+          && request.resource.data.ct is string
+          && request.resource.data.ct.size() <= 4000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

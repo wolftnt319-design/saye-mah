@@ -81,7 +81,7 @@
     'chat.cardDesc': ['چت حالا یک صفحه‌ی کامل و تمام‌صفحه است: پروفایل و کاربران در یک ستون، گفت‌وگو در ستون اصلی. بدون شلوغی و بدون گوشه‌های خالی.', 'Chat is now a full page: profile and members in one column, conversation in the main area. No clutter, no empty corners.'],
     'chat.cta': ['ورود / ثبت‌نام و شروع چت', 'Sign in / sign up'],
     'chat.cta2': ['امکانات امنیتی', 'Security details'],
-    'chat.p1': ['هش رمز با PBKDF2-SHA256 (۲۱۰٬۰۰۰ دور)', 'Passwords hashed with PBKDF2-SHA256 (210,000 rounds)'],
+    'chat.p1': ['هش رمز با PBKDF2-SHA256 (۶۰۰٬۰۰۰ دور)', 'Passwords hashed with PBKDF2-SHA256 (600,000 rounds)'],
     'chat.p2': ['رمزنگاری پیام‌ها با AES-GCM-256', 'Messages encrypted with AES-GCM-256'],
     'chat.p3': ['پروفایل، اتاق‌های موضوعی و ورود امن با جیمیل', 'Profiles, topic rooms and secure Gmail sign-in'],
     'chat.note': ['چت روی GitHub Pages داده‌ها را در مرورگر خودت نگه می‌دارد؛ برای گفت‌وگوی واقعی بین دستگاه‌ها راهنمای Firebase در README آمده است.', 'On GitHub Pages chat keeps data in your own browser; see the Firebase guide in the README for real cross-device chat.'],
@@ -145,6 +145,7 @@
     'ai.save': ['ذخیره', 'Save'],
     'ai.clear': ['حذف کلید', 'Remove key'],
     'ai.savedKey': ['کلید ذخیره شد؛ پاسخ‌ها از مدل آنلاین می‌آیند.', 'Key saved — answers now come from the online model.'],
+    'ai.badKey': ['کلید معتبر به نظر نمی‌رسد (باید با AIza شروع شود).', 'That key does not look valid (it should start with AIza).'],
     'ai.noKey': ['کلید حذف شد؛ حالت آفلاین فعال است.', 'Key removed — offline mode is on.'],
     'ai.fail': ['دسترسی به مدل آنلاین ممکن نشد؛ از دانش‌نامه‌ی محلی پاسخ می‌دهم.', 'Couldn’t reach the online model — answering from the local knowledge base.'],
     'ai.close': ['بستن', 'Close'],
@@ -165,7 +166,7 @@
     'cp.passPh': ['حداقل ۸ کاراکتر', 'At least 8 characters'],
     'cp.loginBtn': ['ورود به چت', 'Sign in'],
     'cp.registerBtn': ['ساخت حساب و ورود', 'Create account'],
-    'cp.authNote': ['رمز عبور با PBKDF2-SHA256 (۲۱۰ هزار دور) هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.', 'Passwords are hashed with PBKDF2-SHA256 (210k rounds); messages are AES-GCM-256 encrypted.'],
+    'cp.authNote': ['رمز عبور با PBKDF2-SHA256 (۶۰۰ هزار دور) هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.', 'Passwords are hashed with PBKDF2-SHA256 (600k rounds); messages are AES-GCM-256 encrypted.'],
     'cp.gmailOnly': ['فقط ایمیل‌های واقعی @gmail.com پذیرفته می‌شوند؛ ایمیل‌های موقت، تکراری و جعلی رد می‌شوند.', 'Only real @gmail.com addresses are accepted; temporary, duplicate and fake addresses are rejected.'],
     'cp.profile': ['پروفایل من', 'My profile'],
     'cp.bio': ['درباره‌ی من', 'About me'],
@@ -253,7 +254,7 @@
   }
   function apply(next) {
     if (next) lang = next;
-    localStorage.setItem(KEY, lang);
+    try { localStorage.setItem(KEY, lang); } catch (e) { /* حالت خصوصی/مسدود: زبان فقط برای همین نشست اعمال می‌شود */ }
     const html = document.documentElement;
     html.lang = lang === 'en' ? 'en' : 'fa';
     html.dir = lang === 'en' ? 'ltr' : 'rtl';

@@ -1,0 +1,12 @@
+{
+  "name": "saye-mah",
+  "version": "3.4.0",
+  "private": true,
+  "description": "سایه‌ی ماه — سایت استاتیک بدون وابستگی (GitHub Pages)",
+  "scripts": {
+    "test": "node --test tests/security.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

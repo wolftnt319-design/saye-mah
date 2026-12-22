@@ -35,6 +35,24 @@
     applyTheme(theme === 'dark' ? 'violet' : 'dark');
   });
 
+  /* ---------- حالت ظاهری: شیشه‌ای / کپسولی (ترند امروز) ---------- */
+  const MODES = ['glass', 'capsule'];
+  let mode = store.get('sm_mode', 'glass');
+  if (MODES.indexOf(mode) === -1) mode = 'glass';
+  function applyMode(v) {
+    mode = MODES.indexOf(v) === -1 ? 'glass' : v;
+    if (mode === 'capsule') document.body.dataset.mode = 'capsule';
+    else document.body.removeAttribute('data-mode');
+    $$('.mode-btn').forEach(b => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    store.set('sm_mode', mode);
+  }
+  applyMode(mode);
+  $$('.mode-btn').forEach(b => b.addEventListener('click', () => applyMode(b.dataset.mode)));
+
   /* ---------- زبان (هماهنگ با i18n.js) ---------- */
   const langBtn = $('#langBtn');
   if (langBtn) langBtn.addEventListener('click', () => {

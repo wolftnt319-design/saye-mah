@@ -19,14 +19,16 @@ function* walk(dir) {
 }
 
 // ---------- CSP ----------
-const PAGES = ['index.html', 'chat/index.html', 'scanner/index.html', '404.html', 'offline.html'];
+const PAGES = ['index.html', 'chat/index.html', 'scanner/index.html', 'game/index.html', '404.html', 'offline.html'];
 for (const p of PAGES) {
   test(`CSP meta present in ${p}`, () => {
     const s = read(p);
     assert.match(s, /Content-Security-Policy/);
     assert.match(s, /object-src 'none'/, 'object-src must be none');
-    assert.match(s, /frame-ancestors 'none'/, 'frame-ancestors must be none');
     assert.match(s, /base-uri 'self'/, 'base-uri must be self');
+    // بازی باید توسط سایت قابل توکردن باشد، بقیه صفحات هیچ‌کس را توکردن نمی‌کنند
+    if (p === 'game/index.html') assert.match(s, /frame-ancestors 'self'/);
+    else assert.match(s, /frame-ancestors 'none'/, 'frame-ancestors must be none');
   });
 }
 
@@ -35,6 +37,38 @@ test('scanner CSP does not allow plain http: in connect-src', () => {
   const m = s.match(/connect-src ([^;"]+)/);
   assert.ok(m, 'connect-src found');
   assert.ok(!m[1].includes('http:'), 'connect-src must not include http: (probe upgrades to https)');
+});
+
+// ---------- بازی ----------
+test('game page CSP is self-only and embeddable by the site', () => {
+  const s = read('game/index.html');
+  const m = s.match(/Content-Security-Policy" content="([^"]+)"/);
+  assert.ok(m, 'game CSP meta found');
+  const csp = m[1];
+  assert.match(csp, /script-src 'self'/, 'game scripts must be self-only');
+  assert.match(csp, /frame-ancestors 'self'/, 'game must allow being embedded by the site');
+  assert.ok(!/http:/.test(csp), 'game CSP must not allow plain http');
+});
+
+test('game engine is vendored locally (no CDN)', () => {
+  assert.ok(fs.existsSync(path.join(ROOT, 'game/vendor/three.module.js')), 'three.module.js must exist');
+  assert.ok(fs.existsSync(path.join(ROOT, 'game/vendor/three.core.min.js')), 'three.core.min.js must exist');
+  const s = read('game/vendor/three.module.js').slice(0, 4000);
+  assert.ok(!/https?:\/\//.test(s), 'vendored three must not fetch remote code');
+});
+
+test('capsule mode is implemented and glass mode kept', () => {
+  const s = read('assets/style.css');
+  assert.match(s, /body\[data-mode="capsule"\]/, 'capsule mode styles must exist');
+  assert.match(s, /backdrop-filter:var\(--blur\)/, 'glass mode must be preserved');
+});
+
+test('chat icon uses the site logo on mobile (no ellipse)', () => {
+  const s = read('assets/style.css');
+  assert.match(s, /\.nav-actions \.nav-chat\{[^}]*border-radius:50%/, 'mobile chat button must be a circle');
+  assert.match(s, /\.nav-actions \.nav-chat \.nav-chat-logo\{[^}]*display:block/, 'mobile chat button must show the logo');
+  const h = read('index.html');
+  assert.match(h, /nav-chat-logo/, 'chat button must contain the logo image');
 });
 
 // ---------- XSS / dangerous sinks ----------

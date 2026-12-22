@@ -148,6 +148,25 @@ html[dir="ltr"] .nav-inner{padding:10px 20px 10px 12px}
 .burger{display:none;width:42px;height:42px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--surface);font-size:1.1rem}
 .theme-chip{display:none;width:42px;height:42px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--surface);font-size:1rem;place-items:center}
 
+/* ---------- سوییچ حالت ظاهری: شیشه‌ای / کپسولی ---------- */
+.mode-switch{
+  display:inline-flex;gap:3px;padding:3px;border-radius:var(--r-pill);
+  border:1px solid var(--stroke);background:var(--surface);
+}
+.mode-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--r-pill);
+  font-size:.76rem;font-weight:700;color:var(--muted);transition:.25s var(--ease);white-space:nowrap;
+}
+.mode-btn:hover{color:var(--text)}
+.mode-btn.active{
+  background:linear-gradient(135deg,var(--cyan),var(--violet));color:#06121a;
+  box-shadow:0 4px 14px rgba(52,224,240,.28);
+}
+/* لوگوی چت در نوبار — فقط موبایل (دایره‌ی کامل) */
+.nav-chat-logo{display:none;width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none}
+.nav-chat{gap:8px}
+.nav-chat-emoji{font-size:.95rem}
+
 /* ---------- دکمه‌ها ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
@@ -164,6 +183,11 @@ html[dir="ltr"] .nav-inner{padding:10px 20px 10px 12px}
 .btn-primary:hover{box-shadow:0 16px 40px rgba(139,92,246,.35)}
 .btn-ghost{border-color:var(--stroke);background:var(--surface);color:var(--text);backdrop-filter:blur(10px)}
 .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-game{
+  border-color:rgba(244,114,182,.4);color:var(--text);
+  background:linear-gradient(135deg,rgba(244,114,182,.16),rgba(139,92,246,.16));
+}
+.btn-game:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 14px 34px rgba(244,114,182,.28)}
 .btn-danger{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.35);color:var(--danger)}
 .btn-danger:hover{background:rgba(251,113,133,.2)}
 .btn-sm{padding:9px 18px;font-size:.86rem}
@@ -453,6 +477,7 @@ html[dir="rtl"] .msg{border-radius:18px 18px 6px 18px}
 }
 .ai-fab:hover{transform:translateY(-3px) scale(1.02)}
 .ai-fab .pulse{width:9px;height:9px;border-radius:50%;background:#04121a;animation:pulse 1.8s infinite}
+.fab-logo{display:none;width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 .ai-panel{
   position:fixed;bottom:22px;inset-inline-end:22px;z-index:160;width:min(390px,calc(100vw - 28px));
   max-height:600px;max-height:min(80svh,660px);display:none;flex-direction:column;overflow:hidden;
@@ -483,6 +508,64 @@ html[dir="rtl"] .ai-msg.user{border-radius:16px 16px 16px 5px}
 .ai-settings .btn{padding:8px 14px;font-size:.75rem}
 
 /* ============================================================
+   هاله‌های نورانی متحرک (زیبایی محیط)
+   ============================================================ */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;border-radius:50%;filter:blur(100px);opacity:.42;will-change:transform}
+.aurora i:nth-child(1){width:44vw;height:44vw;inset-inline-start:-12vw;top:-14vw;background:radial-gradient(circle,rgba(52,224,240,.5),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:40vw;height:40vw;inset-inline-end:-10vw;top:22vh;background:radial-gradient(circle,rgba(139,92,246,.5),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:38vw;height:38vw;inset-inline-start:26vw;bottom:-18vw;background:radial-gradient(circle,rgba(244,114,182,.42),transparent 65%);animation:drift3 24s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(9vw,7vh,0) scale(1.15)}}
+@keyframes drift2{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(-8vw,9vh,0) scale(.95)}}
+@keyframes drift3{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(7vw,-8vh,0) scale(1.12)}}
+
+/* ============================================================
+   حالت کپسولی (Capsule) — همه‌چیز گرد، نرم و ترند
+   ============================================================ */
+body[data-mode="capsule"]{
+  --r-sm:16px; --r-md:26px; --r-lg:38px; --r-xl:54px;
+  --shadow-1:0 14px 34px rgba(0,0,0,.30);
+  --shadow-2:0 30px 80px rgba(0,0,0,.46);
+}
+body[data-mode="capsule"] .nav-inner{border-radius:var(--r-pill);padding:12px 14px 12px 26px}
+body[data-mode="capsule"] .card,
+body[data-mode="capsule"] .proj,
+body[data-mode="capsule"] .hero-card,
+body[data-mode="capsule"] .quote,
+body[data-mode="capsule"] .stat,
+body[data-mode="capsule"] .info-item,
+body[data-mode="capsule"] .panel,
+body[data-mode="capsule"] .glass-form,
+body[data-mode="capsule"] form.glass-form,
+body[data-mode="capsule"] .cta-card{border-radius:var(--r-xl)}
+body[data-mode="capsule"] .card{box-shadow:var(--shadow-1)}
+body[data-mode="capsule"] .card:hover{box-shadow:var(--shadow-2)}
+body[data-mode="capsule"] .card .icon{border-radius:24px}
+body[data-mode="capsule"] .btn{border-radius:var(--r-pill);padding-inline:30px}
+body[data-mode="capsule"] .badge{border-radius:var(--r-pill)}
+body[data-mode="capsule"] .chip{border-radius:var(--r-pill)}
+body[data-mode="capsule"] .tags span{border-radius:var(--r-pill)}
+body[data-mode="capsule"] .sec-head .tag{border-radius:var(--r-pill)}
+body[data-mode="capsule"] input[type="text"],
+body[data-mode="capsule"] input[type="email"],
+body[data-mode="capsule"] input[type="password"],
+body[data-mode="capsule"] input[type="url"],
+body[data-mode="capsule"] input[type="search"],
+body[data-mode="capsule"] select{border-radius:var(--r-pill)}
+body[data-mode="capsule"] textarea{border-radius:var(--r-md)}
+body[data-mode="capsule"] .msg{border-radius:28px 28px 28px 12px}
+body[data-mode="capsule"] html[dir="rtl"] .msg{border-radius:28px 28px 12px 28px}
+body[data-mode="capsule"] .avatar{border-radius:50%}
+body[data-mode="capsule"] .ai-panel{border-radius:var(--r-xl)}
+body[data-mode="capsule"] .ai-io input{border-radius:var(--r-pill)}
+body[data-mode="capsule"] .tabs{border-radius:var(--r-pill)}
+body[data-mode="capsule"] .tabs button{border-radius:var(--r-pill)}
+body[data-mode="capsule"] .select-glass{border-radius:var(--r-pill)}
+body[data-mode="capsule"] .scanner-hero{border-radius:var(--r-xl)}
+body[data-mode="capsule"] .mode-switch{padding:4px}
+body[data-mode="capsule"] .card::after{opacity:.7}
+
+/* ============================================================
    ریسپانسیو
    ============================================================ */
 @media(max-width:1024px){
@@ -496,6 +579,21 @@ html[dir="rtl"] .ai-msg.user{border-radius:16px 16px 16px 5px}
   .chat-main{min-height:520px;min-height:min(66svh,560px)}
   .messages{max-height:420px;max-height:52svh}
 }
+@media(max-width:1280px){
+  .nav-inner{gap:10px}
+  .nav-links{gap:2px}
+  .nav-links a{padding:8px 11px;font-size:.85rem}
+  .logo{gap:9px;font-size:1rem}
+  .logo small{display:none}
+  .mode-btn{padding:7px 10px;font-size:.72rem}
+  .select-glass{max-width:120px;font-size:.78rem;padding:8px 10px}
+  .nav-actions{gap:6px}
+}
+@media(max-width:1180px){
+  /* در صف‌های باریک‌تر فقط نشانک حالت دیده می‌شود */
+  .mode-btn{font-size:0;gap:0;padding:8px 12px}
+  .mode-btn .mi{font-size:.95rem}
+}
 @media(max-width:880px){
   .nav-links{
     position:absolute;top:calc(100% + 8px);inset-inline:0;
@@ -508,9 +606,14 @@ html[dir="rtl"] .ai-msg.user{border-radius:16px 16px 16px 5px}
   .nav-links a{padding:11px 14px}
   .burger{display:grid;place-items:center}
   .nav-inner{position:relative;padding:9px 10px 9px 14px}
+  /* دکمه‌ی چت در موبایل: دایره‌ی کامل با لوگوی سایت (نه بیضی) */
   .nav-actions .btn .lbl{display:none}
+  .nav-actions .nav-chat{padding:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .nav-actions .nav-chat .nav-chat-logo{display:block}
+  .nav-actions .nav-chat .nav-chat-emoji{display:none}
   .nav-actions{gap:6px}
   .select-glass{max-width:116px;font-size:.76rem;padding:8px 10px}
+  .mode-switch .mode-btn{padding:7px 10px;font-size:.72rem}
 }
 @media(max-width:600px){
   .select-glass{display:none}
@@ -520,19 +623,57 @@ html[dir="rtl"] .ai-msg.user{border-radius:16px 16px 16px 5px}
   .logo-mark{width:38px;height:38px}
   #toast{bottom:84px}
 }
+/* چیدمان تمیز نوار بالای چت در موبایل (گزینه‌ها قاطی نمی‌شوند) */
+@media(max-width:880px){
+  .chat-top-inner{
+    flex-direction:column;align-items:stretch;gap:10px;
+    border-radius:24px;padding:12px 14px;
+  }
+  .chat-top-inner > .btn{order:0;align-self:flex-start;width:max-content}
+  .chat-top-inner .title{order:1}
+  .chat-top-inner .nav-actions{order:2;justify-content:center;flex-wrap:wrap;gap:8px}
+  .chat-toolbar{gap:8px;padding:10px 12px}
+  .chat-toolbar select{min-width:0;flex:1;max-width:230px}
+  .chat-toolbar .lock-note{margin-inline-start:0;order:6;width:100%;justify-content:center}
+}
+@media(max-width:480px){
+  .chat-top-inner .title{font-size:.9rem}
+  .chat-top-inner .title small{font-size:.66rem}
+  .mode-switch{width:100%;justify-content:center}
+}
 @media(max-width:640px){
   body{font-size:16px}
   .hero{padding-top:120px}
   .hero-btns .btn{flex:1;min-width:140px}
-  .ai-fab span.txt{display:none}
-  .ai-fab{padding:14px;border-radius:50%}
+  /* دستیار در موبایل: دایره‌ی کامل با لوگوی سایت */
+  .ai-fab{padding:0;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .ai-fab .pulse{position:absolute;top:5px;inset-inline-end:6px;width:10px;height:10px}
+  .ai-fab .fab-emoji,.ai-fab .txt{display:none}
+  .ai-fab .fab-logo{display:block;width:34px;height:34px}
   .stats{grid-template-columns:1fr 1fr;gap:10px}
   .stat{padding:18px 12px}
   .msg{max-width:92%}
   .chat-top .btn span.lbl{display:none}
   .foot-inner{flex-direction:column;text-align:center}
+  .mode-switch .mode-btn{font-size:.68rem;padding:6px 8px}
 }
 
 /* دکمه‌ی بستن دستیار */
 .ai-close{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:1rem;transition:.2s;flex:none}
 .ai-close:hover{color:var(--text);background:var(--surface-2)}
+
+/* ============================================================
+   پوشش بازی (Game Overlay) — کاملاً جدا از سایت
+   ============================================================ */
+.game-overlay{position:fixed;inset:0;z-index:900;display:none;background:#04060e}
+.game-overlay.open{display:block}
+.game-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#04060e}
+.game-close{
+  position:absolute;top:14px;inset-inline-end:14px;z-index:910;
+  display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--r-pill);
+  background:rgba(10,16,32,.82);border:1px solid var(--stroke-strong);color:var(--text);
+  font-weight:800;font-size:.85rem;backdrop-filter:blur(12px);cursor:pointer;
+  box-shadow:var(--shadow-2);transition:.25s var(--ease);
+}
+.game-close:hover{border-color:var(--danger);color:var(--danger);transform:translateY(-2px)}
+body.game-open{overflow:hidden}

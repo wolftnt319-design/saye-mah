@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سایه‌ی ماه | هوش مصنوعی، امنیت شبکه و برنامه‌نویسی</title>
 <meta name="description" content="گروه سایه‌ی ماه — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و C++، ساخت سایت، چت رمزنگاری‌شده و اسکنر امنیتی.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Permissions-Policy" content="camera=(self), microphone=(), geolocation=(), payment=()">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <meta name="color-scheme" content="dark">
@@ -27,6 +28,7 @@
 </head>
 <body>
 <div class="stars" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- ================= نوبار شیشه‌ای ================= -->
 <nav class="nav" aria-label="منوی اصلی">
@@ -38,19 +40,28 @@
     <div class="nav-links" id="navLinks">
       <a href="#services" data-i18n="nav.services">خدمات</a>
       <a href="#projects" data-i18n="nav.projects">پروژه‌ها</a>
+      <a href="game/" id="navGameLink" data-i18n="nav.game">🎮 جنگ موشکی</a>
       <a href="#scanner" data-i18n="nav.scanner">اسکنر</a>
       <a href="#skills" data-i18n="nav.skills">مهارت‌ها</a>
       <a href="#about" data-i18n="nav.about">درباره</a>
       <a href="#contact" data-i18n="nav.contact">تماس</a>
     </div>
     <div class="nav-actions">
+      <div class="mode-switch" id="modeSwitch" role="group" aria-label="حالت ظاهری سایت" data-i18n-aria="nav.mode">
+        <button class="mode-btn active" data-mode="glass" aria-pressed="true"><span class="mi">◯</span><span class="ml" data-i18n="nav.glass">شیشه‌ای</span></button>
+        <button class="mode-btn" data-mode="capsule" aria-pressed="false"><span class="mi">▬</span><span class="ml" data-i18n="nav.capsule">کپسولی</span></button>
+      </div>
       <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
         <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
         <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
       </select>
       <button class="theme-chip" id="themeBtn" aria-label="تغییر تم" data-i18n-aria="nav.theme">🔮</button>
       <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
-      <a href="chat/" class="btn btn-primary btn-sm"><span class="lbl" data-i18n="nav.chatCta">ورود به چت</span> 💬</a>
+      <a href="chat/" class="btn btn-primary btn-sm nav-chat">
+        <img class="nav-chat-logo" src="images/logo-badge-96.webp" alt="" width="24" height="24" decoding="async">
+        <span class="lbl" data-i18n="nav.chatCta">ورود به چت</span>
+        <span class="nav-chat-emoji" aria-hidden="true">💬</span>
+      </a>
       <button class="burger" id="burger" aria-label="باز کردن منو" data-i18n-aria="nav.menu">☰</button>
     </div>
   </div>
@@ -66,6 +77,7 @@
       <p class="lead" data-i18n-html="hero.lead">گروه <b>سایه‌ی ماه</b> — تیمی از برنامه‌نویس‌ها و متخصص‌های امنیت در حوزه‌ی هوش مصنوعی، هک اخلاقی، امنیت شبکه و توسعه‌ی نرم‌افزار. مثل ماه که در تاریکی شب می‌درخشد، ما هم در دنیای دیجیتال نور و امنیت می‌آوریم.</p>
       <div class="hero-btns">
         <a href="#projects" class="btn btn-primary" data-i18n="hero.cta1">دیدن پروژه‌ها</a>
+        <a href="game/" id="heroGameBtn" class="btn btn-game">🚀 <span data-i18n="hero.game">جنگ موشکی</span></a>
         <a href="chat/" class="btn btn-ghost">💬 <span data-i18n="hero.cta2">چت رمزنگاری‌شده</span></a>
         <a href="scanner/" class="btn btn-ghost">🔍 <span data-i18n="hero.cta3">اسکنر امنیتی</span></a>
       </div>
@@ -259,7 +271,10 @@
 
 <!-- ================= دستیار هوش مصنوعی ================= -->
 <button class="ai-fab" id="aiFab" aria-label="دستیار هوش مصنوعی" aria-expanded="false" data-i18n-aria="ai.fab">
-  <span class="pulse" aria-hidden="true"></span>🤖 <span class="txt" data-i18n="ai.fab">دستیار هوش مصنوعی</span>
+  <span class="pulse" aria-hidden="true"></span>
+  <img class="fab-logo" src="images/logo-badge-96.webp" alt="" width="30" height="30" decoding="async">
+  <span class="fab-emoji" aria-hidden="true">🤖</span>
+  <span class="txt" data-i18n="ai.fab">دستیار هوش مصنوعی</span>
 </button>
 <section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle">
   <div class="ai-head">
@@ -293,5 +308,6 @@
 <script src="assets/i18n.js" defer></script>
 <script src="assets/app.js" defer></script>
 <script src="assets/ai.js" defer></script>
+<script src="assets/game-launcher.js" defer></script>
 </body>
 </html>

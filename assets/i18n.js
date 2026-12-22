@@ -8,6 +8,7 @@
   const S = {
     'nav.services': ['خدمات', 'Services'],
     'nav.projects': ['پروژه‌ها', 'Work'],
+    'nav.game': ['🎮 جنگ موشکی', '🎮 Missile War'],
     'nav.scanner': ['اسکنر', 'Scanner'],
     'nav.skills': ['مهارت‌ها', 'Skills'],
     'nav.about': ['درباره', 'About'],
@@ -15,6 +16,9 @@
     'nav.chatCta': ['ورود به چت', 'Open chat'],
     'nav.menu': ['منو', 'Menu'],
     'nav.theme': ['تم', 'Theme'],
+    'nav.mode': ['حالت ظاهری', 'Appearance mode'],
+    'nav.glass': ['◯ شیشه‌ای', '◯ Glass'],
+    'nav.capsule': ['▬ کپسولی', '▬ Capsule'],
     'theme.dark': ['🌙 ماه تاریک', '🌙 Moon dark'],
     'theme.violet': ['🔮 بنفش کهکشانی', '🔮 Cosmic violet'],
 
@@ -26,6 +30,7 @@
       '<b>Saye Mah</b> is a small team of developers and security engineers working on AI, ethical hacking, network security and software. Like the moon shining through the dark, we bring light and safety to the digital world.'
     ],
     'hero.cta1': ['دیدن پروژه‌ها', 'See our work'],
+    'hero.game': ['جنگ موشکی', 'Missile War'],
     'hero.cta2': ['چت رمزنگاری‌شده', 'Encrypted chat'],
     'hero.cta3': ['اسکنر امنیتی', 'Security scanner'],
     'hero.offline': ['سبک و آفلاین‌پسند · بدون فونت یا اسکریپت خارجی', 'Light & offline-first · no external fonts or scripts'],

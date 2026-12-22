@@ -591,8 +591,8 @@ body[data-mode="capsule"] .card::after{opacity:.7}
 }
 @media(max-width:1180px){
   /* در صف‌های باریک‌تر فقط نشانک حالت دیده می‌شود */
-  .mode-btn{font-size:0;gap:0;padding:8px 12px}
-  .mode-btn .mi{font-size:.95rem}
+  .mode-btn .ml{display:none}
+  .mode-btn .mi{font-size:1rem}
 }
 @media(max-width:880px){
   .nav-links{
@@ -631,7 +631,7 @@ body[data-mode="capsule"] .card::after{opacity:.7}
   }
   .chat-top-inner > .btn{order:0;align-self:flex-start;width:max-content}
   .chat-top-inner .title{order:1}
-  .chat-top-inner .nav-actions{order:2;justify-content:center;flex-wrap:wrap;gap:8px}
+  .chat-top-inner .nav-actions{order:2;justify-content:center;flex-wrap:wrap;gap:8px;width:100%}
   .chat-toolbar{gap:8px;padding:10px 12px}
   .chat-toolbar select{min-width:0;flex:1;max-width:230px}
   .chat-toolbar .lock-note{margin-inline-start:0;order:6;width:100%;justify-content:center}

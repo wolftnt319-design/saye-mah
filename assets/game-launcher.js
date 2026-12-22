@@ -67,7 +67,11 @@
         e.preventDefault();
         open();
         const nl = document.getElementById('navLinks');
-        if (nl) nl.classList.remove('open');
+        if (nl) {
+          nl.classList.remove('open');
+          const bg = document.getElementById('burger');
+          if (bg) { bg.setAttribute('aria-expanded', 'false'); bg.textContent = '☰'; }
+        }
       });
     });
     document.addEventListener('keydown', e => {

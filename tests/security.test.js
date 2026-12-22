@@ -65,8 +65,8 @@ test('capsule mode is implemented and glass mode kept', () => {
 
 test('chat icon uses the site logo on mobile (no ellipse)', () => {
   const s = read('assets/style.css');
-  assert.match(s, /\.nav-actions \.nav-chat\{[^}]*border-radius:50%/, 'mobile chat button must be a circle');
-  assert.match(s, /\.nav-actions \.nav-chat \.nav-chat-logo\{[^}]*display:block/, 'mobile chat button must show the logo');
+  assert.match(s, /\.nav-main \.nav-chat\{[^}]*border-radius:50%/, 'mobile chat button must be a circle');
+  assert.match(s, /\.nav-main \.nav-chat \.nav-chat-logo\{[^}]*display:block/, 'mobile chat button must show the logo');
   const h = read('index.html');
   assert.match(h, /nav-chat-logo/, 'chat button must contain the logo image');
 });
@@ -178,5 +178,65 @@ test('no external script/style sources (offline-first)', () => {
     for (const m of s.matchAll(/<(script|link)[^>]+(?:src|href)="(https?:)?\/\/[^"]+"/g)) {
       assert.fail(`${p}: external resource ${m[0].slice(0, 80)}`);
     }
+  }
+});
+
+// ---------- نسخه ۴٫۱: جزیره‌های مربعی، کنترل لمسی، سختی، تصاویر جدید ----------
+test('game islands are rectangular green islands (not plain circles)', () => {
+  const s = read('game/game.js');
+  assert.match(s, /ISLAND_HALF/, 'rectangular island half-size constant required');
+  assert.match(s, /rectFrameGeo/, 'rectangular rim geometry required');
+  assert.match(s, /makeTexture\('#2f7a45'/, 'grass texture required');
+  assert.match(s, /buildDecor/, 'vegetation decoration pass required');
+});
+
+test('game has touch controls and difficulty selection', () => {
+  const h = read('game/index.html');
+  assert.match(h, /id="gmTouch"/, 'touch control layer required');
+  assert.match(h, /id="gmStick"/, 'virtual joystick required');
+  assert.match(h, /id="gmDiff"/, 'difficulty selector required');
+  assert.match(h, /id="gmDmgLayer"/, 'damage number layer required');
+  const s = read('game/game.js');
+  assert.match(s, /TOUCH_DEVICE/, 'touch device detection required');
+  assert.match(s, /DIFFS/, 'difficulty table required');
+  assert.match(s, /pinch/, 'pinch zoom required');
+});
+
+test('game adds tactical depth buildings', () => {
+  const s = read('game/game.js');
+  for (const id of ['tower', 'market', 'factory']) {
+    assert.ok(s.includes("id: '" + id + "'"), `structure ${id} required`);
+  }
+  assert.match(s, /rangeMul/, 'watchtower range bonus required');
+  assert.match(s, /structCount\('market'\)/, 'market income bonus required');
+});
+
+test('site nav is two-row on mobile and game link is highlighted', () => {
+  const c = read('assets/style.css');
+  assert.match(c, /\.nav-main\{[^}]*flex:0 0 100%/, 'mobile actions row must wrap to its own line');
+  assert.match(c, /\.nav-links a\.nav-game/, 'game nav link must be visually highlighted');
+  assert.match(c, /\.nav-links\{[^}]*max-height/, 'dropdown menu must limit its height');
+  assert.match(c, /\.nav-links\{[^}]*overflow-y:auto/, 'dropdown menu must scroll');
+  const h = read('index.html');
+  assert.match(h, /class="nav-game"/, 'game link must carry nav-game class');
+});
+
+test('new AI-generated images exist and are used', () => {
+  for (const f of ['images/hero-aurora.jpg', 'images/game-promo.jpg', 'images/about-team.jpg', 'images/chat-secure.jpg']) {
+    assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} must exist`);
+  }
+  const h = read('index.html');
+  assert.match(h, /images\/hero-aurora\.jpg/);
+  assert.match(h, /images\/game-promo\.jpg/);
+  assert.match(h, /images\/about-team\.jpg/);
+  assert.match(h, /images\/chat-secure\.jpg/);
+  const sw = read('sw.js');
+  assert.match(sw, /images\/game-promo\.jpg/, 'new images must be precached');
+});
+
+test('game engine makes no remote requests', () => {
+  for (const f of ['game/game.js', 'game/audio.js', 'assets/game-launcher.js']) {
+    const s = read(f);
+    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(s.replace(/https?:\/\/www\.w3\.org[^"\s]*/g, '')), `${f}: remote URL found`);
   }
 });

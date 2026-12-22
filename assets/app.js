@@ -64,11 +64,34 @@
   const navInner = $('#navInner'), navLinks = $('#navLinks'), burger = $('#burger');
   if (burger && navLinks) {
     burger.setAttribute('aria-expanded', 'false');
-    burger.addEventListener('click', () => {
-      const open = navLinks.classList.toggle('open');
+    const setMenu = (open) => {
+      navLinks.classList.toggle('open', open);
       burger.setAttribute('aria-expanded', String(open));
+      burger.textContent = open ? '✕' : '☰';
+    };
+    burger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenu(!navLinks.classList.contains('open'));
     });
-    $$('a', navLinks).forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+    // بستن با انتخاب یک لینک
+    $$('a', navLinks).forEach(a => a.addEventListener('click', () => setMenu(false)));
+    // بستن با کلیک بیرون منو
+    document.addEventListener('pointerdown', (e) => {
+      if (!navLinks.classList.contains('open')) return;
+      if (navLinks.contains(e.target) || burger.contains(e.target)) return;
+      setMenu(false);
+    });
+    // بستن با Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+        setMenu(false);
+        burger.focus();
+      }
+    });
+    // در تغییر عرض از موبایل به دسکتاپ، کشویی بسته شود
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1100 && navLinks.classList.contains('open')) setMenu(false);
+    });
   }
   window.addEventListener('scroll', () => {
     const y = window.scrollY;

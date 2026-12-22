@@ -33,7 +33,7 @@
 | `sm_key_v3` | `sessionStorage` | کلید خام AES-GCM (base64) برای بازگشایی پیام‌ها | تا بستن تب |
 | `sm_ai_key` | `localStorage` | کلید API شخصی Gemini کاربر (اختیاری) | دائمی (روی همان دستگاه) |
 | `sm_theme` / `sm_lang` / `sm_mode` / `sm_last_target` | `localStorage` | تم، زبان، حالت ظاهری (شیشه‌ای/کپسولی)، آخرین آدرس اسکن‌شده | دائمی |
-| `sm_game_settings` / `sm_game_best` | `localStorage` | تنظیمات بازی (کیفیت/صدا) و رکورد بهترین زمان — **بدون هیچ داده‌ی شخصی** | دائمی |
+| `sm_game_settings` / `sm_game_best` / `sm_game_diff` | `localStorage` | تنظیمات بازی (کیفیت/صدا)، رکورد بهترین زمان و سطح سختی — **بدون هیچ داده‌ی شخصی** | دائمی |
 
 > چرا نشست در `sessionStorage` است و نه `localStorage`؟ تا بین تب‌ها نشت نکند،
 > با بستن تب پاک شود و نشست یک تب، تب دیگر را بیرون نیندازد.

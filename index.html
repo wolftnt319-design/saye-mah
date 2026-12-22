@@ -40,13 +40,13 @@
     <div class="nav-links" id="navLinks">
       <a href="#services" data-i18n="nav.services">خدمات</a>
       <a href="#projects" data-i18n="nav.projects">پروژه‌ها</a>
-      <a href="game/" id="navGameLink" data-i18n="nav.game">🎮 جنگ موشکی</a>
+      <a href="game/" id="navGameLink" class="nav-game" data-i18n="nav.game">🎮 جنگ موشکی</a>
       <a href="#scanner" data-i18n="nav.scanner">اسکنر</a>
       <a href="#skills" data-i18n="nav.skills">مهارت‌ها</a>
       <a href="#about" data-i18n="nav.about">درباره</a>
       <a href="#contact" data-i18n="nav.contact">تماس</a>
     </div>
-    <div class="nav-actions">
+    <div class="nav-main">
       <div class="mode-switch" id="modeSwitch" role="group" aria-label="حالت ظاهری سایت" data-i18n-aria="nav.mode">
         <button class="mode-btn active" data-mode="glass" aria-pressed="true"><span class="mi">◯</span><span class="ml" data-i18n="nav.glass">شیشه‌ای</span></button>
         <button class="mode-btn" data-mode="capsule" aria-pressed="false"><span class="mi">▬</span><span class="ml" data-i18n="nav.capsule">کپسولی</span></button>
@@ -62,14 +62,14 @@
         <span class="lbl" data-i18n="nav.chatCta">ورود به چت</span>
         <span class="nav-chat-emoji" aria-hidden="true">💬</span>
       </a>
-      <button class="burger" id="burger" aria-label="باز کردن منو" data-i18n-aria="nav.menu">☰</button>
     </div>
+    <button class="burger" id="burger" aria-label="باز کردن منو" aria-expanded="false" data-i18n-aria="nav.menu">☰</button>
   </div>
 </nav>
 
 <!-- ================= هیرو ================= -->
 <header class="hero" id="top">
-  <div class="hero-bg"><img src="images/hero-moon.jpg" alt="" width="1408" height="768" fetchpriority="high" decoding="async"></div>
+  <div class="hero-bg"><img src="images/hero-aurora.jpg" alt="" width="1408" height="768" fetchpriority="high" decoding="async"></div>
   <div class="hero-inner">
     <div class="hero-copy">
       <span class="badge"><span class="dot"></span><span data-i18n="hero.badge">آنلاین و آماده‌ی همکاری</span></span>
@@ -136,6 +136,27 @@
   </div>
 </section>
 
+<!-- ================= بازی ================= -->
+<section class="section" id="game">
+  <div class="sec-head reveal">
+    <span class="tag" data-i18n="game.tag">// بازی سه‌بعدی</span>
+    <h2 data-i18n="game.title">جنگ موشکی — سلطه بر جزیره‌ها</h2>
+    <p data-i18n="game.sub">چهار قلعه، چهار جزیره‌ی سرسبز در میان آب‌ها و یک جزیره‌ی جایزه در مرکز. پدافند بساز، موشک شلیک کن و آخرین قلعه‌ی باقی‌مانده باش.</p>
+  </div>
+  <div class="game-hero reveal">
+    <img src="images/game-promo.jpg" alt="جنگ موشکی — چهار قلعه روی جزیره‌های سرسبز" width="1408" height="768" loading="lazy" decoding="async">
+    <div class="overlay">
+      <h3 data-i18n="game.cardTitle">🚀 بازی کامل در مرورگر شما</h3>
+      <p data-i18n="game.cardDesc">بدون نصب، بدون سرور و بدون تبلیغات. هم با گوشی اندروید و هم با ویندوز؛ کنترل لمسی و کیبود هر دو پشتیبانی می‌شوند.</p>
+      <div class="row">
+        <a href="game/" class="btn btn-game"><span data-i18n="game.cta">ورود به بازی</span> ←</a>
+        <span class="badge"><span class="dot"></span><span data-i18n="game.online">آنلاین</span></span>
+        <span class="url mono">…/game/</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= اسکنر ================= -->
 <section class="section" id="scanner">
   <div class="sec-head reveal">
@@ -179,11 +200,14 @@
       </div>
       <p class="note" data-i18n="chat.note">چت روی GitHub Pages داده‌ها را در مرورگر خودت نگه می‌دارد؛ برای گفت‌وگوی واقعی بین دستگاه‌ها راهنمای Firebase در README آمده است.</p>
     </div>
-    <div class="card reveal" style="display:flex;flex-direction:column;justify-content:center;gap:14px">
-      <div class="icon">🔐</div>
-      <h3>E2EE · AES-GCM-256</h3>
-      <p data-i18n="cp.authNote">رمز عبور با PBKDF2-SHA256 (۶۰۰ هزار دور) هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
-      <div class="tags"><span>PBKDF2</span><span>AES-GCM</span><span>Web Crypto</span><span>Zero-tracking</span></div>
+    <div class="card reveal chat-visual">
+      <div class="cv-img"><img src="images/chat-secure.jpg" alt="رمزنگاری در هر پیام" width="1200" height="900" loading="lazy" decoding="async"></div>
+      <div class="cv-body">
+        <div class="icon">🔐</div>
+        <h3>E2EE · AES-GCM-256</h3>
+        <p data-i18n="cp.authNote">رمز عبور با PBKDF2-SHA256 (۶۰۰ هزار دور) هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
+        <div class="tags"><span>PBKDF2</span><span>AES-GCM</span><span>Web Crypto</span><span>Zero-tracking</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -212,6 +236,9 @@
 
 <!-- ================= درباره ================= -->
 <section class="section" id="about">
+  <div class="about-media reveal">
+    <img src="images/about-team.jpg" alt="تیم سایه‌ی ماه در کار" width="1408" height="900" loading="lazy" decoding="async">
+  </div>
   <div class="quote reveal">
     <p data-i18n-html="about.quote">«ما باور داریم امنیت یک محصول نیست؛ یک <span class="hl">فرهنگ</span> است. در سایه‌ی ماه هر خط کد با دقت نوشته می‌شود و هر پروژه، مثل نور ماه در دل شب، روشن و قابل اعتماد است.»</p>
     <div class="who" data-i18n="about.who">— گروه سایه‌ی ماه</div>

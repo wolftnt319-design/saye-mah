@@ -35,6 +35,14 @@
     'hero.cta3': ['اسکنر امنیتی', 'Security scanner'],
     'hero.offline': ['سبک و آفلاین‌پسند · بدون فونت یا اسکریپت خارجی', 'Light & offline-first · no external fonts or scripts'],
 
+    'game.tag': ['// بازی سه‌بعدی', '// 3D game'],
+    'game.title': ['جنگ موشکی — سلطه بر جزیره‌ها', 'Missile War — rule the islands'],
+    'game.sub': ['چهار قلعه، چهار جزیره‌ی سرسبز در میان آب‌ها و یک جزیره‌ی جایزه در مرکز. پدافند بساز، موشک شلیک کن و آخرین قلعه‌ی باقی‌مانده باش.', 'Four castles, four green islands in open water and a treasure island at the centre. Build defences, fire missiles and be the last castle standing.'],
+    'game.cardTitle': ['🚀 بازی کامل در مرورگر شما', '🚀 A full game inside your browser'],
+    'game.cardDesc': ['بدون نصب، بدون سرور و بدون تبلیغات. هم با گوشی اندروید و هم با ویندوز؛ کنترل لمسی و کیبود هر دو پشتیبانی می‌شوند.', 'No install, no server, no ads. Plays on Android phones and Windows PCs, with both touch and keyboard controls.'],
+    'game.cta': ['ورود به بازی', 'Play now'],
+    'game.online': ['آنلاین', 'Online'],
+
     'svc.tag': ['// خدمات ما', '// What we do'],
     'svc.title': ['چه کارهایی انجام می‌دهیم؟', 'What we can build for you'],
     'svc.sub': ['از ایده تا اجرا، کنار شما هستیم؛ با کیفیت، سرعت و امنیت.', 'From idea to launch — with quality, speed and security.'],

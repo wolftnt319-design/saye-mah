@@ -16,6 +16,8 @@ import * as THREE from './vendor/three.module.js';
 
 const AU = window.SM_AUDIO || { play() {}, unlock() {}, setMuted() {}, get muted() { return false; } };
 const $ = id => document.getElementById(id);
+// تشخیص دستگاه لمسی (اندروید/تبلت) — برای کنترل لمسی و کیفیت پایین‌تر
+const TOUCH_DEVICE = ('ontouchstart' in window) || ((navigator.maxTouchPoints || 0) > 0);
 const clamp = THREE.MathUtils.clamp;
 const rand = (a, b) => a + Math.random() * (b - a);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -31,8 +33,9 @@ const ISLANDS = [
 ];
 const CENTER = { x: 0, z: 0, r: 9 };
 const GROUND_Y = 2.2;
-const ISLAND_R = 34;
-const PAD = 26;
+const ISLAND_R = 44;          // شعاع موثر جزیره (برای منطق بازی)
+const ISLAND_HALF = 44;       // نصف ضلع جزیره‌ی مربعی
+const PAD = 30;
 const CASTLE_HP = 1200;
 const TEAM_COLORS = [0x34e0f0, 0xfb7185, 0xfbbf24, 0xa78bfa];
 const TEAM_CSS = ['#34e0f0', '#fb7185', '#fbbf24', '#a78bfa'];
@@ -50,7 +53,10 @@ const DEFENSES = [
 ];
 const STRUCTS = [
   { id: 'silo', name: 'سیلوی موشک', icon: '🛰️', cost: 400, max: 3, hp: 160, color: 0x7dd3fc, desc: 'ظرفیت شلیک +۲ و کولداون کمتر' },
-  { id: 'repair', name: 'کارگاه تعمیر', icon: '🔧', cost: 300, max: 2, hp: 160, color: 0xfbbf24, desc: 'قلعه را آهسته ترمیم می‌کند' }
+  { id: 'repair', name: 'کارگاه تعمیر', icon: '🔧', cost: 300, max: 2, hp: 160, color: 0xfbbf24, desc: 'قلعه را آهسته ترمیم می‌کند' },
+  { id: 'tower', name: 'برج دیده‌بانی', icon: '🗼', cost: 450, max: 2, hp: 150, color: 0xa5b4fc, desc: 'برد همه‌ی پدافندها +۹٪' },
+  { id: 'market', name: 'بازار', icon: '🏪', cost: 350, max: 2, hp: 150, color: 0xfca5a5, desc: 'درآمد +۱٫۴ سکه/ثانیه' },
+  { id: 'factory', name: 'کارخانه', icon: '🏭', cost: 500, max: 2, hp: 170, color: 0xfdba74, desc: 'سرعت ساخت‌وساز +۱۲٪' }
 ];
 const MISSILES = [
   { id: 0, name: 'موشک سبک', cost: 40, dmg: 130, hp: 22, speed: 1.0, size: 0.8, blast: 7, color: 0x9ad1ff, req: null },
@@ -58,6 +64,12 @@ const MISSILES = [
   { id: 2, name: 'موشک سنگین', cost: 180, dmg: 560, hp: 95, speed: 0.82, size: 1.25, blast: 14, color: 0xfbbf24, req: { unit: 'specialist', n: 1 } },
   { id: 3, name: 'موشک استراتژیک', cost: 350, dmg: 1050, hp: 170, speed: 0.72, size: 1.5, blast: 19, color: 0xfb7185, req: { unit: 'specialist', n: 3 } }
 ];
+/* سطوح سختی: روی درآمد، تکرار حمله و پول اولیه‌ی دشمن اثر می‌گذارد */
+const DIFFS = {
+  easy:   { name: 'آسان',  aiIncome: 1.5, aiAtk: 1.4,  aiMoney: 300, start: 750, desc: 'مناسب آشنایی با بازی' },
+  normal: { name: 'متوسط', aiIncome: 2.2, aiAtk: 1.0,  aiMoney: 420, start: 550, desc: 'تعادل منصفانه' },
+  hard:   { name: 'سخت',   aiIncome: 3.3, aiAtk: 0.7,  aiMoney: 600, start: 420, desc: 'دشمن‌های تهاجمی' }
+};
 const BUILD_TIME = { defense: 5, struct: 7 };
 const REPAIR_TIME = 40;
 const CENTER_REWARD = 250;
@@ -73,6 +85,7 @@ const store = {
 };
 const G = {
   started: false, paused: false, over: false,
+  diff: store.get('sm_game_diff', 'normal'),
   money: 500, coins: 0, units: { worker: 0, engineer: 0, specialist: 0 },
   castles: [], defenses: [], structs: [], missiles: [], shots: [], beams: [],
   center: { hp: 250, max: 250, alive: true, timer: 0, mesh: null, pos: new THREE.Vector3(CENTER.x, GROUND_Y, CENTER.z) },
@@ -89,6 +102,8 @@ const G = {
 };
 G.quality = ['low', 'medium', 'high', 'auto'].includes(G.settings.quality) ? G.settings.quality : 'auto';
 G.sound = G.settings.sound !== false;
+if (!DIFFS[G.diff]) G.diff = 'normal';
+G.money = DIFFS[G.diff].start;
 
 function saveSettings() { store.set('sm_game_settings', { quality: G.quality, sound: G.sound }); }
 function toast(msg, cls) {
@@ -106,14 +121,16 @@ const fmt = n => Math.floor(n).toLocaleString('fa-IR');
 const canvas = $('gmCanvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x04060e);
 scene.fog = new THREE.Fog(0x04060e, 200, 640);
 const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 1600);
 
-const hemi = new THREE.HemisphereLight(0x8fb8ff, 0x1a1030, 0.85);
+const hemi = new THREE.HemisphereLight(0x8fb8ff, 0x1a1030, 0.9);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.5);
+const sun = new THREE.DirectionalLight(0xfff2d8, 1.65);
 sun.position.set(140, 190, 80);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -122,6 +139,10 @@ sun.shadow.camera.top = 260; sun.shadow.camera.bottom = -260;
 sun.shadow.camera.far = 600;
 sun.shadow.bias = -0.0006;
 scene.add(sun);
+// نور پر کننده‌ی نرم از طرف مخالف تا سایه‌ها کاملاً سیاه نشوند
+const fill = new THREE.DirectionalLight(0x6f8fd8, 0.45);
+fill.position.set(-160, 90, -120);
+scene.add(fill);
 
 /* ---------- آسمان ---------- */
 {
@@ -137,10 +158,50 @@ scene.add(sun);
   scene.add(new THREE.Mesh(skyGeo, skyMat));
 }
 
+/* ---------- ستاره‌ها و ماه ---------- */
+{
+  const N = 800, pos = new Float32Array(N * 3), sz = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const a = rand(0, Math.PI * 2), e = rand(0.04, 1.45), r = 840;
+    pos[i * 3] = Math.cos(a) * Math.cos(e) * r;
+    pos[i * 3 + 1] = Math.sin(e) * r;
+    pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r;
+    sz[i] = rand(0.8, 2.6);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uT: { value: 0 } },
+    vertexShader: 'attribute float aSize; varying float vA; uniform float uT;\n' +
+      'void main(){ vA=0.55+0.45*sin(uT*2.0+position.x*0.1); vec4 mv=modelViewMatrix*vec4(position,1.0);\n' +
+      ' gl_PointSize=aSize; gl_Position=projectionMatrix*mv; }',
+    fragmentShader: 'varying float vA;\n' +
+      'void main(){ vec2 c=gl_PointCoord-0.5; float d=length(c);\n' +
+      ' float a=smoothstep(0.5,0.04,d)*vA; gl_FragColor=vec4(1.0,0.97,0.9,a); }'
+  });
+  const stars = new THREE.Points(g, m);
+  stars.frustumCulled = false;
+  scene.add(stars);
+  G.starMat = m;
+  // ماه
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(38, 40),
+    new THREE.MeshBasicMaterial({ color: 0xf4f0dd, fog: false }));
+  moon.position.set(-330, 300, -520);
+  moon.lookAt(0, 0, 0);
+  scene.add(moon);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(74, 40),
+    new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.16, fog: false, depthWrite: false }));
+  glow.position.copy(moon.position).multiplyScalar(1.001);
+  glow.lookAt(0, 0, 0);
+  scene.add(glow);
+}
+
 /* ---------- آب ---------- */
 let waterMat;
 {
-  const geo = new THREE.PlaneGeometry(1000, 1000, 1, 1);
+  const geo = new THREE.PlaneGeometry(1000, 1000, 96, 96);
   waterMat = new THREE.ShaderMaterial({
     transparent: true, fog: false,
     uniforms: {
@@ -148,18 +209,28 @@ let waterMat;
       uDeep: { value: new THREE.Color(0x062a44) },
       uShallow: { value: new THREE.Color(0x0e5f86) },
       uSky: { value: new THREE.Color(0x9fd8ff) },
-      uFog: { value: new THREE.Color(0x04060e) }
+      uFog: { value: new THREE.Color(0x04060e) },
+      uIslands: { value: ISLANDS.map(i => new THREE.Vector4(i.x, i.z, ISLAND_HALF + 2.5, 0)) }
     },
     vertexShader: `uniform float uTime; varying vec2 vUv; varying float vH; varying vec3 vW;
       void main(){ vUv=uv; vec3 p=position;
-        float w = sin(p.x*0.045+uTime*0.9)*0.9 + cos(p.y*0.05+uTime*0.7)*0.9 + sin((p.x+p.y)*0.02+uTime*0.45)*1.1;
+        float w = sin(p.x*0.045+uTime*0.9)*0.55 + cos(p.y*0.05+uTime*0.7)*0.55 + sin((p.x+p.y)*0.02+uTime*0.45)*0.75;
         p.z += w; vH=w; vec4 wp=modelMatrix*vec4(p,1.0); vW=wp.xyz;
         gl_Position=projectionMatrix*viewMatrix*wp; }`,
     fragmentShader: `uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uFog;
+      uniform vec4 uIslands[4];
       varying vec2 vUv; varying float vH; varying vec3 vW;
+      float rectDist(vec2 p, vec4 r){ vec2 d=abs(p-r.xy)-vec2(r.z); return max(d.x,d.y); }
       void main(){
         float t=smoothstep(-2.6,2.6,vH);
         vec3 c=mix(uDeep,uShallow,t);
+        // کف ساحلی دور جزیره‌ها
+        float foam=0.0;
+        for(int i=0;i<4;i++){
+          float rd=rectDist(vW.xz,uIslands[i]);
+          foam=max(foam, smoothstep(2.6,0.2,rd));
+        }
+        c=mix(c,vec3(0.75,0.92,1.0),foam*0.55);
         float d=length(vW-cameraPosition);
         c=mix(c,uFog,smoothstep(180.0,520.0,d));
         float sp=sin(vUv.x*520.0)*sin(vUv.y*520.0);
@@ -276,15 +347,55 @@ let particles = null;
 /* ============================================================
    سازنده‌های مدل
    ============================================================ */
+/* ---------- بافت‌های رویه‌ای (Procedural) ---------- */
+function makeTexture(base, light, dark, n = 1100, size = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, size, size);
+  const b = new THREE.Color(base), l = new THREE.Color(light), d = new THREE.Color(dark), t = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    t.copy(Math.random() < 0.5 ? d : l).lerp(b, Math.random() * 0.6);
+    x.fillStyle = '#' + t.getHexString();
+    x.globalAlpha = 0.2 + Math.random() * 0.5;
+    const r = 0.8 + Math.random() * 4.2;
+    x.beginPath(); x.arc(Math.random() * size, Math.random() * size, r, 0, 6.283); x.fill();
+  }
+  x.globalAlpha = 1;
+  const tx = new THREE.CanvasTexture(c);
+  tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+  tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+const TEX = {
+  grass: makeTexture('#2f7a45', '#57b46a', '#1d5230', 1500),
+  rock: makeTexture('#333d5c', '#5b6a8e', '#1b2338', 1300),
+  cement: makeTexture('#93a1b8', '#c2cde0', '#6a7690', 900),
+  path: makeTexture('#7d6a4f', '#a89272', '#54462f', 800)
+};
+TEX.grass.repeat.set(6, 6);
+TEX.rock.repeat.set(3, 3);
+TEX.cement.repeat.set(4, 4);
+TEX.path.repeat.set(1, 6);
+
 const MAT = {
-  rock: new THREE.MeshStandardMaterial({ color: 0x2a3350, roughness: 0.95, flatShading: true }),
-  ground: new THREE.MeshStandardMaterial({ color: 0x2f5d4a, roughness: 0.9, flatShading: true }),
-  cement: new THREE.MeshStandardMaterial({ color: 0x8d9bb5, roughness: 0.85, flatShading: true }),
-  cementTop: new THREE.MeshStandardMaterial({ color: 0xb9c4d8, roughness: 0.8, flatShading: true }),
+  rock: new THREE.MeshStandardMaterial({ map: TEX.rock, color: 0x9aa6c4, roughness: 0.95, flatShading: true }),
+  rockDark: new THREE.MeshStandardMaterial({ color: 0x1d2740, roughness: 0.95, flatShading: true }),
+  grass: new THREE.MeshStandardMaterial({ map: TEX.grass, color: 0x8fd6a0, roughness: 0.92, flatShading: true }),
+  ground: new THREE.MeshStandardMaterial({ map: TEX.grass, color: 0x7cc490, roughness: 0.9, flatShading: true }),
+  cement: new THREE.MeshStandardMaterial({ map: TEX.cement, color: 0xaab8d0, roughness: 0.85, flatShading: true }),
+  cementTop: new THREE.MeshStandardMaterial({ map: TEX.cement, color: 0xd4deef, roughness: 0.78, flatShading: true }),
+  path: new THREE.MeshStandardMaterial({ map: TEX.path, color: 0xb9a888, roughness: 0.95, flatShading: true }),
+  foam: new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.35, depthWrite: false }),
   dark: new THREE.MeshStandardMaterial({ color: 0x141b30, roughness: 0.9, flatShading: true }),
   steel: new THREE.MeshStandardMaterial({ color: 0x6b7a99, roughness: 0.5, metalness: 0.6, flatShading: true }),
   gold: new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3, metalness: 0.8, emissive: 0x7a5200, emissiveIntensity: 0.4 }),
-  scaffold: new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.8, flatShading: true })
+  scaffold: new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.8, flatShading: true }),
+  trunk: new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.95, flatShading: true }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x2f8a52, roughness: 0.9, flatShading: true }),
+  leaf2: new THREE.MeshStandardMaterial({ color: 0x49a863, roughness: 0.9, flatShading: true }),
+  bush: new THREE.MeshStandardMaterial({ color: 0x2c7a4a, roughness: 0.92, flatShading: true }),
+  flower: new THREE.MeshStandardMaterial({ color: 0xff8fb5, roughness: 0.6, emissive: 0x5a1f36, emissiveIntensity: 0.35 }),
+  shore: new THREE.MeshStandardMaterial({ color: 0x4a5678, roughness: 0.95, flatShading: true })
 };
 function mesh(geo, mat, x, y, z, shadow) {
   const m = new THREE.Mesh(geo, mat);
@@ -293,31 +404,120 @@ function mesh(geo, mat, x, y, z, shadow) {
   return m;
 }
 
-/* ---------- جزیره ---------- */
+/* ---------- قاب مستطیل مسطح (حلقه) ---------- */
+function rectFrameGeo(half, w) {
+  const s = new THREE.Shape();
+  s.moveTo(-half, -half); s.lineTo(half, -half); s.lineTo(half, half); s.lineTo(-half, half); s.closePath();
+  const ih = Math.max(0.1, half - w);
+  const hole = new THREE.Path();
+  hole.moveTo(-ih, -ih); hole.lineTo(ih, -ih); hole.lineTo(ih, ih); hole.lineTo(-ih, ih); hole.closePath();
+  s.holes.push(hole);
+  return new THREE.ShapeGeometry(s, 4);
+}
+
+/* ---------- جزیره‌ی مربعی سرسبز ---------- */
 function makeIsland(x, z, team) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
-  const base = mesh(new THREE.CylinderGeometry(ISLAND_R, ISLAND_R + 9, 9, 22), MAT.rock, 0, -2.2, 0);
-  g.add(base);
-  const top = mesh(new THREE.CylinderGeometry(ISLAND_R, ISLAND_R, 1.6, 22), MAT.ground, 0, GROUND_Y - 0.8, 0);
-  g.add(top);
-  // سیمان دور جزیره
-  const rim = mesh(new THREE.RingGeometry(ISLAND_R - 5.5, ISLAND_R + 0.4, 40), MAT.cement, 0, GROUND_Y + 0.02, 0, false);
-  rim.rotation.x = -Math.PI / 2; rim.receiveShadow = true;
+  const H = ISLAND_HALF;
+  const circ = H * Math.SQRT2;
+
+  // بدنه‌ی صخره‌ای مربعی (هرم مقطوع) که زیر آب می‌رود
+  const rock = mesh(new THREE.CylinderGeometry(circ, circ * 1.3, 12, 4, 1), MAT.rock, 0, GROUND_Y - 6, 0);
+  rock.rotation.y = Math.PI / 4;
+  g.add(rock);
+  // لبه‌ی صخره‌ای روی سطح آب
+  g.add(mesh(new THREE.BoxGeometry(H * 2 + 4, 1.6, H * 2 + 4), MAT.shore, 0, GROUND_Y - 0.8, 0));
+  // کف چمن
+  g.add(mesh(new THREE.BoxGeometry(H * 2, 1.6, H * 2), MAT.grass, 0, GROUND_Y - 0.8, 0));
+  // کفودی در خط آب
+  const foam = new THREE.Mesh(rectFrameGeo(H + 2.8, 1.6), MAT.foam);
+  foam.rotation.x = -Math.PI / 2; foam.position.y = 2.0; foam.renderOrder = 2;
+  g.add(foam);
+  // لبه‌ی سیمانی دور جزیره
+  const rim = new THREE.Mesh(rectFrameGeo(H - 1.4, 2.2), MAT.cement);
+  rim.rotation.x = -Math.PI / 2; rim.position.y = GROUND_Y + 0.06; rim.receiveShadow = true;
   g.add(rim);
-  // سکوی سیمانی مربعی (جای قلعه)
-  const pad = mesh(new THREE.BoxGeometry(PAD, 0.7, PAD), MAT.cementTop, 0, GROUND_Y + 0.35, 0);
-  g.add(pad);
-  // درخت‌های کوچک دور جزیره (زینت)
-  for (let i = 0; i < 5; i++) {
-    const a = rand(0, Math.PI * 2), r = rand(ISLAND_R - 9, ISLAND_R - 6.5);
-    const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
-    const trunk = mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.6, 6), MAT.dark, tx, GROUND_Y + 0.8, tz);
-    const leaf = mesh(new THREE.ConeGeometry(1.5, 3.2, 7), new THREE.MeshStandardMaterial({ color: 0x2f7d5b, roughness: 0.9, flatShading: true }), tx, GROUND_Y + 3.1, tz);
-    g.add(trunk, leaf);
+  // سکوی سیمانی مربعی زیر قلعه (با زبانه‌ی دورتادور)
+  g.add(mesh(new THREE.BoxGeometry(PAD + 3.4, 0.5, PAD + 3.4), MAT.cement, 0, GROUND_Y + 0.25, 0));
+  g.add(mesh(new THREE.BoxGeometry(PAD, 0.7, PAD), MAT.cementTop, 0, GROUND_Y + 0.6, 0));
+  // مسیر کوبیده‌شده از درگاه قلعه تا لبه‌ی جزیره
+  const p0 = PAD / 2 + 1.6, p1 = H - 3.2;
+  g.add(mesh(new THREE.BoxGeometry(3.6, 0.16, p1 - p0), MAT.path, 0, GROUND_Y + 0.14, p0 + (p1 - p0) / 2));
+  // صخره‌های کوچک کنار سکو و لبه
+  for (let i = 0; i < 6; i++) {
+    const a = rand(0, Math.PI * 2), r = rand(H - 9, H - 4);
+    g.add(mesh(new THREE.DodecahedronGeometry(rand(0.5, 1.1), 0), MAT.shore,
+      Math.cos(a) * r, GROUND_Y + 0.35, Math.sin(a) * r));
   }
   scene.add(g);
   return g;
+}
+
+/* ---------- چمن، درخت و گل: Instanced برای کارایی ---------- */
+function buildDecor() {
+  const H = ISLAND_HALF;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(),
+        p = new THREE.Vector3(), s = new THREE.Vector3();
+  const grass = [], trees = [], rocks = [], bushes = [], flowers = [];
+
+  for (const isl of ISLANDS) {
+    for (let i = 0; i < 210; i++) {
+      const lx = rand(-H + 3, H - 3), lz = rand(-H + 3, H - 3);
+      if (Math.max(Math.abs(lx), Math.abs(lz)) > H - 4) continue;
+      if (Math.hypot(lx, lz) < PAD / 2 + 5) continue;                 // روی سکو نیاید
+      if (lz > PAD / 2 + 2 && Math.abs(lx) < 4.5) continue;           // روی مسیر نیاید
+      const x = isl.x + lx, z = isl.z + lz;
+      const pick = Math.random();
+      if (pick < 0.62) grass.push([x, z]);
+      else if (pick < 0.70) trees.push([x, z]);
+      else if (pick < 0.80) bushes.push([x, z]);
+      else if (pick < 0.90) flowers.push([x, z]);
+      else rocks.push([x, z]);
+    }
+    // چند درخت ثابت در گوشه‌ها
+    trees.push([isl.x - H + 9, isl.z - H + 9], [isl.x + H - 9, isl.z + H - 9]);
+  }
+
+  const put = (meshObj, list, yFn, sFn, rFn) => {
+    list.forEach(([x, z], i) => {
+      p.set(x, yFn(x, z), z);
+      e.set(0, rFn(x, z), 0); q.setFromEuler(e);
+      const sc = sFn(x, z); s.set(sc[0], sc[1], sc[2]);
+      m.compose(p, q, s);
+      meshObj.setMatrixAt(i, m);
+    });
+    meshObj.instanceMatrix.needsUpdate = true;
+    meshObj.count = list.length;
+    scene.add(meshObj);
+  };
+
+  // چمن
+  put(new THREE.InstancedMesh(new THREE.ConeGeometry(0.3, 1.25, 5), MAT.leaf2, Math.max(1, grass.length)),
+    grass, () => GROUND_Y + 0.55, () => [rand(0.7, 1.6), rand(0.8, 1.8), rand(0.7, 1.6)], () => rand(0, 6.28));
+  // درخت: تنه و تاج
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.34, 2.4, 6), MAT.trunk, Math.max(1, trees.length));
+  const crown = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7, 3.4, 7), MAT.leaf, Math.max(1, trees.length));
+  trees.forEach(([x, z], i) => {
+    const sc = rand(0.85, 1.5);
+    p.set(x, GROUND_Y + 1.2 * sc, z); e.set(0, rand(0, 6.28), 0); q.setFromEuler(e); s.set(sc, sc, sc);
+    m.compose(p, q, s); trunk.setMatrixAt(i, m);
+    p.set(x, GROUND_Y + (2.4 + 1.5) * sc, z);
+    m.compose(p, q, s); crown.setMatrixAt(i, m);
+  });
+  trunk.count = crown.count = trees.length;
+  trunk.instanceMatrix.needsUpdate = crown.instanceMatrix.needsUpdate = true;
+  trunk.castShadow = crown.castShadow = true;
+  scene.add(trunk, crown);
+  // صخرهای چمن‌زار
+  put(new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.8, 0), MAT.shore, Math.max(1, rocks.length)),
+    rocks, () => GROUND_Y + 0.3, () => [rand(0.5, 1.5), rand(0.4, 1), rand(0.5, 1.5)], () => rand(0, 6.28));
+  // بوته‌ها
+  put(new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.75, 0), MAT.bush, Math.max(1, bushes.length)),
+    bushes, () => GROUND_Y + 0.5, () => { const k = rand(0.7, 1.4); return [k, k * 0.8, k]; }, () => rand(0, 6.28));
+  // گل‌ها
+  put(new THREE.InstancedMesh(new THREE.SphereGeometry(0.22, 6, 5), MAT.flower, Math.max(1, flowers.length)),
+    flowers, () => GROUND_Y + 0.28, () => { const k = rand(0.7, 1.4); return [k, k, k]; }, () => 0);
 }
 
 /* ---------- قلعه ---------- */
@@ -413,14 +613,35 @@ function makeStructMesh(kind) {
   const st = STRUCTS.find(s => s.id === kind);
   const g = new THREE.Group();
   const accMat = new THREE.MeshStandardMaterial({ color: st.color, roughness: 0.4, metalness: 0.5, emissive: st.color, emissiveIntensity: 0.3 });
+  const wall = new THREE.MeshStandardMaterial({ color: 0x4a5678, roughness: 0.8, flatShading: true });
   if (kind === 'silo') {
     g.add(mesh(new THREE.CylinderGeometry(2.6, 3, 1.2, 10), MAT.steel, 0, 0.6, 0));
     g.add(mesh(new THREE.CylinderGeometry(1.7, 1.7, 6.5, 10), accMat, 0, 4.2, 0));
     g.add(mesh(new THREE.ConeGeometry(1.9, 1.8, 10), MAT.dark, 0, 8.2, 0));
-  } else {
-    g.add(mesh(new THREE.BoxGeometry(5.4, 3, 4.6), new THREE.MeshStandardMaterial({ color: 0x4a5678, roughness: 0.8, flatShading: true }), 0, 1.5, 0));
+    g.add(mesh(new THREE.TorusGeometry(1.9, 0.16, 6, 14), MAT.steel, 0, 6.6, 0));
+  } else if (kind === 'repair') {
+    g.add(mesh(new THREE.BoxGeometry(5.4, 3, 4.6), wall, 0, 1.5, 0));
     g.add(mesh(new THREE.ConeGeometry(4.1, 2.2, 4), accMat, 0, 4.1, 0));
     g.add(mesh(new THREE.BoxGeometry(1.2, 2.4, 0.5), MAT.dark, 0, 1.2, 2.35));
+    // دسته‌ی ابزار روی دیوار
+    g.add(mesh(new THREE.TorusGeometry(0.7, 0.16, 6, 12), MAT.gold, 0, 2.1, 2.4));
+  } else if (kind === 'tower') {
+    g.add(mesh(new THREE.CylinderGeometry(1.5, 2.1, 9, 8), wall, 0, 4.5, 0));
+    g.add(mesh(new THREE.CylinderGeometry(2.3, 2.3, 1, 8), accMat, 0, 9.4, 0));
+    g.add(mesh(new THREE.ConeGeometry(2.5, 1.8, 8), MAT.dark, 0, 10.8, 0));
+    g.add(mesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshBasicMaterial({ color: st.color }), 0, 12.2, 0));
+  } else if (kind === 'market') {
+    g.add(mesh(new THREE.BoxGeometry(5.6, 2.6, 4.8), wall, 0, 1.3, 0));
+    // سایه‌روشن‌های رنگی
+    for (let i = 0; i < 4; i++) {
+      g.add(mesh(new THREE.BoxGeometry(1.1, 0.9, 0.16), accMat, -2.1 + i * 1.4, 2.0, 2.45));
+    }
+    g.add(mesh(new THREE.ConeGeometry(4.2, 1.6, 4), MAT.path, 0, 3.4, 0));
+  } else if (kind === 'factory') {
+    g.add(mesh(new THREE.BoxGeometry(6, 3.4, 5), wall, 0, 1.7, 0));
+    g.add(mesh(new THREE.CylinderGeometry(0.8, 1, 4.5, 8), MAT.steel, -1.8, 5.4, -1.2));
+    g.add(mesh(new THREE.CylinderGeometry(0.8, 1, 3.6, 8), MAT.steel, 0.2, 5, -1.2));
+    g.add(mesh(new THREE.BoxGeometry(6.2, 0.6, 5.2), accMat, 0, 3.6, 0));
   }
   return g;
 }
@@ -449,14 +670,20 @@ function makeMissileMesh(tier, color) {
   return g;
 }
 
-/* ---------- گنبد ---------- */
-function makeDome(r) {
+/* ---------- سپر مربعی جزیره ---------- */
+function makeDome(half) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, fog: false });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat);
-  const wire = new THREE.Mesh(new THREE.SphereGeometry(r * 1.002, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2),
+  const circ = half * Math.SQRT2;
+  const mat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, fog: false });
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(4.5, circ + 2, 26, 4, 1, true), mat);
+  cone.rotation.y = Math.PI / 4; cone.position.y = 13;
+  const wire = new THREE.Mesh(new THREE.CylinderGeometry(4.55, circ + 2.05, 26, 4, 1, true),
     new THREE.MeshBasicMaterial({ color: 0x9ff3ff, wireframe: true, transparent: true, opacity: 0.22, depthWrite: false, fog: false }));
-  g.add(dome, wire);
+  wire.rotation.y = Math.PI / 4; wire.position.y = 13;
+  const base = new THREE.Mesh(rectFrameGeo(half + 2, 2.2),
+    new THREE.MeshBasicMaterial({ color: 0x9ff3ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  base.rotation.x = -Math.PI / 2; base.position.y = 0.2;
+  g.add(cone, wire, base);
   g.visible = false;
   return g;
 }
@@ -497,17 +724,18 @@ function buildWorld() {
   ISLANDS.forEach((isl, idx) => {
     const islandGroup = makeIsland(isl.x, isl.z, isl.team);
     const c = makeCastle(isl.team);
-    c.group.position.set(isl.x, GROUND_Y + 0.7, isl.z);
+    c.group.position.set(isl.x, GROUND_Y + 0.95, isl.z);
     world.add(c.group);
-    const dome = makeDome(ISLAND_R + 4);
+    const dome = makeDome(ISLAND_HALF + 2);
     dome.position.set(isl.x, GROUND_Y, isl.z);
     world.add(dome);
+    const D = DIFFS[G.diff] || DIFFS.normal;
     const castle = {
       idx, team: isl.team, name: isl.name, pos: new THREE.Vector3(isl.x, GROUND_Y, isl.z),
       group: c.group, flag: c.flag, bar: c.bar, barFill: c.barFill, dome,
       hp: CASTLE_HP, maxHp: CASTLE_HP, alive: true, ruined: false, repairTimer: 0, repairs: 2,
       ai: isl.team !== 0 ? {
-        money: 420, income: 2.2, atkTimer: rand(14, 26), buyTimer: rand(4, 9),
+        money: D.aiMoney, income: D.aiIncome, atkTimer: rand(12, 22), buyTimer: rand(3, 7),
         tech: 0, slot: 0, color: TEAM_COLORS[isl.team]
       } : null,
       defMeshes: []
@@ -515,14 +743,21 @@ function buildWorld() {
     G.castles.push(castle);
     if (isl.team === 0) playerIsland = { x: isl.x, z: isl.z, group: islandGroup };
   });
-  // جزیره‌ی جایزه وسط
+  // چمن و درخت‌ها (یک‌بار، برای هر چهار جزیره)
+  buildDecor();
+  // جزیره‌ی جایزه وسط (سکوی مربعی)
   const cg = new THREE.Group();
   cg.position.set(CENTER.x, 0, CENTER.z);
-  cg.add(mesh(new THREE.CylinderGeometry(CENTER.r + 3, CENTER.r + 7, 7, 18), MAT.rock, 0, -1.6, 0));
-  cg.add(mesh(new THREE.CylinderGeometry(CENTER.r + 3, CENTER.r + 3, 1.2, 18), MAT.ground, 0, GROUND_Y - 0.6, 0));
-  const rim = mesh(new THREE.RingGeometry(CENTER.r - 1.5, CENTER.r + 3.2, 30), MAT.cement, 0, GROUND_Y + 0.02, 0, false);
-  rim.rotation.x = -Math.PI / 2; rim.receiveShadow = true;
-  cg.add(rim);
+  const CH = CENTER.r + 3;
+  const ccirc = CH * Math.SQRT2;
+  const cbase = mesh(new THREE.CylinderGeometry(ccirc, ccirc * 1.35, 8, 4, 1), MAT.rock, 0, GROUND_Y - 4, 0);
+  cbase.rotation.y = Math.PI / 4;
+  cg.add(cbase);
+  cg.add(mesh(new THREE.BoxGeometry(CH * 2 + 2, 1.2, CH * 2 + 2), MAT.shore, 0, GROUND_Y - 0.6, 0));
+  cg.add(mesh(new THREE.BoxGeometry(CH * 2, 1.4, CH * 2), MAT.grass, 0, GROUND_Y - 0.7, 0));
+  const crim = new THREE.Mesh(rectFrameGeo(CH - 0.6, 1.6), MAT.cement);
+  crim.rotation.x = -Math.PI / 2; crim.position.y = GROUND_Y + 0.05; crim.receiveShadow = true;
+  cg.add(crim);
   const obelisk = new THREE.Group();
   obelisk.add(mesh(new THREE.CylinderGeometry(1.5, 2.1, 1.2, 8), MAT.cementTop, 0, 0.6, 0));
   obelisk.add(mesh(new THREE.OctahedronGeometry(2.1, 0), MAT.gold, 0, 3.4, 0));
@@ -533,7 +768,7 @@ function buildWorld() {
   G.center.mesh = obelisk;
   // بازیکن
   const p = makePlayer();
-  p.position.set(playerIsland.x, GROUND_Y, playerIsland.z + 16);
+  p.position.set(playerIsland.x, GROUND_Y, playerIsland.z + PAD / 2 + 6);
   world.add(p);
   G.player = p;
 }
@@ -617,6 +852,7 @@ function damageArea(pos, blast, dmg, shooterTeam) {
         b.hp -= dmg * 0.8;
         if (b.hp <= 0) {
           explodeSmall(b.pos);
+          spawnDamageNumber(b.pos.clone().setY(GROUND_Y + 9), '💥', 'hurt');
           removeBuilding(b, list);
         }
       }
@@ -638,6 +874,7 @@ function damageArea(pos, blast, dmg, shooterTeam) {
       }
       if (shooterTeam === 0) {
         G.money += CENTER_REWARD; G.stats.coins += CENTER_REWARD;
+        spawnDamageNumber(new THREE.Vector3(CENTER.x, GROUND_Y + 8, CENTER.z), '+' + fmt(CENTER_REWARD) + ' 💰', 'reward');
         toast('💰 جایزه‌ی جزیره‌ی وسط: ' + fmt(CENTER_REWARD) + ' سکه', 'gold');
         AU.play('coin');
       } else {
@@ -662,6 +899,7 @@ function removeBuilding(b, list) {
   if (b.mesh) world.remove(b.mesh);
   if (b.bar) world.remove(b.bar);
   if (b.kind === 'silo') G.silos = G.structs.filter(s => s.team === 0 && s.kind === 'silo').length;
+  G.rangeMul = rangeMul(); G.incomeMul = 1;
 }
 
 /* ============================================================
@@ -670,6 +908,7 @@ function removeBuilding(b, list) {
 function hurtCastle(c, dmg, shooterTeam) {
   if (!c.alive || c.ruined) return;
   c.hp -= dmg;
+  if (dmg >= 1) spawnDamageNumber(c.pos.clone().setY(GROUND_Y + 22), '-' + fmt(dmg), c.team === 0 ? 'hurt' : 'hit');
   if (c.hp <= 0) {
     c.hp = 0;
     if (c.repairs > 0) {
@@ -718,7 +957,7 @@ function updateCastles(dt) {
         particles.spawn(c.pos.x + rand(-8, 8), GROUND_Y + rand(6, 14), c.pos.z + rand(-8, 8),
           rand(-1, 1), rand(2, 4), rand(-1, 1), rand(1, 2), rand(3, 5), 0.25, 0.25, 0.3, -1, 1, 0.55);
       }
-      c.dome.children[0].material.opacity = 0.12 + 0.05 * Math.sin(G.time * 3);
+      c.dome.children[0].material.opacity = 0.11 + 0.05 * Math.sin(G.time * 3);
       if (c.repairTimer <= 0) {
         c.ruined = false;
         c.hp = c.maxHp * 0.45;
@@ -738,14 +977,18 @@ function updateCastles(dt) {
 /* ============================================================
    ساخت‌وساز
    ============================================================ */
+function structCount(id) { return G.structs.filter(s => s.team === 0 && s.kind === id).length; }
 function buildSpeed() {
-  return 1 + G.units.worker * 0.05 + G.units.engineer * 0.12 + G.units.specialist * 0.08;
+  return 1 + G.units.worker * 0.05 + G.units.engineer * 0.12 + G.units.specialist * 0.08
+    + structCount('factory') * 0.12;
 }
 function incomeRate() {
   let inc = 2;
   for (const u of UNITS) inc += G.units[u.id] * u.income;
+  inc += structCount('market') * 1.4;
   return inc;
 }
+function rangeMul() { return 1 + structCount('tower') * 0.09; }
 function unitCost(u) { return Math.round(u.base * Math.pow(1.6, G.units[u.id])); }
 function siloCapacity() { return 2 + G.silos * 2; }
 function salvoCooldown() { return Math.max(2.5, 6 * Math.pow(0.92, G.silos)); }
@@ -887,16 +1130,20 @@ function damageMissile(m, dmg) {
   }
 }
 function updateDefenses(dt) {
+  const rm = rangeMul();
   for (const b of G.defenses) {
     if (b.progress < 1) continue;
     b.cool -= dt;
-    // نزدیک‌ترین موشک دشمن در برد
-    let best = null, bd = b.range;
+    // نزدیک‌ترین موشک دشمن در برد (با اولویت موشک‌هایی که به قلعه‌ی ما نزدیک‌ترند)
+    const range = b.range * rm;
+    let best = null, bs = Infinity;
     for (const m of G.missiles) {
       if (m.dead || m.team === b.team) continue;
-      // فقط موشک‌هایی که واقعاً در برد شلیک هستند (نه موشک‌های بالای سر)
       const d = m.mesh.position.distanceTo(b.pos);
-      if (d < bd && m.mesh.position.y - GROUND_Y < b.range * 0.9) { bd = d; best = m; }
+      if (d >= range || m.mesh.position.y - GROUND_Y > range * 0.9) continue;
+      const dc = m.mesh.position.distanceTo(G.castles[b.team].pos);
+      const score = d + dc * 0.35;   // موشک خطرناک‌تر (نزدیک‌تر به قلعه) اولویت بیشتری دارد
+      if (score < bs) { bs = score; best = m; }
     }
     if (best) {
       if (b.head && b.type !== 'beam') {
@@ -976,7 +1223,7 @@ function launchMissile(from, target, tier, team) {
 }
 function targetNearOurIsland(t) {
   const c = G.castles[0];
-  return Math.hypot(t.x - c.pos.x, t.z - c.pos.z) < 40;
+  return Math.abs(t.x - c.pos.x) < ISLAND_HALF + 8 && Math.abs(t.z - c.pos.z) < ISLAND_HALF + 8;
 }
 let lastWarn = 0;
 function warnIncoming() {
@@ -1022,7 +1269,9 @@ function aiPickTarget(c) {
   if (G.center.alive && Math.random() < 0.1) return new THREE.Vector3(CENTER.x + rand(-3, 3), GROUND_Y, CENTER.z + rand(-3, 3));
   const pool = [];
   for (const o of others) {
-    const w = o.team === 0 ? 0.42 : 0.29;
+    // قلعه‌ی ضعیف‌تر جذاب‌تر است تا دشمن سریع‌تر را از پا درنیاورد
+    let w = o.team === 0 ? 0.42 : 0.30;
+    w *= 1 + (1 - o.hp / o.maxHp) * 1.4;
     pool.push({ o, w });
   }
   let r = Math.random() * pool.reduce((s, x) => s + x.w, 0);
@@ -1031,8 +1280,9 @@ function aiPickTarget(c) {
   return new THREE.Vector3(o.pos.x, GROUND_Y, o.pos.z);
 }
 function aiPlaceOk(c, pt) {
-  const d = Math.hypot(pt.x - c.pos.x, pt.z - c.pos.z);
-  if (d > ISLAND_R - 7 || d < 16) return false;
+  const lx = Math.abs(pt.x - c.pos.x), lz = Math.abs(pt.z - c.pos.z);
+  if (lx > ISLAND_HALF - 7 || lz > ISLAND_HALF - 7) return false;
+  if (lx < PAD / 2 + 4 && lz < PAD / 2 + 4) return false;
   for (const list of [G.defenses, G.structs]) {
     for (const b of list) {
       if (Math.hypot(pt.x - b.pos.x, pt.z - b.pos.z) < 6) return false;
@@ -1055,15 +1305,23 @@ function updateAI(dt) {
     ai.money += ai.income * dt;
     ai.income += dt * 0.02;
     ai.tech = clamp(Math.floor(G.time / 70), 0, 3);
+    // آیا موشک دشمن به سمت این جزیره در راه است؟
+    const threat = G.missiles.some(m => !m.dead && m.team !== c.team &&
+      m.mesh.position.distanceTo(c.pos) < 95);
     // خرید پدافند
     ai.buyTimer -= dt;
     if (ai.buyTimer <= 0) {
-      ai.buyTimer = rand(6, 13);
+      ai.buyTimer = threat ? rand(3, 6) : rand(6, 12);
       const myDefs = G.defenses.filter(d => d.team === c.team).length;
       if (myDefs < 9) {
         const affordable = DEFENSES.filter(d => d.cost <= ai.money);
         if (affordable.length) {
-          const pick = affordable[affordable.length - 1];
+          // در زمان تهدید سریع‌تر به SAM/لیزر روی می‌آورد
+          let pick = affordable[affordable.length - 1];
+          if (threat && affordable.length > 1) {
+            const def = affordable.find(d => d.id === 'sam' || d.id === 'laser');
+            if (def) pick = def;
+          }
           const pos = aiFreeSlot(c);
           if (pos) {
             ai.money -= pick.cost;
@@ -1072,18 +1330,24 @@ function updateAI(dt) {
         }
       }
     }
-    // حمله
+    // حمله: با گذر زمان تهاجمی‌تر می‌شود
     ai.atkTimer -= dt;
     if (ai.atkTimer <= 0) {
-      ai.atkTimer = rand(18, 30);
+      const D = DIFFS[G.diff] || DIFFS.normal;
+      const esc = clamp(G.time / 240, 0, 1);
+      ai.atkTimer = rand(18, 30) * D.aiAtk * (1 - esc * 0.35);
       const target = aiPickTarget(c);
       if (target) {
         const tier = clamp(ai.tech + (Math.random() < 0.3 ? 1 : 0), 0, 3);
         const count = clamp(1 + Math.floor(G.time / 90) + (Math.random() < 0.4 ? 1 : 0), 1, 4);
+        // گاهی یک موج بزرگ (raid)
+        const raid = Math.random() < 0.12 + esc * 0.15;
+        const total = raid ? count + 2 : count;
         const from = c.pos.clone().setY(GROUND_Y + 19);
-        for (let i = 0; i < count; i++) {
-          setTimeout(() => { if (c.alive && G.started && !G.over && !G.paused) launchMissile(from, target, tier, c.team); }, i * 450);
+        for (let i = 0; i < total; i++) {
+          setTimeout(() => { if (c.alive && G.started && !G.over && !G.paused) launchMissile(from, target, tier, c.team); }, i * (raid ? 260 : 450));
         }
+        if (raid) toast('⚠️ ' + c.name + ' موج بزرگی فرستاد!', 'warn');
       }
     }
   }
@@ -1155,6 +1419,8 @@ function updatePlayer(dt) {
   if (G.keys['KeyS'] || G.keys['ArrowDown']) mz += 1;
   if (G.keys['KeyA'] || G.keys['ArrowLeft']) mx -= 1;
   if (G.keys['KeyD'] || G.keys['ArrowRight']) mx += 1;
+  // جوی‌استیک لمسی
+  if (joy.x || joy.z) { mx += joy.x; mz += joy.z; }
   const moving = (mx || mz) && !G.mapOpen;
   const speed = (G.keys['ShiftLeft'] || G.keys['ShiftRight']) ? 13 : 7.5;
   if (moving) {
@@ -1164,14 +1430,19 @@ function updatePlayer(dt) {
     const dx = (mx * cos + mz * sin) * speed * dt;
     const dz = (-mx * sin + mz * cos) * speed * dt;
     p.position.x += dx; p.position.z += dz;
-    // محدودیت جزیره
+    // محدودیت جزیره‌ی مربعی
     const c = G.castles[0];
-    const ddx = p.position.x - c.pos.x, ddz = p.position.z - c.pos.z;
-    const d = Math.hypot(ddx, ddz);
-    const maxR = ISLAND_R - 4;
-    if (d > maxR) { p.position.x = c.pos.x + ddx / d * maxR; p.position.z = c.pos.z + ddz / d * maxR; }
-    // Avoid قلعه
-    if (d < 15) { p.position.x = c.pos.x + ddx / (d || 1) * 15; p.position.z = c.pos.z + ddz / (d || 1) * 15; }
+    const lx = p.position.x - c.pos.x, lz = p.position.z - c.pos.z;
+    const lim = ISLAND_HALF - 3.5;
+    if (Math.abs(lx) > lim) p.position.x = c.pos.x + Math.sign(lx) * lim;
+    if (Math.abs(lz) > lim) p.position.z = c.pos.z + Math.sign(lz) * lim;
+    // اجتناب از بدنه‌ی قلعه (مربع)
+    const hx = PAD / 2 + 2.5;
+    if (Math.abs(lx) < hx && Math.abs(lz) < hx) {
+      const ox = hx - Math.abs(lx), oz = hx - Math.abs(lz);
+      if (ox < oz) p.position.x = c.pos.x + Math.sign(lx || 1) * hx;
+      else p.position.z = c.pos.z + Math.sign(lz || 1) * hx;
+    }
     const targetYaw = Math.atan2(dx, dz);
     let dy = targetYaw - p.rotation.y;
     while (dy > Math.PI) dy -= Math.PI * 2;
@@ -1238,9 +1509,9 @@ function cancelPlace() {
 }
 function placementValid(pt) {
   const c = G.castles[0];
-  const d = Math.hypot(pt.x - c.pos.x, pt.z - c.pos.z);
-  if (d > ISLAND_R - 6) return false;
-  if (d < 15.5) return false;
+  const lx = Math.abs(pt.x - c.pos.x), lz = Math.abs(pt.z - c.pos.z);
+  if (lx > ISLAND_HALF - 6 || lz > ISLAND_HALF - 6) return false;
+  if (lx < PAD / 2 + 3.5 && lz < PAD / 2 + 3.5) return false;
   for (const list of [G.defenses, G.structs]) {
     for (const b of list) {
       if (Math.hypot(pt.x - b.pos.x, pt.z - b.pos.z) < 5.5) return false;
@@ -1473,6 +1744,105 @@ function fireSalvo() {
 }
 
 /* ============================================================
+   نشانگر هدف، مسیر پیش‌بینی و اعداد خسارت
+   ============================================================ */
+let targetMarker = null, trajLine = null;
+function setupTargetMarker() {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.5, 3.2, 30),
+    new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.18;
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(0.85, 2.4, 6),
+    new THREE.MeshBasicMaterial({ color: 0xfb7185, fog: false }));
+  pin.position.y = 3.4; pin.rotation.x = Math.PI;
+  g.add(ring, pin);
+  g.visible = false;
+  world.add(g);
+  targetMarker = g;
+
+  const N = 42;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  const line = new THREE.Line(geo, new THREE.LineDashedMaterial({
+    color: 0x9ad1ff, dashSize: 2.2, gapSize: 1.8, transparent: true, opacity: 0.85, fog: false
+  }));
+  line.frustumCulled = false; line.visible = false;
+  world.add(line);
+  trajLine = line;
+}
+function updateTraj() {
+  if (!targetMarker || !trajLine) return;
+  const active = G.started && !G.over;
+  targetMarker.visible = active;
+  const show = active && G.mapOpen;
+  trajLine.visible = show;
+  if (!active) return;
+  targetMarker.position.set(G.target.x, GROUND_Y, G.target.z);
+  const s = 1 + Math.sin(G.time * 5) * 0.08;
+  targetMarker.children[0].scale.setScalar(s);
+  targetMarker.children[1].rotation.y += 0.03;
+  if (!show) return;
+  const from = G.castles[0].pos.clone().setY(GROUND_Y + 19);
+  const t = G.target;
+  const tier = MISSILES[G.tier];
+  const dist = Math.hypot(t.x - from.x, t.z - from.z);
+  const flight = clamp(dist / (55 * tier.speed), 1.6, 7);
+  const vel = new THREE.Vector3((t.x - from.x) / flight, (GROUND_Y - from.y) / flight + (11 * flight) / 2, (t.z - from.z) / flight);
+  const attr = trajLine.geometry.attributes.position;
+  const p = from.clone(), v = vel.clone();
+  const N = 42, dt = flight / N;
+  for (let i = 0; i < N; i++) {
+    v.y -= 11 * dt;
+    p.addScaledVector(v, dt);
+    attr.setXYZ(i, p.x, p.y, p.z);
+  }
+  attr.needsUpdate = true;
+  trajLine.computeLineDistances();
+}
+
+/* ---------- اعداد خسارت ---------- */
+const dmgNums = [];
+function spawnDamageNumber(pos, text, kind) {
+  const layer = $('gmDmgLayer');
+  if (!layer || dmgNums.length > 26) return;
+  const el = document.createElement('div');
+  el.className = 'gm-dmg ' + (kind || 'hit');
+  el.textContent = text;
+  layer.appendChild(el);
+  dmgNums.push({ el, pos: pos.clone(), t: 0 });
+}
+function updateDamageNumbers(dt) {
+  const w = window.innerWidth, h = window.innerHeight;
+  for (let i = dmgNums.length - 1; i >= 0; i--) {
+    const d = dmgNums[i];
+    d.t += dt;
+    d.pos.y += dt * 3.4;
+    const v = d.pos.clone().project(camera);
+    if (v.z > 1 || v.z < -1) {
+      d.el.style.opacity = '0';
+    } else {
+      const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
+      d.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
+      d.el.style.opacity = String(clamp(1 - d.t / 0.95, 0, 1));
+    }
+    if (d.t > 0.95) { d.el.remove(); dmgNums.splice(i, 1); }
+  }
+}
+
+/* ---------- نوار آماده‌بودن ---------- */
+function updateReadyBar() {
+  const fill = $('gmReadyFill'), btn = $('gmFireBtn');
+  if (!fill || !btn) return;
+  const total = salvoCooldown();
+  const f = clamp(1 - G.cooldown / total, 0, 1);
+  fill.style.width = (f * 100).toFixed(1) + '%';
+  const busy = G.cooldown > 0;
+  fill.parentNode.classList.toggle('busy', busy);
+  btn.disabled = busy;
+  btn.textContent = busy ? '⏳ ' + Math.ceil(G.cooldown) + 'ث' : '🚀 شلیک';
+}
+
+/* ============================================================
    HUD
    ============================================================ */
 function refreshHud() {
@@ -1506,16 +1876,17 @@ function refreshHud() {
 function applyQuality() {
   const lvl = G.quality === 'auto' ? G.qLevel : ({ low: 0, medium: 1, high: 2 })[G.quality];
   const dpr = window.devicePixelRatio || 1;
-  const cap = [1, Math.min(dpr, 1.5), Math.min(dpr, 2)][lvl];
+  let cap = [1, Math.min(dpr, 1.5), Math.min(dpr, 2)][lvl];
+  if (TOUCH_DEVICE) cap = Math.min(cap, [1, 1.25, 1.6][lvl]);
   renderer.setPixelRatio(cap);
   renderer.shadowMap.enabled = lvl >= 1;
   sun.castShadow = lvl >= 1;
-  const sm = [512, 1024, 2048][lvl];
+  const sm = TOUCH_DEVICE ? Math.min([512, 1024, 2048][lvl], 1024) : [512, 1024, 2048][lvl];
   if (sun.shadow.mapSize.x !== sm) {
     sun.shadow.mapSize.set(sm, sm);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   }
-  if (particles) particles.setMax([260, 650, 1400][lvl]);
+  if (particles) particles.setMax(TOUCH_DEVICE ? [160, 400, 900][lvl] : [260, 650, 1400][lvl]);
   resize();
 }
 let fpsAcc = 0, fpsN = 0, fpsTimer = 0;
@@ -1571,6 +1942,20 @@ function quitToSite() {
   }
 }
 function setupUI() {
+  // انتخاب سختی
+  const diffBox = $('gmDiff'), diffDesc = $('gmDiffDesc');
+  if (diffBox) {
+    const setDiff = (d) => {
+      if (!DIFFS[d]) return;
+      G.diff = d;
+      store.set('sm_game_diff', d);
+      diffBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === d));
+      if (diffDesc) diffDesc.textContent = DIFFS[d].desc;
+      if (!G.started) { G.money = DIFFS[d].start; refreshHud(); }
+    };
+    diffBox.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { setDiff(b.dataset.d); AU.play('click'); }));
+    setDiff(G.diff);
+  }
   $('gmStartBtn').addEventListener('click', startGame);
   $('gmHelpBtn').addEventListener('click', () => { $('gmHelp').classList.add('open'); AU.play('click'); });
   $('gmHelpClose').addEventListener('click', () => { $('gmHelp').classList.remove('open'); AU.play('click'); });
@@ -1625,12 +2010,76 @@ function setupUI() {
 }
 
 /* ============================================================
+   کنترل لمسی (اندروید / تبلت)
+   ============================================================ */
+const IS_TOUCH = TOUCH_DEVICE;
+const joy = { x: 0, z: 0, id: null };
+function setupTouch() {
+  const root = $('gameRoot');
+  if (!IS_TOUCH) return;
+  root.classList.add('touch');
+  const touch = $('gmTouch');
+  if (touch) { touch.classList.add('on'); touch.setAttribute('aria-hidden', 'false'); }
+  const stick = $('gmStick'), knob = $('gmStickKnob');
+  if (stick && knob) {
+    const R = 42;
+    const setKnob = (dx, dy) => { knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; };
+    stick.addEventListener('pointerdown', e => {
+      joy.id = e.pointerId;
+      try { stick.setPointerCapture(e.pointerId); } catch (err) {}
+      AU.unlock();
+      e.preventDefault();
+    });
+    stick.addEventListener('pointermove', e => {
+      if (joy.id !== e.pointerId) return;
+      const r = stick.getBoundingClientRect();
+      let dx = e.clientX - (r.left + r.width / 2);
+      let dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+      setKnob(dx, dy);
+      joy.x = dx / R; joy.z = dy / R;
+      e.preventDefault();
+    });
+    const end = e => {
+      if (joy.id !== e.pointerId) return;
+      joy.id = null; joy.x = 0; joy.z = 0;
+      setKnob(0, 0);
+    };
+    stick.addEventListener('pointerup', end);
+    stick.addEventListener('pointercancel', end);
+  }
+  const tMap = $('gmTMap'); if (tMap) tMap.addEventListener('click', () => toggleMap());
+  const tBuild = $('gmTBuild'); if (tBuild) tBuild.addEventListener('click', () => togglePanel());
+  const tFire = $('gmTFire'); if (tFire) tFire.addEventListener('click', () => {
+    if (!G.started || G.over) return;
+    if (G.cooldown > 0) { toast('⏳ کولداون موشک (' + Math.ceil(G.cooldown) + ' ثانیه)', 'warn'); return; }
+    toggleMap(true);
+  });
+  // زوم با دو انگشت
+  let pinch = 0;
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 2) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY);
+      if (pinch) G.camDist = clamp(G.camDist * (pinch / d), 12, 44);
+      pinch = d;
+      e.preventDefault();
+    } else pinch = 0;
+  }, { passive: false });
+}
+
+/* ============================================================
    حلقه‌ی اصلی
    ============================================================ */
 const clock = new THREE.Clock();
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05);
   waterMat.uniforms.uTime.value = G.time;
+  if (G.starMat) G.starMat.uniforms.uT.value = G.time;
+  updateTraj();
+  updateDamageNumbers(dt);
+  if (G.mapOpen) updateReadyBar();
   if (G.started && !G.paused && !G.over) {
     G.time += dt;
     G.money += incomeRate() * dt;
@@ -1683,8 +2132,12 @@ function loop() {
     }
   }
   if (particles) particles.update(dt);
-  // موج گنبد
-  for (const c of G.castles) if (c.dome.visible) c.dome.rotation.y += dt * 0.3;
+  // پالس سپر محافظتی
+  for (const c of G.castles) {
+    if (!c.dome.visible) continue;
+    const w = c.dome.children[1];
+    if (w && w.material) w.material.opacity = 0.18 + 0.1 * Math.sin(G.time * 4);
+  }
   // نقشه: به‌روزرسانی زنده
   if (G.mapOpen) drawMap();
   renderer.render(scene, camera);
@@ -1695,11 +2148,15 @@ function loop() {
    ============================================================ */
 function init() {
   buildWorld();
-  particles = new Particles(650);
+  particles = new Particles(TOUCH_DEVICE ? 500 : 650);
+  // در دستگاه‌های لمسی ضعیف، کیفیت خودکار از سطح پایین شروع می‌کند
+  if (TOUCH_DEVICE && G.quality === 'auto') G.qLevel = 0;
   applyQuality();
   setupInput();
   setupUI();
   setupMap();
+  setupTargetMarker();
+  setupTouch();
   resize();
   refreshHud();
   // اگر در iframe نیست، دکمه‌ی خروج متن متفاوت دارد

@@ -19,6 +19,7 @@
   <canvas class="gm-canvas" id="gmCanvas"></canvas>
 
   <div class="gm-ui">
+    <div class="gm-dmg-layer" id="gmDmgLayer" aria-hidden="true"></div>
     <!-- ================= HUD ================= -->
     <div class="gm-hud" id="gmHud">
       <div class="gm-top">
@@ -64,6 +65,7 @@
           <b id="gmCount">3</b>
           <button id="gmCountPlus" aria-label="افزایش">+</button>
         </div>
+        <div class="gm-ready"><i id="gmReadyFill"></i></div>
         <button class="gm-btn primary" id="gmFireBtn">🚀 شلیک</button>
         <button class="gm-btn ghost" id="gmMapClose">بستن نقشه</button>
       </div>
@@ -81,13 +83,19 @@
       <div class="gm-logo"><img src="../images/logo-badge.webp" alt="لوگوی سایه‌ی ماه"></div>
       <h1 class="gm-title">جنگ موشکی</h1>
       <p class="gm-sub">چهار قلعه روی چهار جزیره، آب‌ها میان‌شان و یک جزیره‌ی جایزه در وسط.<br>پدافند بساز، کارگر و مهندس بگیر، موشک شلیک کن و آخرین قلعه‌ی باقی‌مانده باش.</p>
+      <div class="gm-diff" id="gmDiff" role="group" aria-label="سختی بازی">
+        <button data-d="easy">آسان</button>
+        <button data-d="normal" class="on">متوسط</button>
+        <button data-d="hard">سخت</button>
+      </div>
+      <p class="gm-diff-desc" id="gmDiffDesc">تعادل منصفانه</p>
       <div class="gm-menu">
         <button class="gm-btn primary" id="gmStartBtn">🚀 شروع بازی</button>
         <button class="gm-btn" id="gmHelpBtn">📖 راهنما</button>
         <button class="gm-btn" id="gmSetBtn">⚙️ تنظیمات</button>
         <button class="gm-btn ghost" id="gmExitBtn">✕ بستن و بازگشت به سایت</button>
       </div>
-      <div class="gm-ver">سایه‌ی ماه · نسخه‌ی ۴٫۰ · Three.js محلی، بدون سرور</div>
+      <div class="gm-ver">سایه‌ی ماه · نسخه‌ی ۴٫۱ · Three.js محلی، بدون سرور</div>
     </div>
 
     <!-- ================= توقف ================= -->
@@ -113,6 +121,7 @@
         <ul>
           <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> حرکت در جزیره · <kbd>Shift</kbd> دویدن</li>
           <li>موس: چرخش دوربین · اسکرول: زوم · <kbd>M</kbd> نقشه‌ی حمله · <kbd>B</kbd> ساخت‌وساز · <kbd>Esc</kbd> توقف</li>
+          <li>در گوشی اندروید: جوی‌استیک سمت چپ حرکت، کشیدن روی صفحه چرخش دوربین، دو انگشت زوم و دکمه‌های لمسی سمت راست.</li>
         </ul>
         <h4>اقتصاد</h4>
         <ul>
@@ -124,6 +133,11 @@
         <ul>
           <li>پدافندها خودشان به موشک‌های دشمن شلیک می‌کنند؛ از توپ ساده تا ریل‌گان قوی.</li>
           <li>با ساخت‌وساز روی جزیره خودت می‌گذاریشان؛ کارگاه تعمیر هم قلعه را ترمیم می‌کند.</li>
+        </ul>
+        <h4>سازه‌های پیشرفت</h4>
+        <ul>
+          <li>برج دیده‌بانی: برد همه‌ی پدافندها +۹٪ · بازار: درآمد +۱٫۴ سکه/ثانیه · کارخانه: سرعت ساخت +۱۲٪</li>
+          <li>در نقشه‌ی حمله، مسیر پرتاب موشک با خط آبی پیش‌بینی می‌شود و عدد خسارت روی صفحه می‌آید.</li>
         </ul>
         <div class="gm-modal-actions"><button class="gm-btn primary" id="gmHelpClose">متوجه شدم</button></div>
       </div>
@@ -154,6 +168,16 @@
           <button class="gm-btn danger sm" id="gmWipeBtn">پاک کردن ذخیره‌ی محلی</button>
         </div>
         <div class="gm-modal-actions"><button class="gm-btn primary" id="gmSetClose">بستن</button></div>
+      </div>
+    </div>
+
+    <!-- ================= کنترل لمسی (فقط موبایل) ================= -->
+    <div class="gm-touch" id="gmTouch" aria-hidden="true">
+      <div class="gm-stick" id="gmStick"><div class="gm-stick-knob" id="gmStickKnob"></div></div>
+      <div class="gm-touch-act">
+        <button class="gm-tbtn" id="gmTMap" aria-label="نقشه‌ی حمله">🗺️</button>
+        <button class="gm-tbtn" id="gmTBuild" aria-label="ساخت‌وساز">🏗️</button>
+        <button class="gm-tbtn big" id="gmTFire" aria-label="شلیک سریع">🚀</button>
       </div>
     </div>
 

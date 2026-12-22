@@ -11,7 +11,7 @@
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#04060e}
 #gameRoot{position:fixed;inset:0;overflow:hidden;background:#04060e;font-family:'Vazirmatn',system-ui,Tahoma,sans-serif;color:#eef3ff}
 #gameRoot *{box-sizing:border-box;margin:0;padding:0}
-#gameRoot canvas.gm-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gameRoot canvas.gm-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #gameRoot button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #gameRoot .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -179,15 +179,78 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#04060e}
 .gm-seg button.on{background:linear-gradient(135deg,#34e0f0,#8b5cf6);color:#06121a}
 .gm-modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;justify-content:center}
 
+/* ---------- اعداد خسارت ---------- */
+.gm-dmg-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.gm-dmg{
+  position:absolute;top:0;left:0;font-weight:900;font-size:1rem;color:#ffd27a;
+  text-shadow:0 2px 8px rgba(0,0,0,.85);will-change:transform,opacity;
+}
+.gm-dmg.hit{color:#ffd27a}
+.gm-dmg.hurt{color:#fb7185;font-size:1.15rem}
+.gm-dmg.reward{color:#fbbf24;font-size:1.2rem}
+.gm-dmg.info{color:#34e0f0;font-size:.9rem}
+
+/* ---------- نوار آماده‌بودن شلیک ---------- */
+.gm-ready{width:120px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.14)}
+.gm-ready i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#34e0f0,#8b5cf6);transition:width .1s linear}
+.gm-ready.busy i{background:linear-gradient(90deg,#fb7185,#fbbf24)}
+
+/* ---------- انتخاب سختی ---------- */
+.gm-diff{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.gm-diff button{padding:8px 20px;border-radius:999px;font-size:.82rem;font-weight:800;color:#9aa8c7;transition:.22s var(--ease,ease)}
+.gm-diff button.on{background:linear-gradient(135deg,#34e0f0,#8b5cf6);color:#06121a;box-shadow:0 6px 18px rgba(52,224,240,.3)}
+.gm-diff-desc{font-size:.76rem;color:#9aa8c7;margin-top:-10px}
+
+/* ---------- کنترل لمسی ---------- */
+.gm-touch{display:none}
+.gm-touch.on{display:block}
+.gm-stick{
+  position:absolute;bottom:26px;left:22px;width:124px;height:124px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(8px);touch-action:none;z-index:12;
+}
+.gm-stick-knob{
+  position:absolute;top:50%;left:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(52,224,240,.85),rgba(139,92,246,.85));
+  box-shadow:0 4px 16px rgba(52,224,240,.4);
+}
+.gm-touch-act{position:absolute;bottom:26px;right:20px;display:flex;align-items:flex-end;gap:12px;z-index:12}
+.gm-tbtn{
+  width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;
+  background:rgba(8,12,26,.78);border:1.5px solid rgba(255,255,255,.22);color:#fff;
+  backdrop-filter:blur(8px);touch-action:none;
+}
+.gm-tbtn:active{background:rgba(52,224,240,.35)}
+.gm-tbtn.big{width:66px;height:66px;font-size:1.7rem;border-color:var(--cyan,#34e0f0);box-shadow:0 0 22px rgba(52,224,240,.4)}
+
 /* ---------- ریسپانسیو ---------- */
 @media(max-width:700px){
-  .gm-top{gap:6px}
+  .gm-top{gap:6px;flex-wrap:wrap}
   .gm-chip{padding:7px 12px;font-size:.76rem}
-  .gm-hp-wrap{min-width:52vw}
-  .gm-btns .gm-btn.icon{width:40px;height:40px}
-  .gm-msl{min-width:70px;padding:8px 9px}
+  .gm-hp-wrap{min-width:52vw;flex:1}
+  .gm-btns{gap:5px}
+  .gm-btns .gm-btn.icon{width:44px;height:44px;font-size:1.1rem}
+  /* نوار موشک‌ها: اسکرول افقی تا دکمه‌ها روی هم نیفتند */
+  .gm-bottom{flex-direction:column;align-items:stretch;gap:8px;bottom:158px}
+  .gm-missiles{
+    gap:6px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .gm-missiles::-webkit-scrollbar{display:none}
+  .gm-msl{min-width:74px;padding:9px 9px;flex:none}
+  .gm-hint{display:none}
   .gm-panel{top:auto;bottom:70px;inset-inline:8px;width:auto;max-height:56%}
-  .gm-title{font-size:2.6rem}
+  .gm-screen{gap:12px;padding:16px}
+  .gm-logo{width:70px;height:70px}
+  .gm-title{font-size:2.3rem}
+  .gm-sub{font-size:.82rem;line-height:1.8}
+  .gm-menu{gap:8px}
+  .gm-menu .gm-btn{padding:11px 20px;font-size:.86rem}
+  .gm-diff button{padding:8px 14px;font-size:.76rem}
+  .gm-map-box{width:min(720px,96vw,calc(100dvh - 260px))}
+  .gm-map-side{gap:8px}
+  .gm-map-legend{display:none}
+  .gm-modal-box{max-height:86vh;overflow-y:auto}
 }
 @media(prefers-reduced-motion:reduce){
   #gameRoot *{animation-duration:.001ms!important;transition-duration:.001ms!important}

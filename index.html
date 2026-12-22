@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سایه‌ی ماه | هوش مصنوعی، امنیت شبکه و برنامه‌نویسی</title>
 <meta name="description" content="گروه سایه‌ی ماه — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و C++، ساخت سایت، چت رمزنگاری‌شده و اسکنر امنیتی.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
-<meta http-equiv="Permissions-Policy" content="camera=(self), microphone=(), geolocation=(), payment=()">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Permissions-Policy" content="camera=(self), microphone=(), geolocation=(self), payment=()">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <meta name="color-scheme" content="dark">
@@ -24,6 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://wolftnt319-design.github.io/saye-mah/images/logo.png">
 <link rel="preload" href="assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="images/hero-aurora.jpg" type="image/jpeg" fetchpriority="high">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -40,22 +41,16 @@
     <div class="nav-links" id="navLinks">
       <a href="#services" data-i18n="nav.services">خدمات</a>
       <a href="#projects" data-i18n="nav.projects">پروژه‌ها</a>
-      <a href="game/" id="navGameLink" class="nav-game" data-i18n="nav.game">🎮 جنگ موشکی</a>
-      <a href="#scanner" data-i18n="nav.scanner">اسکنر</a>
-      <a href="#skills" data-i18n="nav.skills">مهارت‌ها</a>
       <a href="#about" data-i18n="nav.about">درباره</a>
-      <a href="#contact" data-i18n="nav.contact">تماس</a>
     </div>
     <div class="nav-main">
+      <button class="burger" id="burger" aria-label="باز کردن منو" aria-expanded="false" aria-controls="navDrawer" data-i18n-aria="nav.menu">
+        <span class="bk"></span><span class="bk"></span><span class="bk"></span>
+      </button>
       <div class="mode-switch" id="modeSwitch" role="group" aria-label="حالت ظاهری سایت" data-i18n-aria="nav.mode">
         <button class="mode-btn active" data-mode="glass" aria-pressed="true"><span class="mi">◯</span><span class="ml" data-i18n="nav.glass">شیشه‌ای</span></button>
         <button class="mode-btn" data-mode="capsule" aria-pressed="false"><span class="mi">▬</span><span class="ml" data-i18n="nav.capsule">کپسولی</span></button>
       </div>
-      <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
-        <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
-        <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
-      </select>
-      <button class="theme-chip" id="themeBtn" aria-label="تغییر تم" data-i18n-aria="nav.theme">🔮</button>
       <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
       <a href="chat/" class="btn btn-primary btn-sm nav-chat">
         <img class="nav-chat-logo" src="images/logo-badge-96.webp" alt="" width="24" height="24" decoding="async">
@@ -63,9 +58,59 @@
         <span class="nav-chat-emoji" aria-hidden="true">💬</span>
       </a>
     </div>
-    <button class="burger" id="burger" aria-label="باز کردن منو" aria-expanded="false" data-i18n-aria="nav.menu">☰</button>
   </div>
 </nav>
+
+<!-- ================= کشویی منو ================= -->
+<div class="nav-drawer" id="navDrawer" aria-hidden="true">
+  <div class="nd-backdrop" data-nd-close></div>
+  <aside class="nd-panel" role="dialog" aria-modal="true" aria-label="منوی سایت">
+    <div class="nd-head">
+      <a href="#top" class="logo" data-nd-close>
+        <span class="logo-mark"><img src="images/logo-badge-96.webp" alt="لوگوی سایه‌ی ماه" width="34" height="34" decoding="async"></span>
+        <span>سایه‌ی ماه<small>MOONSHADOW · TEAM</small></span>
+      </a>
+      <button class="nd-close" id="ndClose" aria-label="بستن منو">✕</button>
+    </div>
+    <div class="nd-body">
+      <div class="nd-group">
+        <span class="nd-label" data-i18n="nd.sections">بخش‌ها</span>
+        <a class="nd-link" href="#services"><i>🛠️</i><b data-i18n="nav.services">خدمات</b><small data-i18n="nd.servicesD">هوش مصنوعی، امنیت، پایتون و C++</small></a>
+        <a class="nd-link" href="#projects"><i>💼</i><b data-i18n="nav.projects">پروژه‌ها</b><small data-i18n="nd.projectsD">نمونه کارهای تیم</small></a>
+        <a class="nd-link" href="#skills"><i>⚡</i><b data-i18n="nav.skills">مهارت‌ها</b><small data-i18n="nd.skillsD">میزان تخصص تیم</small></a>
+        <a class="nd-link" href="#about"><i>🌙</i><b data-i18n="nav.about">درباره</b><small data-i18n="nd.aboutD">داستان و باورهای تیم</small></a>
+        <a class="nd-link" href="#weather"><i>🌦️</i><b data-i18n="nav.weather">آب و هوا</b><small data-i18n="nd.wxD">دمای لحظه‌ای و رطوبت</small></a>
+        <a class="nd-link" href="#contact"><i>📮</i><b data-i18n="nav.contact">تماس</b><small data-i18n="nd.contactD">ارسال پیام از طریق جیمیل</small></a>
+      </div>
+      <div class="nd-group">
+        <span class="nd-label" data-i18n="nd.tools">ابزارها</span>
+        <a class="nd-link" href="chat/"><i>💬</i><b data-i18n="chat.title">چت رمزنگاری‌شده</b><small data-i18n="nd.chatD">AES-GCM-256 و PBKDF2</small></a>
+        <a class="nd-link" href="scanner/"><i>🔍</i><b data-i18n="sc.title">اسکنر امنیتی</b><small data-i18n="nd.scanD">HTTPS، CSP و هدرهای امنیتی</small></a>
+      </div>
+      <div class="nd-group">
+        <span class="nd-label" data-i18n="nd.look">ظاهر</span>
+        <div class="nd-row">
+          <span data-i18n="nav.theme">تم</span>
+          <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
+            <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
+            <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
+          </select>
+        </div>
+        <div class="nd-row">
+          <span data-i18n="nav.mode">حالت ظاهری</span>
+          <div class="mode-switch" id="modeSwitchDrawer" role="group" aria-label="حالت ظاهری سایت">
+            <button class="mode-btn active" data-mode="glass" aria-pressed="true"><span class="mi">◯</span><span class="ml" data-i18n="nav.glass">شیشه‌ای</span></button>
+            <button class="mode-btn" data-mode="capsule" aria-pressed="false"><span class="mi">▬</span><span class="ml" data-i18n="nav.capsule">کپسولی</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nd-foot">
+      <span data-i18n="nd.foot">سایه‌ی ماه · نسخه‌ی ۴٫۲</span>
+      <button class="lang-btn" id="langBtnDrawer" aria-label="تغییر زبان">EN</button>
+    </div>
+  </aside>
+</div>
 
 <!-- ================= هیرو ================= -->
 <header class="hero" id="top">
@@ -77,7 +122,7 @@
       <p class="lead" data-i18n-html="hero.lead">گروه <b>سایه‌ی ماه</b> — تیمی از برنامه‌نویس‌ها و متخصص‌های امنیت در حوزه‌ی هوش مصنوعی، هک اخلاقی، امنیت شبکه و توسعه‌ی نرم‌افزار. مثل ماه که در تاریکی شب می‌درخشد، ما هم در دنیای دیجیتال نور و امنیت می‌آوریم.</p>
       <div class="hero-btns">
         <a href="#projects" class="btn btn-primary" data-i18n="hero.cta1">دیدن پروژه‌ها</a>
-        <a href="game/" id="heroGameBtn" class="btn btn-game">🚀 <span data-i18n="hero.game">جنگ موشکی</span></a>
+        <a href="#weather" class="btn btn-ghost">🌦️ <span data-i18n="hero.wx">آب و هوا</span></a>
         <a href="chat/" class="btn btn-ghost">💬 <span data-i18n="hero.cta2">چت رمزنگاری‌شده</span></a>
         <a href="scanner/" class="btn btn-ghost">🔍 <span data-i18n="hero.cta3">اسکنر امنیتی</span></a>
       </div>
@@ -136,23 +181,34 @@
   </div>
 </section>
 
-<!-- ================= بازی ================= -->
-<section class="section" id="game">
+<!-- ================= آب و هوا ================= -->
+<section class="section sec-weather" id="weather">
   <div class="sec-head reveal">
-    <span class="tag" data-i18n="game.tag">// بازی سه‌بعدی</span>
-    <h2 data-i18n="game.title">جنگ موشکی — سلطه بر جزیره‌ها</h2>
-    <p data-i18n="game.sub">چهار قلعه، چهار جزیره‌ی سرسبز در میان آب‌ها و یک جزیره‌ی جایزه در مرکز. پدافند بساز، موشک شلیک کن و آخرین قلعه‌ی باقی‌مانده باش.</p>
+    <span class="tag" data-i18n="wx.tag">// آب و هوا</span>
+    <h2 data-i18n="wx.title">هوای شهر شما</h2>
+    <p data-i18n="wx.sub">دمای لحظه‌ای، رطوبت و سرعت باد را ببین؛ هم از موقعیت خودت و هم از شهرهای منتخب.</p>
   </div>
-  <div class="game-hero reveal">
-    <img src="images/game-promo.jpg" alt="جنگ موشکی — چهار قلعه روی جزیره‌های سرسبز" width="1408" height="768" loading="lazy" decoding="async">
-    <div class="overlay">
-      <h3 data-i18n="game.cardTitle">🚀 بازی کامل در مرورگر شما</h3>
-      <p data-i18n="game.cardDesc">بدون نصب، بدون سرور و بدون تبلیغات. هم با گوشی اندروید و هم با ویندوز؛ کنترل لمسی و کیبود هر دو پشتیبانی می‌شوند.</p>
-      <div class="row">
-        <a href="game/" class="btn btn-game"><span data-i18n="game.cta">ورود به بازی</span> ←</a>
-        <span class="badge"><span class="dot"></span><span data-i18n="game.online">آنلاین</span></span>
-        <span class="url mono">…/game/</span>
+  <div class="wx-card reveal">
+    <div class="wx-main">
+      <div class="wx-now">
+        <div class="wx-icon" id="wxIcon">—</div>
+        <div class="wx-temp"><b id="wxTemp">—</b><span>°</span></div>
+        <div class="wx-meta">
+          <b id="wxCity">—</b>
+          <span id="wxDesc">در حال دریافت…</span>
+          <small id="wxFeel">—</small>
+        </div>
       </div>
+      <div class="wx-stats">
+        <div class="wx-stat"><span data-i18n="wx.humidity">رطوبت</span><b id="wxHum">—</b></div>
+        <div class="wx-stat"><span data-i18n="wx.wind">باد</span><b id="wxWind">—</b></div>
+        <div class="wx-stat"><span data-i18n="wx.updated">به‌روزرسانی</span><b id="wxTime">—</b></div>
+      </div>
+    </div>
+    <div class="wx-cities" id="wxCities" role="group" aria-label="انتخاب شهر"></div>
+    <div class="wx-actions">
+      <button class="btn btn-ghost btn-sm" id="wxGeo">📍 <span data-i18n="wx.myloc">موقعیت من</span></button>
+      <span class="wx-note" id="wxNote" data-i18n="wx.loading">در حال دریافت…</span>
     </div>
   </div>
 </section>
@@ -334,7 +390,7 @@
 
 <script src="assets/i18n.js" defer></script>
 <script src="assets/app.js" defer></script>
+<script src="assets/weather.js" defer></script>
 <script src="assets/ai.js" defer></script>
-<script src="assets/game-launcher.js" defer></script>
 </body>
 </html>

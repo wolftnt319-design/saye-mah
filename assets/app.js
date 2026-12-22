@@ -13,27 +13,22 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- تم (دو تم: ماه تاریک / بنفش کهکشانی) ---------- */
-  const themeSel = $('#themeSel');
-  const themeBtn = $('#themeBtn');
+  // انتخابگر تم فقط داخل کشوی منو قرار دارد؛ نوار بالایی تمیز می‌ماند
   const THEMES = ['dark', 'violet'];
   let theme = store.get('sm_theme', 'dark');
   if (THEMES.indexOf(theme) === -1) theme = 'dark'; // تم حذف‌شده (روشن) به تاریک برمی‌گردد
-
+  const themeSels = $$('#themeSel, #themeSelDrawer');
   function applyTheme(v) {
     theme = THEMES.indexOf(v) === -1 ? 'dark' : v;
     if (theme === 'dark') document.body.removeAttribute('data-theme');
     else document.body.dataset.theme = theme;
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#05070f' : '#0a0618');
-    if (themeSel) themeSel.value = theme;
-    if (themeBtn) themeBtn.textContent = theme === 'violet' ? '🌙' : '🔮';
+    themeSels.forEach(s => { if (s) s.value = theme; });
     store.set('sm_theme', theme);
   }
   applyTheme(theme);
-  if (themeSel) themeSel.addEventListener('change', () => applyTheme(themeSel.value));
-  if (themeBtn) themeBtn.addEventListener('click', () => {
-    applyTheme(theme === 'dark' ? 'violet' : 'dark');
-  });
+  themeSels.forEach(s => { if (s) s.addEventListener('change', () => applyTheme(s.value)); });
 
   /* ---------- حالت ظاهری: شیشه‌ای / کپسولی (ترند امروز) ---------- */
   const MODES = ['glass', 'capsule'];
@@ -54,43 +49,52 @@
   $$('.mode-btn').forEach(b => b.addEventListener('click', () => applyMode(b.dataset.mode)));
 
   /* ---------- زبان (هماهنگ با i18n.js) ---------- */
-  const langBtn = $('#langBtn');
-  if (langBtn) langBtn.addEventListener('click', () => {
+  // دکمه‌ی زبان هم در نوار بالایی هم در کشو هست؛ هر دو یک کار را می‌کنند
+  const langBtns = $$('#langBtn, #langBtnDrawer');
+  function toggleLang() {
     const next = (window.SM && SM.i18n && SM.i18n.lang === 'en') ? 'fa' : 'en';
     if (window.SM && SM.i18n) SM.i18n.apply(next);
-  });
+  }
+  langBtns.forEach(b => { if (b) b.addEventListener('click', toggleLang); });
 
-  /* ---------- نوبار ---------- */
-  const navInner = $('#navInner'), navLinks = $('#navLinks'), burger = $('#burger');
-  if (burger && navLinks) {
-    burger.setAttribute('aria-expanded', 'false');
-    const setMenu = (open) => {
-      navLinks.classList.toggle('open', open);
+  /* ---------- منوی کشویی (بخش‌ها / ابزارها / ظاهر) ---------- */
+  const navInner = $('#navInner'), drawer = $('#navDrawer'), burger = $('#burger');
+  const setDrawer = (open) => {
+    if (!drawer) return;
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', String(!open));
+    document.body.classList.toggle('drawer-open', open);
+    if (burger) {
       burger.setAttribute('aria-expanded', String(open));
-      burger.textContent = open ? '✕' : '☰';
-    };
-    burger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setMenu(!navLinks.classList.contains('open'));
-    });
-    // بستن با انتخاب یک لینک
-    $$('a', navLinks).forEach(a => a.addEventListener('click', () => setMenu(false)));
-    // بستن با کلیک بیرون منو
+      burger.setAttribute('aria-label', open
+        ? (window.SM && SM.i18n && SM.i18n.t ? SM.i18n.t('nd.closeMenu', 'بستن منو') : 'بستن منو')
+        : (window.SM && SM.i18n && SM.i18n.t ? SM.i18n.t('nd.openMenu', 'باز کردن منو') : 'باز کردن منو'));
+    }
+    if (open) {
+      const first = drawer.querySelector('a, button, select');
+      if (first) first.focus({ preventScroll: true });
+      const onKey = (e) => { if (e.key === 'Escape') { setDrawer(false); burger && burger.focus(); } };
+      drawer._key = onKey;
+      document.addEventListener('keydown', onKey);
+    } else if (drawer._key) {
+      document.removeEventListener('keydown', drawer._key);
+      drawer._key = null;
+    }
+  };
+  if (burger && drawer) {
+    burger.addEventListener('click', () => setDrawer(!drawer.classList.contains('open')));
+    $$('[data-nd-close]').forEach(el => el.addEventListener('click', () => {
+      setDrawer(false);
+      burger.focus();
+    }));
+    // بستن با انتخاب یک لینک مسیریابی
+    $$('a[href^="#"]', drawer).forEach(a => a.addEventListener('click', () => setDrawer(false)));
+    // کلیک بیرون پنل (روی پس‌زمینه)
     document.addEventListener('pointerdown', (e) => {
-      if (!navLinks.classList.contains('open')) return;
-      if (navLinks.contains(e.target) || burger.contains(e.target)) return;
-      setMenu(false);
-    });
-    // بستن با Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && navLinks.classList.contains('open')) {
-        setMenu(false);
-        burger.focus();
-      }
-    });
-    // در تغییر عرض از موبایل به دسکتاپ، کشویی بسته شود
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 1100 && navLinks.classList.contains('open')) setMenu(false);
+      if (!drawer.classList.contains('open')) return;
+      if (drawer.querySelector('.nd-panel').contains(e.target)) return;
+      if (burger.contains(e.target)) return;
+      setDrawer(false);
     });
   }
   window.addEventListener('scroll', () => {

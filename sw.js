@@ -5,7 +5,7 @@
      • صفحات (navigation): network-first با fallback از کش
      • فایل‌های ثابت (css/js/font/img): stale-while-revalidate
    ============================================================ */
-const VERSION = 'sm-v4.1.0';
+const VERSION = 'sm-v4.2.0';
 const CORE = `${VERSION}-core`;
 const RUNTIME = `${VERSION}-runtime`;
 // پیشوند کش‌های همین پروژه؛ فقط کش‌هایی با این پیشوند پاک می‌شوند تا
@@ -18,14 +18,12 @@ const CORE_FILES = [
   '', 'index.html', 'offline.html',
   'chat/', 'chat/index.html',
   'scanner/', 'scanner/index.html',
-  'game/', 'game/index.html', 'game/style.css', 'game/game.js', 'game/audio.js',
-  'game/vendor/three.module.js', 'game/vendor/three.core.min.js',
-  'assets/style.css', 'assets/i18n.js', 'assets/app.js', 'assets/ai.js', 'assets/chat.js',
-  'assets/game-launcher.js',
+  'assets/style.css', 'assets/i18n.js', 'assets/app.js', 'assets/weather.js',
+  'assets/ai.js', 'assets/chat.js',
   'assets/fonts/vazirmatn.woff2', 'assets/fonts/inter.woff2', '404.html',
   'scanner/style.css', 'scanner/app.js', 'scanner/vendor/jsQR.js',
-  'manifest.webmanifest', 'images/hero-moon.jpg', 'images/hero-aurora.jpg',
-  'images/game-promo.jpg', 'images/about-team.jpg', 'images/chat-secure.jpg',
+  'manifest.webmanifest', 'images/hero-aurora.jpg',
+  'images/about-team.jpg', 'images/chat-secure.jpg',
   'images/scanner.jpg',
   'images/logo-badge-96.webp', 'images/logo-badge-256.webp', 'images/logo.webp', 'images/logo-badge.webp',
   'images/icon-32.png', 'images/icon-192.png'

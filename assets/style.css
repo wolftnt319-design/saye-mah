@@ -69,7 +69,7 @@ body::before{
     radial-gradient(900px 600px at 50% 105%,rgba(244,114,182,.09),transparent 70%);
 }
 
-.stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;contain:strict;
   background-image:
     radial-gradient(1px 1px at 12% 22%,#fff 50%,transparent 51%),
     radial-gradient(1px 1px at 78% 12%,#fff 50%,transparent 51%),
@@ -128,34 +128,11 @@ html[dir="ltr"] .nav-inner{padding:10px 20px 10px 12px}
 .logo-mark img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02)}
 .logo-mark::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 14px rgba(52,224,240,.25);pointer-events:none}
 .logo small{display:block;font-size:.58rem;letter-spacing:.16em;color:var(--faint);font-weight:600;line-height:1.4}
+.nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nav-links{display:flex;gap:4px;font-size:.9rem}
 .nav-links a{padding:8px 14px;border-radius:var(--r-pill);color:var(--muted);transition:.25s var(--ease);white-space:nowrap}
 .nav-links a:hover{color:var(--text);background:var(--surface-2)}
-/* برجسته‌کردن دکمه‌ی بازی در میان لینک‌ها */
-.nav-links a.nav-game{
-  color:var(--text);font-weight:800;
-  background:linear-gradient(135deg,rgba(52,224,240,.20),rgba(139,92,246,.20));
-  border:1px solid color-mix(in srgb,var(--cyan) 45%,var(--stroke));
-  box-shadow:inset 0 0 18px rgba(52,224,240,.12),0 4px 16px rgba(52,224,240,.16);
-}
-.nav-links a.nav-game:hover{border-color:var(--cyan);box-shadow:0 0 22px rgba(52,224,240,.35)}
 .nav-main{display:flex;align-items:center;gap:8px;flex:none}
-/* ریسپانسیو: زیر ۱۱۰۰px لینک‌ها به کشویی برگر می‌روند تا هیچ‌گاه قاطی نشوند */
-@media(max-width:1100px){
-  .burger{display:grid;place-items:center}
-  .nav-inner{position:relative}
-  .nav-links{
-    position:absolute;top:calc(100% + 10px);inset-inline:0;
-    flex-direction:column;gap:2px;padding:10px;
-    background:color-mix(in srgb,var(--bg-2) 97%,transparent);
-    border:1px solid var(--stroke);border-radius:var(--r-lg);
-    box-shadow:var(--shadow-2);backdrop-filter:var(--blur);
-    display:none;max-height:min(70vh,460px);overflow-y:auto;overscroll-behavior:contain;
-  }
-  .nav-links.open{display:flex;animation:navDrop .22s var(--ease)}
-  .nav-links a{padding:12px 16px;font-size:.94rem}
-}
-@keyframes navDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .select-glass{
   appearance:none;-webkit-appearance:none;border:1px solid var(--stroke);background:var(--surface);
   color:var(--muted);border-radius:var(--r-pill);padding:9px 14px;font-size:.82rem;font-family:inherit;
@@ -169,8 +146,17 @@ html[dir="ltr"] .nav-inner{padding:10px 20px 10px 12px}
   transition:.25s var(--ease);min-width:44px;
 }
 .lang-btn:hover{color:var(--text);border-color:var(--cyan);background:var(--surface-2)}
-.burger{display:none;width:42px;height:42px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--surface);font-size:1.1rem}
-.theme-chip{display:none;width:42px;height:42px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--surface);font-size:1rem;place-items:center}
+/* ---------- دکمه‌ی منو (همیشه دیده می‌شود تا کشویی باز شود) ---------- */
+.burger{
+  width:44px;height:44px;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:var(--surface);display:grid;place-content:center;gap:4px;flex:none;
+  transition:.25s var(--ease);
+}
+.burger:hover{border-color:var(--cyan);box-shadow:0 6px 18px rgba(52,224,240,.22)}
+.burger .bk{display:block;width:18px;height:2px;border-radius:2px;background:var(--text);transition:.28s var(--ease)}
+body.drawer-open .burger .bk:nth-child(1){transform:translateY(6px) rotate(45deg)}
+body.drawer-open .burger .bk:nth-child(2){opacity:0;transform:scaleX(.4)}
+body.drawer-open .burger .bk:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 
 /* ---------- سوییچ حالت ظاهری: شیشه‌ای / کپسولی ---------- */
 .mode-switch{
@@ -207,11 +193,7 @@ html[dir="ltr"] .nav-inner{padding:10px 20px 10px 12px}
 .btn-primary:hover{box-shadow:0 16px 40px rgba(139,92,246,.35)}
 .btn-ghost{border-color:var(--stroke);background:var(--surface);color:var(--text);backdrop-filter:blur(10px)}
 .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
-.btn-game{
-  border-color:rgba(244,114,182,.4);color:var(--text);
-  background:linear-gradient(135deg,rgba(244,114,182,.16),rgba(139,92,246,.16));
-}
-.btn-game:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 14px 34px rgba(244,114,182,.28)}
+.btn-sm{padding:8px 16px;font-size:.82rem}
 .btn-danger{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.35);color:var(--danger)}
 .btn-danger:hover{background:rgba(251,113,133,.2)}
 .btn-sm{padding:9px 18px;font-size:.86rem}
@@ -323,18 +305,47 @@ html[dir="ltr"] .nav-inner{padding:10px 20px 10px 12px}
 .scanner-hero .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .scanner-hero .url{font-size:.76rem;color:var(--faint);direction:ltr}
 
-/* ---------- بخش بازی ---------- */
-.game-hero{position:relative;border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--stroke);box-shadow:var(--shadow-2)}
-.game-hero img{width:100%;aspect-ratio:21/9;object-fit:cover}
-.game-hero .overlay{
-  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;
-  padding:clamp(18px,3vw,34px);
-  background:linear-gradient(180deg,transparent 26%,rgba(4,6,14,.9) 100%);
+/* ---------- ویجت آب و هوا ---------- */
+.wx-card{
+  max-width:920px;margin:0 auto;border-radius:var(--r-xl);overflow:hidden;
+  border:1px solid var(--stroke);box-shadow:var(--shadow-2);
+  background:
+    radial-gradient(600px 280px at 92% -10%,rgba(52,224,240,.14),transparent 70%),
+    radial-gradient(520px 300px at 0% 110%,rgba(139,92,246,.16),transparent 70%),
+    var(--surface);
+  backdrop-filter:var(--blur);padding:clamp(20px,3vw,30px);
 }
-.game-hero .overlay h3{font-size:clamp(1.1rem,2.4vw,1.55rem)}
-.game-hero .overlay p{color:var(--muted);max-width:58ch;font-size:.92rem}
-.game-hero .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
-.game-hero .url{font-size:.76rem;color:var(--faint);direction:ltr}
+.wx-main{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(16px,3vw,34px)}
+.wx-now{display:flex;align-items:center;gap:16px;min-width:240px;flex:1 1 260px}
+.wx-icon{font-size:clamp(2.6rem,5vw,3.4rem);line-height:1;filter:drop-shadow(0 6px 18px rgba(52,224,240,.35))}
+.wx-temp{display:flex;align-items:flex-start;font-weight:900;line-height:.9}
+.wx-temp b{font-size:clamp(2.8rem,6vw,3.8rem);letter-spacing:-.03em}
+.wx-temp span{font-size:1.6rem;color:var(--muted);margin-top:.3rem}
+.wx-meta{display:flex;flex-direction:column;gap:2px;font-size:.84rem}
+.wx-meta b{font-size:1rem}
+.wx-meta span{color:var(--muted)}
+.wx-meta small{color:var(--faint);font-size:.74rem}
+.wx-stats{display:flex;gap:10px;flex-wrap:wrap;flex:0 1 auto}
+.wx-stat{
+  display:flex;flex-direction:column;gap:3px;padding:10px 16px;border-radius:var(--r-lg);
+  border:1px solid var(--stroke);background:var(--surface-2);min-width:96px;
+}
+.wx-stat span{font-size:.72rem;color:var(--faint)}
+.wx-stat b{font-size:.92rem}
+.wx-cities{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.wx-city{
+  padding:8px 15px;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:var(--surface);font-family:inherit;font-size:.82rem;color:var(--muted);
+  transition:.22s var(--ease);cursor:pointer;
+}
+.wx-city:hover{color:var(--text);border-color:var(--stroke-strong)}
+.wx-city.on{
+  color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 55%,var(--stroke));
+  background:linear-gradient(135deg,rgba(52,224,240,.16),rgba(139,92,246,.12));
+  box-shadow:0 4px 14px rgba(52,224,240,.16);
+}
+.wx-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.wx-note{font-size:.76rem;color:var(--faint)}
 
 /* ---------- درباره: تصویر تیم ---------- */
 .about-media{max-width:880px;margin:0 auto 26px;border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--stroke);box-shadow:var(--shadow-2)}
@@ -558,8 +569,8 @@ html[dir="rtl"] .ai-msg.user{border-radius:16px 16px 16px 5px}
 /* ============================================================
    هاله‌های نورانی متحرک (زیبایی محیط)
    ============================================================ */
-.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.aurora i{position:absolute;border-radius:50%;filter:blur(100px);opacity:.42;will-change:transform}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:layout paint}
+.aurora i{position:absolute;border-radius:50%;filter:blur(100px);opacity:.42;will-change:transform;contain:layout paint}
 .aurora i:nth-child(1){width:44vw;height:44vw;inset-inline-start:-12vw;top:-14vw;background:radial-gradient(circle,rgba(52,224,240,.5),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
 .aurora i:nth-child(2){width:40vw;height:40vw;inset-inline-end:-10vw;top:22vh;background:radial-gradient(circle,rgba(139,92,246,.5),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
 .aurora i:nth-child(3){width:38vw;height:38vw;inset-inline-start:26vw;bottom:-18vw;background:radial-gradient(circle,rgba(244,114,182,.42),transparent 65%);animation:drift3 24s ease-in-out infinite alternate}
@@ -655,6 +666,8 @@ body[data-mode="capsule"] .card::after{opacity:.7}
   .logo-mark{width:38px;height:38px}
   .logo > span:last-child{display:none}
   .burger{order:2;margin-inline-start:auto}
+  /* لینک‌های نوار در موبایل به کشو می‌روند تا ردیف فشرده نشود */
+  .nav-links{display:none}
   /* ردیف دوم: اکشن‌ها با ترتیب ثابت و wrap کنترل‌شده */
   .nav-main{
     order:3;flex:0 0 100%;margin-inline-start:0;
@@ -669,17 +682,16 @@ body[data-mode="capsule"] .card::after{opacity:.7}
   .nav-main .nav-chat .nav-chat-emoji{display:none}
   .select-glass{max-width:116px;font-size:.76rem;padding:8px 10px}
   .mode-switch .mode-btn{padding:7px 10px;font-size:.72rem}
-  /* کشویی لینک‌ها در موبایل تمام‌عرض و زیر هر دو ردیف */
-  .nav-links{top:calc(100% + 8px);max-height:min(64vh,420px)}
+  /* کشو در موبایل تمام‌عرض و زیر نوار */
+  .nav-drawer{--nd-w:100%}
 }
 @media(max-width:700px){
-  .game-hero img{aspect-ratio:16/10}
+  .wx-card{padding:18px}
   .about-media img{aspect-ratio:4/3}
   .chat-visual .cv-img{aspect-ratio:16/10}
 }
 @media(max-width:600px){
   .select-glass{display:none}
-  .theme-chip{display:grid}
   .logo{gap:9px;font-size:1rem}
   .logo-mark{width:38px;height:38px}
   .nav-main{gap:6px}
@@ -726,17 +738,66 @@ body[data-mode="capsule"] .card::after{opacity:.7}
 .ai-close:hover{color:var(--text);background:var(--surface-2)}
 
 /* ============================================================
-   پوشش بازی (Game Overlay) — کاملاً جدا از سایت
+   منوی کشویی ناوبری — همه‌ی گزینه‌های اضافی اینجا می‌خوابند
    ============================================================ */
-.game-overlay{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:900;display:none;background:#04060e}
-.game-overlay.open{display:block}
-.game-frame{position:absolute;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#04060e;-webkit-overflow-scrolling:touch}
-.game-close{
-  position:absolute;top:14px;inset-inline-end:14px;z-index:910;
-  display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--r-pill);
-  background:rgba(10,16,32,.82);border:1px solid var(--stroke-strong);color:var(--text);
-  font-weight:800;font-size:.85rem;backdrop-filter:blur(12px);cursor:pointer;
-  box-shadow:var(--shadow-2);transition:.25s var(--ease);
+.nav-drawer{position:fixed;inset:0;z-index:1000;--nd-w:min(340px,88vw);visibility:hidden}
+.nav-drawer .nd-backdrop{
+  position:absolute;inset:0;background:rgba(2,5,12,.62);backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .3s var(--ease);cursor:pointer;
 }
-.game-close:hover{border-color:var(--danger);color:var(--danger);transform:translateY(-2px)}
-body.game-open{overflow:hidden;overscroll-behavior:none;touch-action:none}
+.nav-drawer .nd-panel{
+  position:absolute;top:0;bottom:0;inset-inline-start:0;width:var(--nd-w);max-width:92vw;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:color-mix(in srgb,var(--bg-2) 97%,transparent);
+  border-inline-end:1px solid var(--stroke);
+  box-shadow:24px 0 60px rgba(0,0,0,.5);
+  transform:translateX(-102%);transition:transform .32s var(--ease);
+  overscroll-behavior:contain;
+}
+.nav-drawer.open{visibility:visible}
+.nav-drawer.open .nd-backdrop{opacity:1}
+.nav-drawer.open .nd-panel{transform:translateX(0)}
+.nd-head{
+  display:flex;align-items:center;gap:12px;padding:16px 18px;
+  border-bottom:1px solid var(--stroke);flex:none;
+}
+.nd-head .logo-mark{width:40px;height:40px}
+.nd-head .nd-title{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.nd-head .nd-title b{font-size:.98rem}
+.nd-head .nd-title small{font-size:.7rem;color:var(--faint);letter-spacing:.12em}
+.nd-close{
+  width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;
+  border:1px solid var(--stroke);background:var(--surface);color:var(--muted);font-size:1rem;
+  transition:.22s var(--ease);
+}
+.nd-close:hover{color:var(--text);border-color:var(--cyan);transform:rotate(90deg)}
+.nd-body{flex:1;overflow-y:auto;padding:16px 14px 24px;overscroll-behavior:contain}
+.nd-group{margin-bottom:18px}
+.nd-label{
+  display:block;font-size:.68rem;font-weight:800;letter-spacing:.18em;color:var(--faint);
+  padding:0 10px 8px;text-transform:uppercase;
+}
+.nd-link{
+  display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-bottom:4px;
+  border:1px solid transparent;border-radius:var(--r-lg);background:transparent;
+  font-family:inherit;font-size:.92rem;color:var(--text);text-align:start;
+  transition:.2s var(--ease);cursor:pointer;
+}
+.nd-link:hover{background:var(--surface-2);border-color:var(--stroke);transform:translateX(-3px)}
+.nd-link .ic{font-size:1.1rem;flex:none;width:24px;text-align:center}
+.nd-link .tx{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.nd-link .tx b{font-size:.92rem}
+.nd-link .tx small{font-size:.72rem;color:var(--faint)}
+.nd-link .ar{color:var(--faint);font-size:1rem;flex:none}
+.nd-row{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:4px;
+  border:1px solid var(--stroke);border-radius:var(--r-lg);background:var(--surface);
+}
+.nd-row > span{font-size:.86rem;flex:1;min-width:0}
+.nd-row select,.nd-row button{flex:none}
+.nd-row .mode-switch{transform:scale(.92);transform-origin:right center}
+.nd-foot{
+  flex:none;padding:12px 14px;border-top:1px solid var(--stroke);
+  font-size:.72rem;color:var(--faint);line-height:1.6;
+}
+body.drawer-open{overflow:hidden}

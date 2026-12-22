@@ -19,16 +19,14 @@ function* walk(dir) {
 }
 
 // ---------- CSP ----------
-const PAGES = ['index.html', 'chat/index.html', 'scanner/index.html', 'game/index.html', '404.html', 'offline.html'];
+const PAGES = ['index.html', 'chat/index.html', 'scanner/index.html', '404.html', 'offline.html'];
 for (const p of PAGES) {
   test(`CSP meta present in ${p}`, () => {
     const s = read(p);
     assert.match(s, /Content-Security-Policy/);
     assert.match(s, /object-src 'none'/, 'object-src must be none');
     assert.match(s, /base-uri 'self'/, 'base-uri must be self');
-    // بازی باید توسط سایت قابل توکردن باشد، بقیه صفحات هیچ‌کس را توکردن نمی‌کنند
-    if (p === 'game/index.html') assert.match(s, /frame-ancestors 'self'/);
-    else assert.match(s, /frame-ancestors 'none'/, 'frame-ancestors must be none');
+    assert.match(s, /frame-ancestors 'none'/, 'frame-ancestors must be none');
   });
 }
 
@@ -39,22 +37,17 @@ test('scanner CSP does not allow plain http: in connect-src', () => {
   assert.ok(!m[1].includes('http:'), 'connect-src must not include http: (probe upgrades to https)');
 });
 
-// ---------- بازی ----------
-test('game page CSP is self-only and embeddable by the site', () => {
-  const s = read('game/index.html');
-  const m = s.match(/Content-Security-Policy" content="([^"]+)"/);
-  assert.ok(m, 'game CSP meta found');
-  const csp = m[1];
-  assert.match(csp, /script-src 'self'/, 'game scripts must be self-only');
-  assert.match(csp, /frame-ancestors 'self'/, 'game must allow being embedded by the site');
-  assert.ok(!/http:/.test(csp), 'game CSP must not allow plain http');
-});
-
-test('game engine is vendored locally (no CDN)', () => {
-  assert.ok(fs.existsSync(path.join(ROOT, 'game/vendor/three.module.js')), 'three.module.js must exist');
-  assert.ok(fs.existsSync(path.join(ROOT, 'game/vendor/three.core.min.js')), 'three.core.min.js must exist');
-  const s = read('game/vendor/three.module.js').slice(0, 4000);
-  assert.ok(!/https?:\/\//.test(s), 'vendored three must not fetch remote code');
+// ---------- بازی کاملاً حذف شد ----------
+test('missile game is fully removed from the site', () => {
+  for (const p of ['game', 'assets/game-launcher.js', 'images/game-promo.jpg']) {
+    assert.ok(!fs.existsSync(path.join(ROOT, p)), `${p} must not exist`);
+  }
+  const all = ['index.html', 'assets/style.css', 'assets/i18n.js', 'assets/app.js', 'sw.js'];
+  for (const f of all) {
+    const s = read(f);
+    assert.ok(!/game-promo|game-launcher|nav-game|game-overlay|btn-game|game-hero|game-open|\bgame\./.test(s),
+      `${f}: game reference found`);
+  }
 });
 
 test('capsule mode is implemented and glass mode kept', () => {
@@ -181,62 +174,86 @@ test('no external script/style sources (offline-first)', () => {
   }
 });
 
-// ---------- نسخه ۴٫۱: جزیره‌های مربعی، کنترل لمسی، سختی، تصاویر جدید ----------
-test('game islands are rectangular green islands (not plain circles)', () => {
-  const s = read('game/game.js');
-  assert.match(s, /ISLAND_HALF/, 'rectangular island half-size constant required');
-  assert.match(s, /rectFrameGeo/, 'rectangular rim geometry required');
-  assert.match(s, /makeTexture\('#2f7a45'/, 'grass texture required');
-  assert.match(s, /buildDecor/, 'vegetation decoration pass required');
-});
-
-test('game has touch controls and difficulty selection', () => {
-  const h = read('game/index.html');
-  assert.match(h, /id="gmTouch"/, 'touch control layer required');
-  assert.match(h, /id="gmStick"/, 'virtual joystick required');
-  assert.match(h, /id="gmDiff"/, 'difficulty selector required');
-  assert.match(h, /id="gmDmgLayer"/, 'damage number layer required');
-  const s = read('game/game.js');
-  assert.match(s, /TOUCH_DEVICE/, 'touch device detection required');
-  assert.match(s, /DIFFS/, 'difficulty table required');
-  assert.match(s, /pinch/, 'pinch zoom required');
-});
-
-test('game adds tactical depth buildings', () => {
-  const s = read('game/game.js');
-  for (const id of ['tower', 'market', 'factory']) {
-    assert.ok(s.includes("id: '" + id + "'"), `structure ${id} required`);
-  }
-  assert.match(s, /rangeMul/, 'watchtower range bonus required');
-  assert.match(s, /structCount\('market'\)/, 'market income bonus required');
-});
-
-test('site nav is two-row on mobile and game link is highlighted', () => {
-  const c = read('assets/style.css');
-  assert.match(c, /\.nav-main\{[^}]*flex:0 0 100%/, 'mobile actions row must wrap to its own line');
-  assert.match(c, /\.nav-links a\.nav-game/, 'game nav link must be visually highlighted');
-  assert.match(c, /\.nav-links\{[^}]*max-height/, 'dropdown menu must limit its height');
-  assert.match(c, /\.nav-links\{[^}]*overflow-y:auto/, 'dropdown menu must scroll');
+// ---------- نسخه ۴٫۲: منوی کشویی، آب‌وهوا، حذف بازی ----------
+test('top nav shows only essentials; the rest lives in the drawer', () => {
   const h = read('index.html');
-  assert.match(h, /class="nav-game"/, 'game link must carry nav-game class');
+  assert.match(h, /id="navDrawer"/, 'drawer must exist');
+  assert.match(h, /id="burger"/, 'burger must exist');
+  assert.match(h, /aria-controls="navDrawer"/, 'burger must control the drawer');
+  assert.match(h, /data-nd-close/, 'drawer must be closable');
+  assert.ok(!/id="themeBtn"/.test(h), 'old theme button must be gone');
+  assert.ok(!/class="nav-links[^"]*dropdown/.test(h), 'old dropdown list must be gone');
+  // نوار بالایی نباید انتخابگر تم را داشته باشد (فقط کشو دارد)
+  const nav = h.slice(h.indexOf('<nav'), h.indexOf('</nav>'));
+  assert.ok(!/id="themeSel"/.test(nav), 'theme select belongs in the drawer, not the top bar');
 });
 
-test('new AI-generated images exist and are used', () => {
-  for (const f of ['images/hero-aurora.jpg', 'images/game-promo.jpg', 'images/about-team.jpg', 'images/chat-secure.jpg']) {
+test('drawer is styled, scrolls and is closed by default', () => {
+  const c = read('assets/style.css');
+  assert.match(c, /\.nav-drawer\.open \.nd-panel\{[^}]*transform:translateX\(0\)/, 'drawer panel must slide in');
+  assert.match(c, /\.nav-drawer\{[^}]*visibility:hidden/, 'drawer must be hidden by default');
+  assert.match(c, /\.nd-body\{[^}]*overflow-y:auto/, 'drawer body must scroll');
+  assert.match(c, /body\.drawer-open\{[^}]*overflow:hidden/, 'body scroll must lock when open');
+});
+
+test('drawer wiring is present in app.js (no dead ids)', () => {
+  const s = read('assets/app.js');
+  assert.match(s, /navDrawer/, 'app.js must target the drawer');
+  assert.match(s, /data-nd-close/, 'app.js must close the drawer');
+  assert.match(s, /#langBtn, #langBtnDrawer/, 'app.js must sync both language buttons');
+  assert.ok(!/\$\('#themeBtn'\)/.test(s), 'app.js must not query the removed theme button');
+  assert.ok(!/navLinks/.test(s), 'app.js must not use the removed dropdown');
+});
+
+test('weather widget exists, is wired and uses a real API', () => {
+  const h = read('index.html');
+  assert.match(h, /id="weather"/, 'weather section required');
+  for (const id of ['wxTemp', 'wxCity', 'wxIcon', 'wxCities', 'wxGeo']) {
+    assert.ok(h.includes('id="' + id + '"'), `${id} required`);
+  }
+  assert.match(h, /assets\/weather\.js/, 'weather script must be loaded');
+  const s = read('assets/weather.js');
+  assert.match(s, /api\.open-meteo\.com/, 'must use Open-Meteo');
+  assert.match(s, /AbortController|signal/, 'weather fetch must be cancellable (no hang)');
+  assert.match(s, /localStorage/, 'weather must cache for offline use');
+  assert.ok(!/innerHTML\s*=/.test(s.replace(/box\.innerHTML\s*=\s*''/g, '')), 'weather must not build HTML from network data');
+  const csp = h.match(/Content-Security-Policy" content="([^"]+)"/);
+  assert.ok(csp && csp[1].includes('api.open-meteo.com'), 'CSP must allow the weather API');
+  assert.match(h, /geolocation=\(self\)/, 'Permissions-Policy must allow geolocation for the site');
+});
+
+test('weather i18n keys exist in both languages', () => {
+  const s = read('assets/i18n.js');
+  for (const k of ['wx.title', 'wx.sub', 'wx.humidity', 'wx.wind', 'wx.myloc', 'nd.sections', 'nd.tools', 'nd.look']) {
+    assert.ok(s.includes("'" + k + "'"), `${k} required`);
+    const m = s.match(new RegExp("'" + k.replace('.', '\\.') + "':\\s*\\[([^,]+),"));
+    assert.ok(m, `${k} must be bilingual`);
+  }
+});
+
+test('site images exist, are used and precached (no game image)', () => {
+  for (const f of ['images/hero-aurora.jpg', 'images/about-team.jpg', 'images/chat-secure.jpg']) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} must exist`);
   }
   const h = read('index.html');
   assert.match(h, /images\/hero-aurora\.jpg/);
-  assert.match(h, /images\/game-promo\.jpg/);
   assert.match(h, /images\/about-team\.jpg/);
   assert.match(h, /images\/chat-secure\.jpg/);
   const sw = read('sw.js');
-  assert.match(sw, /images\/game-promo\.jpg/, 'new images must be precached');
+  assert.match(sw, /assets\/weather\.js/, 'weather script must be precached');
+  assert.ok(!/game\//.test(sw), 'SW must not precache the removed game');
 });
 
-test('game engine makes no remote requests', () => {
-  for (const f of ['game/game.js', 'game/audio.js', 'assets/game-launcher.js']) {
-    const s = read(f);
-    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(s.replace(/https?:\/\/www\.w3\.org[^"\s]*/g, '')), `${f}: remote URL found`);
+test('site has no leftover remote requests in its own code', () => {
+  // هاست‌های مجاز: دستیار Gemini، آب‌وهوا، DNS اسکنر (همه در CSP اعلام شده‌اند)
+  const ALLOWED = ['generativelanguage.googleapis.com', 'api.open-meteo.com', 'dns.google', 'cloudflare-dns.com', 'observatory.mozilla.org', 'www.w3.org'];
+  // scanner/app.js عمداً مستثنی است: اسکنر برای کارش به هر آدرس https دلخواه وصل می‌شود
+  // و CSP آن صفحه جداگانه و صریح است.
+  for (const f of ['assets/app.js', 'assets/weather.js', 'assets/ai.js', 'assets/chat.js', 'sw.js']) {
+    const s = read(f).replace(/https?:\/\/www\.w3\.org[^"\s]*/g, '');
+    const found = (s.match(/https?:\/\/[a-z0-9.-]+/gi) || []).map(u => u.replace(/^https?:\/\//i, '').toLowerCase());
+    for (const host of found) {
+      assert.ok(ALLOWED.some(a => host === a || host.endsWith('.' + a)), `${f}: unexpected remote URL https://${host}`);
+    }
   }
 });

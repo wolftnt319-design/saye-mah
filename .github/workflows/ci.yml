@@ -32,7 +32,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import re, sys, pathlib
-          pages = ['index.html', 'chat/index.html', 'scanner/index.html', '404.html', 'offline.html']
+          pages = ['index.html', 'chat/index.html', 'scanner/index.html', 'mahban/index.html', '404.html', 'offline.html']
           ok = True
           for p in pages:
               s = pathlib.Path(p).read_text(encoding='utf-8')

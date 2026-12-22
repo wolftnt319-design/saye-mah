@@ -305,6 +305,154 @@ body.drawer-open .burger .bk:nth-child(3){transform:translateY(-6px) rotate(-45d
 .scanner-hero .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .scanner-hero .url{font-size:.76rem;color:var(--faint);direction:ltr}
 
+/* ---------- هیروی بخش‌ها (مرورگر / امنیت / ماه‌بان) ---------- */
+.sec-hero{position:relative;border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--stroke);box-shadow:var(--shadow-2)}
+.sec-hero img{width:100%;aspect-ratio:21/8;object-fit:cover;display:block}
+.sec-hero .overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;
+  padding:clamp(20px,3.6vw,38px);
+  background:linear-gradient(to top,rgba(4,7,16,.94) 8%,rgba(4,7,16,.45) 52%,transparent);
+}
+.sec-hero h3{font-size:clamp(1.15rem,2.4vw,1.6rem)}
+.sec-hero p{color:var(--muted);max-width:60ch;font-size:.92rem}
+.sec-hero .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.sec-hero .url{font-size:.76rem;color:var(--faint);direction:ltr}
+
+/* ---------- مرورگر و جستجو ---------- */
+.browser-hero{position:relative;border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--stroke);box-shadow:var(--shadow-2)}
+.browser-hero img{width:100%;aspect-ratio:21/9;object-fit:cover;display:block}
+.browser-hero .overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;
+  padding:clamp(20px,3.6vw,38px);
+  background:linear-gradient(to top,rgba(4,7,16,.94) 8%,rgba(4,7,16,.45) 52%,transparent);
+}
+.browser-hero h3{font-size:clamp(1.15rem,2.4vw,1.6rem)}
+.browser-hero p{color:var(--muted);max-width:60ch;font-size:.92rem}
+.br-card{
+  max-width:920px;margin:20px auto 0;border-radius:var(--r-xl);border:1px solid var(--stroke);
+  background:var(--surface);backdrop-filter:var(--blur);box-shadow:var(--shadow-1);
+  padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:18px;
+}
+.br-search{display:flex;flex-direction:column;gap:12px}
+.br-eng-row{display:flex;gap:8px;flex-wrap:wrap}
+.br-eng{
+  padding:8px 16px;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:var(--surface);font-family:inherit;font-size:.8rem;color:var(--muted);
+  cursor:pointer;transition:.22s var(--ease);
+}
+.br-eng:hover{color:var(--text);border-color:var(--stroke-strong)}
+.br-eng.on{
+  color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 55%,var(--stroke));
+  background:linear-gradient(135deg,rgba(52,224,240,.16),rgba(139,92,246,.12));
+  box-shadow:0 4px 14px rgba(52,224,240,.16);
+}
+.br-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.br-row input{
+  flex:1;min-width:200px;padding:12px 16px;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:var(--surface-2);color:var(--text);font-family:inherit;font-size:.9rem;
+}
+.br-row input:focus{outline:none;border-color:var(--cyan)}
+.br-hist{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.br-hist-title{font-size:.7rem;color:var(--faint);letter-spacing:.1em}
+.br-chip{
+  padding:6px 13px;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:var(--surface);font-family:inherit;font-size:.76rem;color:var(--muted);
+  cursor:pointer;transition:.2s var(--ease);
+}
+.br-chip:hover{color:var(--cyan);border-color:var(--cyan)}
+.br-answer{
+  border:1px solid var(--stroke);border-radius:var(--r-lg);background:var(--surface-2);
+  padding:16px 18px;display:flex;flex-direction:column;gap:10px;
+}
+.br-answer[hidden]{display:none}
+.br-ans-head{font-size:.7rem;font-weight:800;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+.br-ans-h{margin:0;font-size:1.05rem}
+.br-ans-p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.8}
+.br-ans-list{display:flex;flex-direction:column;gap:6px}
+.br-ans-item{
+  display:block;padding:9px 13px;border-radius:var(--r-md);border:1px solid var(--stroke);
+  background:var(--surface);color:var(--text);font-size:.84rem;text-decoration:none;
+  transition:.2s var(--ease);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.br-ans-item:hover{border-color:var(--cyan);color:var(--cyan);transform:translateX(-3px)}
+.br-empty{font-size:.84rem;color:var(--faint)}
+.br-url{display:flex;flex-direction:column;gap:10px}
+.br-preview{margin-top:2px}
+.br-preview[hidden]{display:none}
+.br-pv{
+  display:flex;flex-direction:column;gap:6px;padding:13px 16px;border-radius:var(--r-md);
+  border:1px solid var(--stroke);background:var(--surface-2);
+}
+.br-pv.ok{border-color:color-mix(in srgb,var(--ok) 40%,var(--stroke))}
+.br-pv.bad{border-color:rgba(248,113,113,.4)}
+.br-pv-head{display:flex;align-items:center;gap:9px;font-size:.9rem}
+.br-pv-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.br-pv.bad .br-pv-dot{background:var(--danger)}
+.br-pv-meta{display:flex;gap:12px;align-items:center;font-size:.74rem;color:var(--faint)}
+.br-pv-proto.ok{color:var(--ok)}
+.br-pv-proto.bad{color:var(--danger)}
+.br-pv-warn{margin:0;font-size:.76rem;color:#fbbf24;line-height:1.7}
+
+/* ---------- فایروال و امنیت ---------- */
+.fw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:1080px;margin:0 auto}
+.fw-layer{
+  display:flex;gap:12px;padding:15px 16px;border-radius:var(--r-lg);
+  border:1px solid var(--stroke);background:var(--surface);backdrop-filter:var(--blur);
+  transition:.25s var(--ease);
+}
+.fw-layer:hover{border-color:color-mix(in srgb,var(--cyan) 45%,var(--stroke));transform:translateY(-2px)}
+.fw-layer-wide{grid-column:1/-1;border-color:color-mix(in srgb,var(--violet) 40%,var(--stroke))}
+.fw-n{
+  flex:none;width:34px;height:34px;border-radius:var(--r-pill);display:grid;place-items:center;
+  font-size:.68rem;font-weight:900;letter-spacing:.08em;color:var(--cyan);
+  border:1px solid color-mix(in srgb,var(--cyan) 45%,var(--stroke));
+  background:linear-gradient(135deg,rgba(52,224,240,.14),rgba(139,92,246,.12));
+}
+.fw-layer-wide .fw-n{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,var(--stroke))}
+.fw-layer b{display:block;font-size:.9rem;margin-bottom:3px}
+.fw-layer small{color:var(--muted);font-size:.78rem;line-height:1.7}
+.fw-test{
+  max-width:1080px;margin:18px auto 0;padding:clamp(18px,3vw,26px);border-radius:var(--r-xl);
+  border:1px solid var(--stroke);background:var(--surface);backdrop-filter:var(--blur);
+}
+.fw-test h3{margin:0 0 4px;font-size:1.05rem}
+.fw-test p{margin:0 0 14px;color:var(--muted);font-size:.84rem}
+.fw-test .br-row input{border-radius:var(--r-lg)}
+.fw-result{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.fw-result[hidden]{display:none}
+.fw-verdict{
+  padding:12px 15px;border-radius:var(--r-md);font-size:.85rem;font-weight:700;
+  border:1px solid var(--stroke);background:var(--surface-2);
+}
+.fw-verdict.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--stroke))}
+.fw-verdict.warn{color:#fbbf24;border-color:rgba(245,158,11,.4)}
+.fw-verdict.block{color:#f87171;border-color:rgba(248,113,113,.4)}
+.fw-hits{display:flex;gap:7px;flex-wrap:wrap}
+.fw-hit{
+  padding:6px 12px;border-radius:var(--r-pill);font-size:.72rem;
+  border:1px solid var(--stroke);background:var(--surface);color:var(--muted);
+}
+.fw-hit.high{color:#f87171;border-color:rgba(248,113,113,.4)}
+.fw-hit.med{color:#fbbf24;border-color:rgba(245,158,11,.4)}
+.fw-detail{font-size:.76rem;color:var(--faint);line-height:1.8;direction:ltr;text-align:left;word-break:break-word}
+.fw-log{
+  max-width:1080px;margin:18px auto 0;border:1px solid var(--stroke);border-radius:var(--r-lg);
+  background:var(--surface);backdrop-filter:var(--blur);overflow:hidden;
+}
+.fw-log summary{
+  list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px;
+  font-size:.84rem;font-weight:700;
+}
+.fw-log summary::-webkit-details-marker{display:none}
+.fw-cnt{margin-inline-start:auto;font-size:.72rem;color:var(--faint);font-weight:600}
+.fw-log-body{max-height:340px;overflow:auto}
+.fw-log table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-align:left}
+.fw-log th,.fw-log td{padding:8px 12px;border-top:1px solid var(--stroke)}
+.fw-log th{color:var(--faint);font-weight:700;letter-spacing:.06em}
+.fw-log .lv-block{color:#f87171}
+.fw-log .lv-warn{color:#fbbf24}
+.fw-log .lv-info{color:var(--muted)}
+
 /* ---------- ویجت آب و هوا ---------- */
 .wx-card{
   max-width:920px;margin:0 auto;border-radius:var(--r-xl);overflow:hidden;
@@ -627,6 +775,11 @@ body[data-mode="capsule"] .card::after{opacity:.7}
 /* ============================================================
    ریسپانسیو
    ============================================================ */
+/* زیر ۱۱۰۰px لینک‌ها از نوار بالا برداشته می‌شوند و فقط در کشو زندگی می‌کنند
+   تا ردیف بالای سایت هیچ‌گاه باز یا خراب نشود. */
+@media(max-width:1100px){
+  .nav-links{display:none}
+}
 @media(max-width:1024px){
   .hero-inner{grid-template-columns:1fr}
   .hero-card{max-width:520px}
@@ -666,8 +819,6 @@ body[data-mode="capsule"] .card::after{opacity:.7}
   .logo-mark{width:38px;height:38px}
   .logo > span:last-child{display:none}
   .burger{order:2;margin-inline-start:auto}
-  /* لینک‌های نوار در موبایل به کشو می‌روند تا ردیف فشرده نشود */
-  .nav-links{display:none}
   /* ردیف دوم: اکشن‌ها با ترتیب ثابت و wrap کنترل‌شده */
   .nav-main{
     order:3;flex:0 0 100%;margin-inline-start:0;
@@ -746,12 +897,13 @@ body[data-mode="capsule"] .card::after{opacity:.7}
   opacity:0;transition:opacity .3s var(--ease);cursor:pointer;
 }
 .nav-drawer .nd-panel{
-  position:absolute;top:0;bottom:0;inset-inline-start:0;width:var(--nd-w);max-width:92vw;
+  /* از سمت inline-end باز می‌شود تا هم‌جهت با دکمه‌ی همبرگری نوار باشد */
+  position:absolute;top:0;bottom:0;inset-inline-end:0;width:var(--nd-w);max-width:92vw;
   display:flex;flex-direction:column;overflow:hidden;
   background:color-mix(in srgb,var(--bg-2) 97%,transparent);
-  border-inline-end:1px solid var(--stroke);
-  box-shadow:24px 0 60px rgba(0,0,0,.5);
-  transform:translateX(-102%);transition:transform .32s var(--ease);
+  border-inline-start:1px solid var(--stroke);
+  box-shadow:-24px 0 60px rgba(0,0,0,.5);
+  transform:translateX(102%);transition:transform .32s var(--ease);
   overscroll-behavior:contain;
 }
 .nav-drawer.open{visibility:visible}

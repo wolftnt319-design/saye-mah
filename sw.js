@@ -5,7 +5,7 @@
      • صفحات (navigation): network-first با fallback از کش
      • فایل‌های ثابت (css/js/font/img): stale-while-revalidate
    ============================================================ */
-const VERSION = 'sm-v4.2.0';
+const VERSION = 'sm-v4.3.0';
 const CORE = `${VERSION}-core`;
 const RUNTIME = `${VERSION}-runtime`;
 // پیشوند کش‌های همین پروژه؛ فقط کش‌هایی با این پیشوند پاک می‌شوند تا
@@ -18,13 +18,16 @@ const CORE_FILES = [
   '', 'index.html', 'offline.html',
   'chat/', 'chat/index.html',
   'scanner/', 'scanner/index.html',
+  'mahban/', 'mahban/index.html', 'mahban/style.css', 'mahban/app.js',
   'assets/style.css', 'assets/i18n.js', 'assets/app.js', 'assets/weather.js',
+  'assets/firewall.js', 'assets/browser.js', 'assets/security.js',
   'assets/ai.js', 'assets/chat.js',
   'assets/fonts/vazirmatn.woff2', 'assets/fonts/inter.woff2', '404.html',
   'scanner/style.css', 'scanner/app.js', 'scanner/vendor/jsQR.js',
   'manifest.webmanifest', 'images/hero-aurora.jpg',
   'images/about-team.jpg', 'images/chat-secure.jpg',
   'images/scanner.jpg',
+  'images/mahban-hero.jpg', 'images/browser-hero.jpg', 'images/security-hero.jpg',
   'images/logo-badge-96.webp', 'images/logo-badge-256.webp', 'images/logo.webp', 'images/logo-badge.webp',
   'images/icon-32.png', 'images/icon-192.png'
 ];

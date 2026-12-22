@@ -19,7 +19,7 @@ function* walk(dir) {
 }
 
 // ---------- CSP ----------
-const PAGES = ['index.html', 'chat/index.html', 'scanner/index.html', '404.html', 'offline.html'];
+const PAGES = ['index.html', 'chat/index.html', 'scanner/index.html', 'mahban/index.html', '404.html', 'offline.html'];
 for (const p of PAGES) {
   test(`CSP meta present in ${p}`, () => {
     const s = read(p);
@@ -245,15 +245,148 @@ test('site images exist, are used and precached (no game image)', () => {
 });
 
 test('site has no leftover remote requests in its own code', () => {
-  // هاست‌های مجاز: دستیار Gemini، آب‌وهوا، DNS اسکنر (همه در CSP اعلام شده‌اند)
-  const ALLOWED = ['generativelanguage.googleapis.com', 'api.open-meteo.com', 'dns.google', 'cloudflare-dns.com', 'observatory.mozilla.org', 'www.w3.org'];
+  // هاست‌های مجاز: دستیار Gemini، آب‌وهوا، DNS اسکنر، مدل‌های رایگان و پاسخ سریع (همه در CSP اعلام شده‌اند)
+  const ALLOWED = ['generativelanguage.googleapis.com', 'api.open-meteo.com', 'geocoding-api.open-meteo.com',
+    'dns.google', 'cloudflare-dns.com', 'observatory.mozilla.org', 'www.w3.org',
+    'text.pollinations.ai', 'image.pollinations.ai', 'api.duckduckgo.com'];
   // scanner/app.js عمداً مستثنی است: اسکنر برای کارش به هر آدرس https دلخواه وصل می‌شود
   // و CSP آن صفحه جداگانه و صریح است.
-  for (const f of ['assets/app.js', 'assets/weather.js', 'assets/ai.js', 'assets/chat.js', 'sw.js']) {
-    const s = read(f).replace(/https?:\/\/www\.w3\.org[^"\s]*/g, '');
+  for (const f of ['assets/app.js', 'assets/weather.js', 'assets/ai.js', 'assets/chat.js',
+                   'assets/firewall.js', 'assets/browser.js', 'assets/security.js',
+                   'mahban/app.js', 'sw.js']) {
+    // آدرس‌های آگاهانه‌ی خروجی به مرورگر کاربر (گوگل/داک‌داک‌گو/بینگ) در این فایل هستند
+    const s = read(f)
+      .replace(/https?:\/\/www\.w3\.org[^"\s]*/g, '')
+      .replace(/https?:\/\/(www\.)?(google|bing)\.com[^"'\s]*/g, '')
+      .replace(/https?:\/\/duckduckgo\.com[^"'\s]*/g, '');
     const found = (s.match(/https?:\/\/[a-z0-9.-]+/gi) || []).map(u => u.replace(/^https?:\/\//i, '').toLowerCase());
     for (const host of found) {
       assert.ok(ALLOWED.some(a => host === a || host.endsWith('.' + a)), `${f}: unexpected remote URL https://${host}`);
     }
   }
+});
+
+// ---------- نسخه‌ی ۴٫۳: مرورگر، ماه‌بان، فایروال چندلایه ----------
+test('mahban chat page is wired and self-contained', () => {
+  const h = read('mahban/index.html');
+  assert.match(h, /id="mbBody"/, 'chat body required');
+  assert.match(h, /id="mbModels"/, 'model picker required');
+  assert.match(h, /id="mbFile"/, 'file input required');
+  assert.match(h, /id="mbInput"/, 'composer required');
+  assert.match(h, /assets\/firewall\.js/, 'firewall must be loaded');
+  assert.match(h, /app\.js/, 'mahban app must be loaded');
+  assert.ok(!/assets\/app\.js/.test(h), 'mahban must not load the home app bundle');
+  const s = read('mahban/app.js');
+  assert.match(s, /text\.pollinations\.ai/, 'free model endpoint required');
+  assert.match(s, /image\.pollinations\.ai/, 'image endpoint required');
+  assert.match(s, /rateOk/, 'rate limiting must be used');
+  assert.match(s, /fencePrompt/, 'prompt fencing must be used');
+  assert.match(s, /cleanOutput/, 'output sanitising must be used');
+  assert.ok(!/innerHTML\s*=\s*[^'"]/.test(s.replace(/\.innerHTML\s*=\s*''/g, '').replace(/\.innerHTML\s*=\s*"" /g, '')),
+    'model data must never be assigned to innerHTML');
+});
+
+test('mahban CSP allows only the model and image hosts', () => {
+  const h = read('mahban/index.html');
+  const m = h.match(/Content-Security-Policy\" content=\"([^\"]+)\"/);
+  assert.ok(m, 'mahban CSP meta found');
+  const csp = m[1];
+  assert.match(csp, /connect-src 'self' https:\/\/text\.pollinations\.ai/, 'text model host must be allowed');
+  assert.match(csp, /img-src 'self' data: https:\/\/image\.pollinations\.ai/, 'image host must be allowed');
+  assert.ok(!/unsafe-eval/.test(csp), 'no unsafe-eval');
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+});
+
+test('firewall has all seven layers and an allow-list', () => {
+  const s = read('assets/firewall.js');
+  for (const l of ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7']) assert.ok(s.includes("'" + l + "'"), l + ' required');
+  assert.match(s, /ALLOWED_HOSTS/, 'allow-list required');
+  assert.match(s, /INJECTION_PATTERNS/, 'injection patterns required');
+  assert.match(s, /LIMITS/, 'limits required');
+  assert.match(s, /encryptJSON/, 'storage encryption required');
+  assert.match(s, /readLogs/, 'audit log required');
+  // هیچ دامنه‌ی دلخواهی نباید در سایت مورد اعتماد شود
+  assert.ok(!/googleapis\.com\/v1beta\/models\/gpt/.test(s));
+});
+
+test('firewall blocks non-allow-listed hosts and detects injection', () => {
+  const s = read('assets/firewall.js');
+  assert.match(s, /ALLOWED_HOSTS\.some/, 'host check must use the allow-list');
+  assert.match(s, /inspectUrl/, 'URL inspection required');
+  assert.match(s, /sev: 'high'/, 'severity levels required');
+});
+
+test('browser section exists and uses the firewall + real engines', () => {
+  const h = read('index.html');
+  assert.match(h, /id="browser"/, 'browser section required');
+  assert.match(h, /id="brQ"/, 'search input required');
+  assert.match(h, /id="brUrl"/, 'url bar required');
+  assert.match(h, /data-engine="google"/, 'google engine required');
+  assert.match(h, /data-engine="ddg"/, 'duckduckgo engine required');
+  assert.match(h, /data-engine="bing"/, 'bing engine required');
+  const s = read('assets/browser.js');
+  assert.match(s, /api\.duckduckgo\.com/, 'instant answer API required');
+  assert.match(s, /assertUrl/, 'all requests must pass the firewall');
+  assert.ok(!/innerHTML\s*=\s*[^'"]/.test(s.replace(/\.innerHTML\s*=\s*''/g, '')), 'no raw HTML injection');
+  const csp = h.match(/Content-Security-Policy\" content=\"([^\"]+)\"/);
+  assert.ok(csp && csp[1].includes('api.duckduckgo.com'), 'CSP must allow the instant-answer API');
+});
+
+test('security section exposes the firewall layers and a live log', () => {
+  const h = read('index.html');
+  assert.match(h, /id="security"/, 'security section required');
+  assert.match(h, /id="fwInput"/, 'firewall test input required');
+  assert.match(h, /id="fwLogBody"/, 'firewall log required');
+  const s = read('assets/security.js');
+  assert.match(s, /defend|scanInjection/, 'test must use the real scanner');
+  assert.match(s, /readLogs/, 'log must be rendered');
+});
+
+test('new AI images exist, are used and precached', () => {
+  for (const f of ['images/mahban-hero.jpg', 'images/browser-hero.jpg', 'images/security-hero.jpg']) {
+    assert.ok(fs.existsSync(path.join(ROOT, f)), f + ' must exist');
+  }
+  const h = read('index.html');
+  for (const f of ['mahban-hero', 'browser-hero', 'security-hero']) assert.match(h, new RegExp('images/' + f + '\\.jpg'));
+  const sw = read('sw.js');
+  for (const f of ['mahban-hero', 'browser-hero', 'security-hero']) assert.match(sw, new RegExp('images/' + f + '\\.jpg'));
+  assert.match(sw, /mahban\/app\.js/, 'mahban app must be precached');
+  assert.match(sw, /assets\/firewall\.js/, 'firewall must be precached');
+});
+
+test('mahban i18n keys exist in both languages', () => {
+  const s = read('assets/i18n.js');
+  for (const k of ['mb.title', 'mb.sub', 'mb.send', 'mb.ph', 'mb.models', 'mb.security', 'mb.fwTitle',
+                   'br.title', 'br.go', 'fw.title', 'fw.testTitle']) {
+    assert.ok(s.includes("'" + k + "'"), k + ' required');
+  }
+});
+
+test('drawer close button is wired (regression)', () => {
+  const h = read('index.html');
+  const m = h.match(/<button class="nd-close"[^>]*>/);
+  assert.ok(m, 'close button exists');
+  assert.match(m[0], /data-nd-close/, 'close button must carry data-nd-close');
+});
+
+test('mahban keeps the site theme/mode and registers the service worker', () => {
+  const s = read('mahban/app.js');
+  assert.match(s, /sm_theme/);
+  assert.match(s, /sm_mode/);
+  const a = read('assets/app.js');
+  assert.match(a, /\(chat\|scanner\|mahban\)/, 'service worker path must cover mahban');
+  const sw = read('sw.js');
+  assert.match(sw, /VERSION = 'sm-v4\.3\.0'/, 'service worker version must match the release');
+});
+
+test('package version matches the release', () => {
+  const p = JSON.parse(read('package.json'));
+  assert.equal(p.version, '4.3.0');
+  assert.match(read('assets/i18n.js'), /۴٫۳|v4\.3/, 'footer version should reflect 4.3');
+});
+
+test('site metadata mentions mahban', () => {
+  assert.match(read('manifest.webmanifest'), /mahban/);
+  assert.match(read('sitemap.xml'), /mahban/);
 });

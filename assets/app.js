@@ -177,7 +177,7 @@
   /* ---------- Service Worker (کار در اینترنت ضعیف/قطع) ---------- */
   if ('serviceWorker' in navigator && navigator.serviceWorker && navigator.serviceWorker.register) {
     window.addEventListener('load', () => {
-      const inSub = /\/chat\/|\/scanner\//.test(location.pathname);
+      const inSub = /\/(chat|scanner|mahban)\//.test(location.pathname);
       navigator.serviceWorker.register((inSub ? '../' : '') + 'sw.js').catch(() => {});
     });
   }

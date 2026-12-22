@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://image.pollinations.ai; connect-src 'self' https://text.pollinations.ai https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#05070d">
+<meta name="description" content="ماه‌بان — دستیار هوش مصنوعی آنلاین با مدل‌های رایگان، محیط چت زیبا و امن، ارسال فایل و ساخت تصویر. | Mahban AI chat">
+<title>ماه‌بان — دستیار هوش مصنوعی | سایه‌ی ماه</title>
+<link rel="icon" href="../images/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../images/icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="../images/mahban-hero.jpg" type="image/jpeg" fetchpriority="high">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<nav class="mb-nav" aria-label="منوی اصلی">
+  <div class="mb-nav-inner" id="navInner">
+    <a href="../" class="logo"><span class="logo-mark"><img src="../images/logo-badge-96.webp" srcset="../images/logo-badge-96.webp 1x, ../images/logo-badge-256.webp 2x" alt="لوگوی سایه‌ی ماه" width="42" height="42" decoding="async"></span><span>سایه‌ی ماه<small>MOONSHADOW · MAHBAN</small></span></a>
+    <div class="nav-actions">
+      <div class="mode-switch" id="modeSwitch" role="group" aria-label="حالت ظاهری سایت" data-i18n-aria="nav.mode">
+        <button class="mode-btn active" data-mode="glass" aria-pressed="true"><span class="mi">◯</span><span class="ml" data-i18n="nav.glass">شیشه‌ای</span></button>
+        <button class="mode-btn" data-mode="capsule" aria-pressed="false"><span class="mi">▬</span><span class="ml" data-i18n="nav.capsule">کپسولی</span></button>
+      </div>
+      <select id="themeSel" class="select-glass" aria-label="انتخاب تم" data-i18n-aria="nav.theme">
+        <option value="dark" data-i18n="theme.dark">🌙 ماه تاریک</option>
+        <option value="violet" data-i18n="theme.violet">🔮 بنفش کهکشانی</option>
+      </select>
+      <button class="lang-btn" id="langBtn" data-lang-label aria-label="تغییر زبان">EN</button>
+      <a href="../" class="btn btn-ghost btn-sm">← <span data-i18n="mb.back">بازگشت به سایت</span></a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= هیرو ================= -->
+<header class="mb-hero">
+  <img src="../images/mahban-hero.jpg" alt="ماه‌بان — دستیار هوش مصنوعی سایه‌ی ماه" width="1568" height="672" fetchpriority="high" decoding="async">
+  <div class="mb-hero-body">
+    <span class="badge"><span class="dot"></span><span data-i18n="mb.badge">آنلاین · مدل‌های رایگان · بدون ثبت‌نام</span></span>
+    <h1 data-i18n="mb.title">ماه‌بان — دستیار هوش مصنوعی<br>در <span class="grad">سایه‌ی ماه</span></h1>
+    <p data-i18n="mb.sub">با مدل‌های رایگان GPT-4o mini، Llama، Mistral، DeepSeek و Gemini حرف بزن؛ فایل بچسبان، تصویر بساز و همه‌چیز را در یک محیط چت زیبا و امن نگه دار.</p>
+    <div class="badges">
+      <span class="badge">✓ <span data-i18n="mb.b1">رمزنگاری محلی اختیاری</span></span>
+      <span class="badge">✓ <span data-i18n="mb.b2">فایروال چندلایه</span></span>
+      <span class="badge">✓ <span data-i18n="mb.b3">خروجی ضد XSS</span></span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= اپلیکیشن ================= -->
+<div class="mb-app">
+  <aside class="mb-side">
+    <div class="mb-brand">
+      <span class="logo-mark"><img src="../images/logo-badge-96.webp" alt="" width="38" height="38" decoding="async"></span>
+      <span><b data-i18n="mb.sideTitle">ماه‌بان</b><small>MAHBAN · AI CHAT</small></span>
+    </div>
+
+    <button class="mb-new" id="mbNew" type="button">＋ <span data-i18n="mb.newChat">گفت‌وگوی جدید</span></button>
+
+    <div>
+      <h2 data-i18n="mb.sessions">گفت‌وگوها</h2>
+      <div class="mb-sessions" id="mbSessions"></div>
+    </div>
+
+    <div>
+      <h2 data-i18n="mb.models">مدل</h2>
+      <div class="mb-models" id="mbModels"></div>
+    </div>
+
+    <div>
+      <h2 data-i18n="mb.security">امنیت</h2>
+      <div class="mb-secure" id="mbSecure"></div>
+    </div>
+
+    <div class="mb-field">
+      <label for="mbKey" data-i18n="mb.keyLabel">کلید Gemini (اختیاری)</label>
+      <input type="password" id="mbKey" placeholder="AIza..." data-i18n-ph="mb.keyPh" autocomplete="off" dir="ltr">
+      <button class="btn btn-ghost btn-sm" id="mbKeySave" type="button" data-i18n="mb.keySave">ذخیره</button>
+    </div>
+
+    <div class="mb-field">
+      <label for="mbPass" data-i18n="mb.passLabel">رمزنگاری گاوصندوق</label>
+      <input type="password" id="mbPass" placeholder="عبارت رمز" data-i18n-ph="mb.passPh" autocomplete="off" dir="ltr">
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="mbPassBtn" type="button" data-i18n="mb.passOn">فعال‌سازی</button>
+        <button class="btn btn-ghost btn-sm" id="mbLock" type="button" data-i18n="mb.lock">قفل</button>
+      </div>
+    </div>
+
+    <div class="mb-field">
+      <button class="btn btn-ghost btn-sm" id="mbDel" type="button" data-i18n="mb.delChat">حذف این گفت‌وگو</button>
+    </div>
+  </aside>
+
+  <section class="mb-main">
+    <div class="mb-bar">
+      <span class="ttl" data-i18n="mb.chatTitle">گفت‌وگو</span>
+      <span class="st" id="mbStatus"><i></i><span data-i18n="mb.ready">آماده</span></span>
+    </div>
+    <div class="mb-body" id="mbBody" aria-live="polite"></div>
+    <div class="mb-compose">
+      <div class="mb-atts" id="mbAtts"></div>
+      <div class="mb-row">
+        <button class="mb-ico" id="mbAttach" type="button" aria-label="پیوست فایل" title="📎">📎</button>
+        <button class="mb-ico" id="mbImgBtn" type="button" aria-label="ساخت تصویر" title="🎨">🎨</button>
+        <textarea id="mbInput" rows="1" placeholder="سؤالت را بنویس... (Enter برای ارسال)" data-i18n-ph="mb.ph" maxlength="4000"></textarea>
+        <button class="mb-send" id="mbSend" type="button" data-i18n="mb.send">ارسال</button>
+      </div>
+      <div class="mb-meta">
+        <span data-i18n="mb.hint">/image توضیح ← ساخت تصویر</span>
+        <span class="sp"></span>
+        <span data-i18n="mb.meta">مدل‌ها رایگان‌اند؛ داده فقط به مدل فرستاده می‌شود، در سرور سایت ذخیره نمی‌شود.</span>
+      </div>
+    </div>
+    <input type="file" id="mbFile" multiple hidden accept="image/*,.txt,.md,.json,.csv,.log,.xml,.yml,.yaml,.js,.ts,.py,.sh,.html,.css,.sql,.c,.cpp,.h,.java,.go,.rs">
+  </section>
+</div>
+
+<!-- ================= گزارش فایروال ================= -->
+<details class="mb-fw">
+  <summary>
+    <span>🛡️ <span data-i18n="mb.fwTitle">گزارش فایروال خصوصی</span></span>
+    <span class="cnt" id="mbFwCount">0</span>
+  </summary>
+  <div class="mb-fw-body">
+    <table>
+      <thead><tr><th>level</th><th>layer</th><th>action</th><th>detail</th></tr></thead>
+      <tbody id="mbFwList"></tbody>
+    </table>
+  </div>
+</details>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/i18n.js" defer></script>
+<script src="../assets/firewall.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

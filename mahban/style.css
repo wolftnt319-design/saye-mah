@@ -1,0 +1,284 @@
+/* ============================================================
+   ماه‌بان — محیط چت هوش مصنوعی سایه‌ی ماه
+   وابسته به Design System اصلی (style.css) و همان توکن‌ها
+   ============================================================ */
+
+/* ---------- نوبار ماه‌بان ---------- */
+.mb-nav{
+  position:fixed;inset-inline:0;top:0;z-index:100;
+  display:flex;justify-content:center;padding:12px clamp(10px,2.4vw,22px);
+  pointer-events:none;
+}
+.mb-nav-inner{
+  pointer-events:auto;width:100%;max-width:var(--max);
+  display:flex;align-items:center;gap:10px;justify-content:space-between;
+  padding:8px 10px 8px 14px;
+  background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r-pill);
+  box-shadow:var(--shadow-1);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+}
+html[dir="ltr"] .mb-nav-inner{padding:8px 14px 8px 10px}
+.mb-nav .logo-mark{width:38px;height:38px}
+.mb-nav .logo{font-size:.98rem;white-space:nowrap}
+.mb-nav .logo small{font-size:.56rem}
+.mb-nav .nav-actions{gap:6px;flex-wrap:nowrap}
+.mb-nav .mode-btn{padding:6px 10px;font-size:.72rem}
+.mb-nav .select-glass{max-width:120px;font-size:.76rem;padding:7px 10px}
+.mb-nav .lang-btn{padding:7px 11px;font-size:.76rem;min-width:40px}
+/* نوبار ماه‌بان در موبایل: ردیف دوم برای اکشن‌ها */
+@media(max-width:880px){
+  .mb-nav-inner{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .mb-nav .logo{order:1;min-width:0}
+  .mb-nav .logo > span:last-child{display:none}
+  .mb-nav .nav-actions{order:2;margin-inline-start:auto}
+}
+@media(max-width:600px){
+  .mb-nav .select-glass{max-width:104px;font-size:.72rem}
+  .mb-nav .mode-btn{padding:6px 8px;font-size:.7rem}
+}
+
+/* ---------- هیرو ---------- */
+.mb-hero{
+  position:relative;max-width:var(--max);margin:104px auto 0;border-radius:var(--r-xl);
+  overflow:hidden;border:1px solid var(--stroke);box-shadow:var(--shadow-2);z-index:1;
+}
+.mb-hero img{width:100%;aspect-ratio:21/8;object-fit:cover;display:block;opacity:.55}
+.mb-hero-body{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;
+  padding:clamp(20px,3.6vw,40px);
+  background:linear-gradient(to top,rgba(4,7,16,.94) 10%,rgba(4,7,16,.45) 55%,transparent);
+}
+.mb-hero h1{font-size:clamp(1.5rem,3.6vw,2.5rem);font-weight:900;line-height:1.25}
+.mb-hero h1 .grad{font-size:inherit}
+.mb-hero p{color:var(--muted);max-width:64ch;font-size:.94rem}
+.mb-hero .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+
+/* ---------- چیدمان اصلی ---------- */
+.mb-app{
+  max-width:var(--max);margin:22px auto 70px;position:relative;z-index:1;
+  display:grid;grid-template-columns:288px 1fr;gap:18px;align-items:start;
+}
+.mb-side{
+  border:1px solid var(--stroke);border-radius:var(--r-lg);background:var(--surface);
+  backdrop-filter:var(--blur);padding:14px;display:flex;flex-direction:column;gap:14px;
+  position:sticky;top:96px;
+}
+.mb-side h2{font-size:.72rem;font-weight:800;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;margin-bottom:8px}
+.mb-brand{display:flex;align-items:center;gap:10px}
+.mb-brand .logo-mark{width:38px;height:38px}
+.mb-brand b{font-size:.98rem;display:block}
+.mb-brand small{font-size:.68rem;color:var(--faint);letter-spacing:.1em}
+
+.mb-new{
+  width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 14px;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:linear-gradient(135deg,rgba(52,224,240,.16),rgba(139,92,246,.16));
+  color:var(--text);font-family:inherit;font-weight:800;font-size:.88rem;cursor:pointer;
+  transition:.22s var(--ease);
+}
+.mb-new:hover{border-color:var(--cyan);box-shadow:0 6px 20px rgba(52,224,240,.2);transform:translateY(-1px)}
+
+.mb-sessions{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto}
+.mb-sess{
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:var(--r-md);
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  font-family:inherit;font-size:.84rem;text-align:start;cursor:pointer;transition:.2s var(--ease);
+}
+.mb-sess:hover{background:var(--surface-2);color:var(--text)}
+.mb-sess.on{border-color:var(--stroke);background:var(--surface-2);color:var(--text)}
+.mb-sess .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-sess .d{opacity:.5;font-size:.8rem;flex:none}
+.mb-empty{font-size:.8rem;color:var(--faint);padding:6px 2px}
+
+.mb-models{display:flex;flex-direction:column;gap:6px}
+.mb-model{
+  display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;border-radius:var(--r-md);
+  border:1px solid var(--stroke);background:var(--surface);color:var(--muted);
+  font-family:inherit;font-size:.83rem;text-align:start;cursor:pointer;transition:.2s var(--ease);
+}
+.mb-model:hover{color:var(--text);border-color:var(--stroke-strong)}
+.mb-model.on{
+  color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 55%,var(--stroke));
+  background:linear-gradient(135deg,rgba(52,224,240,.14),rgba(139,92,246,.10));
+}
+.mb-model .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.mb-model.on .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.mb-model small{display:block;font-size:.68rem;color:var(--faint)}
+
+.mb-secure{
+  border:1px solid var(--stroke);border-radius:var(--r-md);padding:11px 12px;
+  display:flex;flex-direction:column;gap:6px;font-size:.74rem;color:var(--muted);
+  background:var(--surface-2);
+}
+.mb-secure .row{display:flex;align-items:center;gap:7px}
+.mb-secure .ok{color:var(--ok)}
+.mb-secure .warn{color:var(--warning,#f59e0b)}
+.mb-secure b{color:var(--text);font-weight:700}
+
+.mb-field{display:flex;flex-direction:column;gap:6px}
+.mb-field label{font-size:.74rem;color:var(--faint)}
+.mb-field input{
+  width:100%;padding:9px 12px;border-radius:var(--r-md);border:1px solid var(--stroke);
+  background:var(--surface);color:var(--text);font-family:inherit;font-size:.82rem;
+}
+.mb-field input:focus{outline:none;border-color:var(--cyan)}
+
+/* ---------- ستون گفت‌وگو ---------- */
+.mb-main{
+  border:1px solid var(--stroke);border-radius:var(--r-lg);background:var(--surface);
+  backdrop-filter:var(--blur);display:flex;flex-direction:column;overflow:hidden;
+  min-height:min(76svh,720px);
+}
+.mb-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;border-bottom:1px solid var(--stroke);background:var(--surface-2);
+}
+.mb-bar .ttl{font-weight:800;font-size:.95rem;flex:1;min-width:120px}
+.mb-bar .st{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;color:var(--muted)}
+.mb-bar .st i{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.mb-bar .st.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.mb-bar .st.busy i{background:var(--warning,#f59e0b);animation:pulse 1.2s infinite}
+
+.mb-body{
+  flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px;
+  scroll-behavior:smooth;overscroll-behavior:contain;
+}
+.mb-msg{display:flex;flex-direction:column;gap:6px;max-width:86%;animation:mbIn .28s var(--ease)}
+.mb-msg.user{align-self:flex-end;align-items:flex-end}
+.mb-msg.bot{align-self:flex-start;align-items:flex-start}
+.mb-msg .who{font-size:.68rem;color:var(--faint);letter-spacing:.08em;padding:0 6px}
+.mb-msg .bubble{
+  padding:12px 15px;border-radius:var(--r-lg);font-size:.9rem;line-height:1.75;
+  white-space:pre-wrap;word-break:break-word;border:1px solid var(--stroke);
+  background:var(--surface-2);
+}
+.mb-msg.user .bubble{
+  background:linear-gradient(135deg,rgba(52,224,240,.20),rgba(139,92,246,.18));
+  border-color:color-mix(in srgb,var(--cyan) 40%,var(--stroke));
+}
+.mb-msg .bubble pre{
+  direction:ltr;text-align:left;margin:10px 0;padding:12px;border-radius:var(--r-md);
+  background:rgba(0,0,0,.42);border:1px solid var(--stroke);overflow-x:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;
+}
+.mb-msg .bubble code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.84em}
+.mb-msg .bubble p{margin:0 0 8px}
+.mb-msg .bubble p:last-child{margin-bottom:0}
+.mb-msg .bubble a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.mb-msg .mb-img{max-width:100%;border-radius:var(--r-md);border:1px solid var(--stroke);display:block}
+.mb-msg .att{
+  display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:6px 11px;
+  border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--surface);
+  font-size:.74rem;color:var(--muted);
+}
+.mb-msg .att img{width:26px;height:26px;border-radius:6px;object-fit:cover}
+.mb-msg .mb-actions{display:flex;gap:6px}
+.mb-act{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:var(--r-pill);
+  border:1px solid var(--stroke);background:var(--surface);color:var(--muted);
+  font-family:inherit;font-size:.7rem;cursor:pointer;transition:.2s var(--ease);
+}
+.mb-act:hover{color:var(--text);border-color:var(--cyan)}
+.mb-msg .flag{
+  display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 11px;border-radius:var(--r-pill);
+  border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.10);
+  font-size:.7rem;color:#fbbf24;
+}
+
+.mb-empty{
+  align-self:center;margin:auto;text-align:center;display:flex;flex-direction:column;gap:8px;
+  padding:34px 18px;color:var(--muted);
+}
+.mb-empty b{font-size:1.05rem;color:var(--text)}
+.mb-empty p{font-size:.85rem;max-width:44ch;line-height:1.9;margin:0}
+.mb-typing{display:inline-flex;gap:5px;align-items:center;padding:12px 15px}
+.mb-typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:mbDot 1s infinite}
+.mb-typing i:nth-child(2){animation-delay:.15s}
+.mb-typing i:nth-child(3){animation-delay:.3s}
+@keyframes mbDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+@keyframes mbIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+
+/* ---------- ناحیه‌ی ارسال ---------- */
+.mb-compose{padding:12px 14px 16px;border-top:1px solid var(--stroke);background:var(--surface-2)}
+.mb-atts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.mb-ats{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:var(--r-pill);
+  border:1px solid var(--stroke);background:var(--surface);font-size:.74rem;color:var(--muted);
+}
+.mb-ats img{width:26px;height:26px;border-radius:6px;object-fit:cover}
+.mb-ats b{font-weight:600;color:var(--text)}
+.mb-ats button{background:none;border:0;color:var(--faint);cursor:pointer;font-size:.9rem;line-height:1;padding:0}
+.mb-ats button:hover{color:var(--danger)}
+.mb-row{display:flex;align-items:flex-end;gap:9px}
+.mb-row textarea{
+  flex:1;min-width:0;resize:none;max-height:180px;padding:12px 15px;border-radius:var(--r-lg);
+  border:1px solid var(--stroke);background:var(--surface);color:var(--text);
+  font-family:inherit;font-size:.9rem;line-height:1.7;
+}
+.mb-row textarea:focus{outline:none;border-color:var(--cyan)}
+.mb-ico{
+  width:44px;height:44px;flex:none;border-radius:var(--r-pill);border:1px solid var(--stroke);
+  background:var(--surface);color:var(--muted);font-size:1rem;cursor:pointer;
+  display:grid;place-items:center;transition:.2s var(--ease);
+}
+.mb-ico:hover{color:var(--text);border-color:var(--cyan)}
+.mb-send{
+  height:44px;padding:0 20px;flex:none;border-radius:var(--r-pill);border:0;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));color:#06121a;
+  font-family:inherit;font-weight:900;font-size:.9rem;cursor:pointer;
+  box-shadow:0 8px 22px rgba(52,224,240,.25);transition:.22s var(--ease);
+}
+.mb-send:hover{box-shadow:0 12px 32px rgba(139,92,246,.35)}
+.mb-send:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.mb-meta{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.7rem;color:var(--faint)}
+.mb-meta .sp{flex:1}
+
+/* ---------- گزارش فایروال ---------- */
+.mb-fw{
+  max-width:var(--max);margin:0 auto 70px;position:relative;z-index:1;
+  border:1px solid var(--stroke);border-radius:var(--r-lg);background:var(--surface);
+  backdrop-filter:var(--blur);overflow:hidden;
+}
+.mb-fw summary{
+  list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px;
+  font-size:.84rem;font-weight:700;
+}
+.mb-fw summary::-webkit-details-marker{display:none}
+.mb-fw summary .cnt{margin-inline-start:auto;font-size:.72rem;color:var(--faint);font-weight:600}
+.mb-fw table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-align:left}
+.mb-fw th,.mb-fw td{padding:8px 12px;border-top:1px solid var(--stroke)}
+.mb-fw th{color:var(--faint);font-weight:700;letter-spacing:.06em}
+.mb-fw .lv-block{color:#f87171}
+.mb-fw .lv-warn{color:#fbbf24}
+.mb-fw .lv-info{color:var(--muted)}
+.mb-fw .empty{padding:14px 16px;font-size:.8rem;color:var(--faint)}
+
+/* ---------- ریسپانسیو ---------- */
+@media(max-width:1024px){
+  .mb-app{grid-template-columns:1fr}
+  .mb-side{position:static;order:2}
+  .mb-main{order:1;min-height:70svh}
+  .mb-sessions{max-height:180px}
+}
+@media(max-width:600px){
+  .mb-hero img{aspect-ratio:16/9}
+  .mb-hero{margin-top:96px}
+  .mb-body{padding:16px 12px}
+  .mb-msg{max-width:96%}
+  .mb-bar{padding:10px 12px}
+  .mb-compose{padding:10px 10px 14px}
+  .mb-ico{width:42px;height:42px}
+  .mb-send{padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mb-msg,.mb-typing i{animation:none}
+}
+
+/* ---------- حالت کپسولی ---------- */
+body[data-mode="capsule"] .mb-side,
+body[data-mode="capsule"] .mb-main,
+body[data-mode="capsule"] .mb-hero,
+body[data-mode="capsule"] .mb-fw{border-radius:var(--r-xl)}
+body[data-mode="capsule"] .mb-send,
+body[data-mode="capsule"] .mb-new{border-radius:var(--r-pill)}

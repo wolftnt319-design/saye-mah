@@ -953,3 +953,155 @@ body[data-mode="capsule"] .card::after{opacity:.7}
   font-size:.72rem;color:var(--faint);line-height:1.6;
 }
 body.drawer-open{overflow:hidden}
+
+/* ============================================================
+   فیلم معرفی کنار منوی ورود به چت (نسخه‌ی ۴٫۴)
+   ============================================================ */
+.auth-gate{padding:clamp(20px,3.4vw,40px) clamp(16px,3vw,32px)}
+.auth-grid{
+  display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+  gap:clamp(18px,3vw,38px);align-items:center;width:100%;max-width:1120px;margin:0 auto;
+}
+.auth-panel{width:100%;max-width:470px;justify-self:center;display:flex;flex-direction:column}
+.auth-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.auth-head .auth-logo{width:62px;height:62px;flex:none;margin:0}
+.auth-head h2{font-size:1.32rem;margin:0 0 3px;line-height:1.35}
+.auth-head .sub{margin:0;font-size:.82rem;line-height:1.65}
+.auth-film{min-width:0;display:flex;align-items:center;justify-content:center}
+
+.film{
+  position:relative;margin:0;width:100%;max-width:640px;border-radius:var(--r-lg);
+  overflow:hidden;border:1px solid transparent;
+  background:
+    linear-gradient(180deg,color-mix(in srgb,var(--bg-2) 94%,#000),color-mix(in srgb,var(--bg-2) 90%,#000)) padding-box,
+    linear-gradient(135deg,rgba(52,224,240,.85),rgba(139,92,246,.8) 48%,rgba(244,114,182,.72)) border-box;
+  box-shadow:0 26px 80px rgba(4,8,20,.62),0 0 44px rgba(52,224,240,.10);
+}
+.film-stage{position:relative;aspect-ratio:16/9;background:#04060d;overflow:hidden}
+.film-stage::after{
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 110%,rgba(4,6,13,.55),transparent 60%);
+  opacity:.85;transition:opacity .3s var(--ease);
+}
+.film.is-playing .film-stage::after{opacity:.45}
+.film-video{width:100%;height:100%;display:block;object-fit:cover;background:#04060d;cursor:pointer}
+.film-chip{
+  position:absolute;top:12px;inset-inline-start:12px;z-index:3;
+  padding:5px 10px;border-radius:var(--r-pill);font-size:.6rem;font-weight:800;
+  letter-spacing:.14em;color:#d8f7ff;background:rgba(4,8,20,.55);
+  border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);
+}
+.film-big{
+  position:absolute;inset:0;margin:auto;z-index:4;width:76px;height:76px;border-radius:50%;
+  display:grid;place-items:center;color:#04121a;font-size:1.5rem;line-height:1;
+  padding-inline-start:5px;border:1px solid rgba(255,255,255,.5);
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  box-shadow:0 18px 46px rgba(52,224,240,.35),0 0 0 10px rgba(255,255,255,.06);
+  transition:opacity .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease);
+}
+.film-big:hover{transform:scale(1.06);box-shadow:0 22px 56px rgba(52,224,240,.45),0 0 0 14px rgba(255,255,255,.08)}
+.film.is-playing .film-big{opacity:0;visibility:hidden;transform:scale(.78);pointer-events:none}
+.film.is-broken .film-big{display:none}
+
+.film-controls{
+  position:absolute;inset-inline:0;bottom:0;z-index:5;
+  display:flex;align-items:center;gap:9px;padding:10px 12px 12px;
+  background:linear-gradient(0deg,rgba(3,6,14,.9),rgba(3,6,14,.45) 55%,transparent);
+  opacity:0;transform:translateY(8px);transition:opacity .28s var(--ease),transform .28s var(--ease);
+}
+.film:hover .film-controls,
+.film:focus-within .film-controls,
+.film.is-paused .film-controls{opacity:1;transform:none}
+.film-btn{
+  flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font-size:.85rem;line-height:1;color:#eaf6ff;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);transition:.2s var(--ease);
+}
+.film-btn:hover{background:rgba(255,255,255,.2);border-color:var(--cyan);color:#fff}
+.film-btn:focus-visible,.film-big:focus-visible,.film-track:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:3px;
+}
+.film-track{
+  position:relative;flex:1;min-width:40px;height:6px;border-radius:99px;
+  background:rgba(255,255,255,.24);cursor:pointer;touch-action:none;
+}
+.film-track i{
+  position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+  box-shadow:0 0 12px rgba(52,224,240,.65);
+}
+.film-time{flex:none;font-family:var(--font-en);font-size:.68rem;color:#cfe4f7;opacity:.9;letter-spacing:.02em}
+
+.film-cap{
+  display:flex;flex-direction:column;gap:4px;padding:13px 16px 15px;
+  border-top:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);
+}
+.film-cap b{font-size:.9rem}
+.film-cap > span{font-size:.75rem;line-height:1.7;color:var(--muted)}
+.film-cap .film-sound{color:var(--cyan);font-size:.72rem;font-weight:700}
+.film-cap .film-sound[hidden]{display:none}
+
+.film-fallback{
+  position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:12px;
+  align-items:center;justify-content:center;text-align:center;padding:20px;
+  background:rgba(4,7,15,.86);backdrop-filter:blur(8px);
+}
+.film-fallback[hidden]{display:none}
+.film-fallback b{font-size:.86rem;color:var(--text);line-height:1.7}
+.film.is-broken .film-stage{aspect-ratio:16/9}
+
+/* چیدمان موبایل/تبلت: فرم اول، فیلم بلافاصله بعد از آن */
+@media(max-width:1024px){
+  .auth-grid{grid-template-columns:1fr;gap:20px}
+  .auth-panel{max-width:560px}
+  .auth-film{width:100%}
+  .film{max-width:640px;margin-inline:auto}
+}
+@media(max-width:600px){
+  .auth-gate{padding:18px 12px 22px}
+  .auth-head{gap:10px;margin-bottom:12px}
+  .auth-head .auth-logo{width:52px;height:52px}
+  .auth-head h2{font-size:1.16rem}
+  .film-big{width:62px;height:62px;font-size:1.2rem}
+  .film-controls{gap:7px;padding:8px 9px 10px}
+  .film-btn{width:29px;height:29px;font-size:.78rem}
+  .film-time{font-size:.62rem}
+  .film-cap{padding:11px 13px 13px}
+}
+/* روی دستگاه‌های لمسی کنترل‌ها همیشه دیده شوند (hover وجود ندارد) */
+@media(hover:none){
+  .film-controls{opacity:1;transform:none}
+}
+/* احترام به prefers-reduced-motion */
+@media(prefers-reduced-motion:reduce){
+  .film-big,.film-controls,.film,.film-video{transition:none !important}
+  .film-big:hover{transform:none}
+}
+
+/* ============================================================
+   اصلاح کشوی منو (ساختار آیکن/متن/فلش که در CSS انتظار می‌رفت)
+   ============================================================ */
+.nd-head .logo{flex:1;min-width:0;font-size:.95rem}
+.nd-head .logo small{font-size:.62rem;letter-spacing:.12em}
+.nd-link .ic{font-size:1.05rem;flex:none;width:24px;text-align:center;line-height:1.4}
+.nd-link .tx{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.nd-link .tx b{font-size:.9rem;line-height:1.5}
+.nd-link .tx small{font-size:.71rem;color:var(--faint);line-height:1.6;overflow:hidden;text-overflow:ellipsis}
+.nd-link .ar{color:var(--faint);font-size:.95rem;flex:none;opacity:.7;transition:.2s var(--ease)}
+.nd-link:hover .ar{opacity:1;color:var(--cyan)}
+html[dir="ltr"] .nd-link .ar{transform:rotate(180deg)}
+html[dir="ltr"] .nd-link:hover{transform:translateX(3px)}
+
+
+/* صفحه‌ی ورود تمام‌عرض: ستون خالی پروفایل در حالت مهمان حذف می‌شود */
+body.chat-guest .chat-layout{grid-template-columns:minmax(0,1fr)}
+body.chat-guest .chat-main{min-height:0}
+body.chat-guest .auth-gate{padding:clamp(18px,3vw,34px)}
+
+/* فیلم در حالت تمام‌صفحه (کنترل‌ها هم داخل صحنه‌اند تا در تمام‌صفحه کار کنند) */
+.film-stage:fullscreen{aspect-ratio:auto;width:100%;height:100%;background:#000;border-radius:0}
+.film-stage:fullscreen .film-video{object-fit:contain;width:100%;height:100%}
+.film-stage:fullscreen .film-controls{opacity:1;transform:none;padding:16px 22px 20px}
+.film-video:fullscreen{object-fit:contain;background:#000;width:100%;height:100%}
+.film-video::-webkit-media-controls{display:none !important}

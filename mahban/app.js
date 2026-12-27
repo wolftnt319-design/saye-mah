@@ -21,6 +21,41 @@
   const t = (k, f) => (window.SM && SM.i18n ? SM.i18n.t(k, f) : (f || k));
   const esc = s => String(s == null ? '' : s);
 
+  /* ---------- دروازه‌های امنیتی خروجی مدل/حافظه ---------- */
+  // فقط نشانی‌های http(s) بدون اعتبارنامه پذیرفته می‌شوند (javascript:/data: رد)
+  function safeHttpUrl(raw) {
+    try {
+      const u = new URL(String(raw == null ? '' : raw));
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      if (u.username || u.password) return '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+  // تصویر تولیدشده فقط از دامنه‌ی مجاز https و از طریق فایروال (L2/L5)
+  function safeImageUrl(raw) {
+    const fw = FW();
+    const href = safeHttpUrl(raw);
+    if (!href) return '';
+    try {
+      const u = new URL(href);
+      if (u.protocol !== 'https:') return '';
+      if (fw && fw.isSafeImageUrl) return fw.isSafeImageUrl(u.href) ? u.href : '';
+      return /(^|\.)image\.pollinations\.ai$/i.test(u.hostname) ? u.href : '';
+    } catch (e) { return ''; }
+  }
+  // پیوست تصویری فقط data:image از نوع‌های امن
+  function safeDataImage(raw) {
+    const v = String(raw == null ? '' : raw);
+    return /^data:image\/(png|jpe?g|webp|gif|avif);base64,[a-z0-9+/=\s]+$/i.test(v) ? v : '';
+  }
+  function sameStr(a, b) {
+    const x = String(a), y = String(b);
+    if (x.length !== y.length) return false;
+    let d = 0;
+    for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
+    return d === 0;
+  }
+
   /* ---------- مدل‌ها ---------- */
   const MODELS = [
     { id: 'openai', name: 'GPT-4o mini', by: 'Pollinations · رایگان', vision: true, temp: .7 },
@@ -38,7 +73,6 @@
   const LS_VERIFIER = 'sm_mahban_verifier';
   const LS_MODEL = 'sm_mahban_model';
   const LS_KEY = 'sm_mahban_key';
-  const SS_PASS = 'sm_mahban_pass';
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -52,8 +86,10 @@
   let modelId = store.get(LS_MODEL, 'openai') || 'openai';
   let atts = [];              // پیوست‌های آماده برای ارسال
   let busy = false;
-  let pass = '';              // فقط در حافظه/همین تب
+  let pass = '';              // فقط در حافظه/همین تب — هرگز ذخیره نمی‌شود
   let unlocked = false;
+  let locked = false;         // گاوصندوق رمزی موجود است و باز نشده
+  let vaultPresent = false;   // آیا نسخه‌ی رمزنگاری‌شده روی دستگاه هست؟
 
   const model = () => MODELS.find(m => m.id === modelId) || MODELS[0];
   const cur = () => sessions.find(s => s.id === currentId) || null;
@@ -61,45 +97,96 @@
   /* ---------- ذخیره‌سازی ---------- */
   async function sha256(s) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-    return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+  }
+
+  // بررسی عبارت رمز گاوصندوق: PBKDF2-SHA256 با نمک تصادفی (نه هش سریع)
+  const VERIFIER_ITER = 210000;
+  function randB64(n) {
+    const a = crypto.getRandomValues(new Uint8Array(n));
+    return btoa(String.fromCharCode.apply(null, a));
+  }
+  async function passHash(pass, saltB64) {
+    const enc = new TextEncoder();
+    const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt, iterations: VERIFIER_ITER, hash: 'SHA-256' }, base, 256);
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
   }
 
   async function save() {
     const fw = FW();
+    // هرگز روی گاوصندوق قفل‌شده نمی‌نویسیم؛ وگرنه نسخه‌ی رمزنگاری‌شده پاک می‌شد.
+    if (locked) return;
     const payload = { v: 1, sessions };
     try {
       if (pass && fw) {
         const blob = await fw.encryptJSON(payload, pass);
         store.set(LS_VAULT, JSON.stringify(blob));
         store.del(LS_SESS);
+        vaultPresent = true;
+      } else if (vaultPresent) {
+        // گاوصندوق رمزی داریم ولی رمز در حافظه نیست → هیچ نوشتنی انجام نشود
+        return;
       } else {
         store.set(LS_SESS, JSON.stringify(payload));
-        store.del(LS_VAULT);
       }
     } catch (e) { /* حافظه‌ی پر است یا حالت خصوصی */ }
   }
 
+  // پاک‌سازی نشست‌های ذخیره‌شده: ساختار درست، سقف طول و فقط فیلدهای شناخته‌شده
+  function sanitizeSessions(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(s => s && typeof s === 'object' && typeof s.id === 'string').slice(0, 100).map(s => ({
+      id: String(s.id).slice(0, 40),
+      title: String(s.title == null ? '' : s.title).slice(0, 80),
+      model: String(s.model == null ? '' : s.model).slice(0, 40),
+      ts: Number(s.ts) || Date.now(),
+      msgs: (Array.isArray(s.msgs) ? s.msgs : []).filter(m => m && typeof m === 'object' && typeof m.content === 'string')
+        .slice(-200).map(m => ({
+          role: m.role === 'user' ? 'user' : 'bot',
+          ts: Number(m.ts) || Date.now(),
+          content: String(m.content).slice(0, 20000),
+          raw: typeof m.raw === 'string' ? m.raw.slice(0, 20000) : '',
+          kind: m.kind === 'image' ? 'image' : 'text',
+          model: typeof m.model === 'string' ? m.model.slice(0, 40) : '',
+          modelName: typeof m.modelName === 'string' ? m.modelName.slice(0, 60) : '',
+          flag: typeof m.flag === 'string' ? m.flag.slice(0, 200) : '',
+          att: (Array.isArray(m.att) ? m.att : []).slice(0, 5).filter(a => a && typeof a === 'object').map(a => ({
+            kind: a.kind === 'image' ? 'image' : 'text',
+            name: String(a.name == null ? '' : a.name).slice(0, 80),
+            text: typeof a.text === 'string' ? a.text.slice(0, 200 * 1024) : '',
+            dataUrl: typeof a.dataUrl === 'string' ? a.dataUrl.slice(0, 2 * 1024 * 1024) : '',
+            size: Number(a.size) || 0
+          }))
+        }))
+    }));
+  }
+
   async function load() {
     const fw = FW();
-    pass = store.get(SS_PASS, '') || '';
-    // ابتدا نسخه‌ی رمزنگاری‌شده را بررسی کن
+    // عبارت رمز گاوصندوق هرگز ذخیره نمی‌شود (نه sessionStorage نه localStorage)؛
+    // فقط در حافظه‌ی همین تب می‌ماند و بعد از رفرش دوباره پرسیده می‌شود.
     const vault = store.get(LS_VAULT, '');
+    vaultPresent = !!vault;
     if (vault && fw) {
-      if (!pass) { unlocked = false; sessions = []; return; }
+      if (!pass) { locked = true; unlocked = false; sessions = []; return; }
       try {
         const payload = await fw.decryptJSON(JSON.parse(vault), pass);
-        sessions = Array.isArray(payload.sessions) ? payload.sessions : [];
-        unlocked = true;
+        sessions = sanitizeSessions(payload.sessions);
+        locked = false; unlocked = true;
         return;
       } catch (e) {
-        unlocked = false; sessions = [];
+        locked = true; unlocked = false; sessions = [];
         return;
       }
     }
+    locked = false;
     unlocked = true;
     try {
       const raw = JSON.parse(store.get(LS_SESS, '') || 'null');
-      sessions = raw && Array.isArray(raw.sessions) ? raw.sessions : [];
+      sessions = sanitizeSessions(raw && raw.sessions);
     } catch (e) { sessions = []; }
   }
 
@@ -114,8 +201,16 @@
       else if (m[2] != null) { const b = document.createElement('strong'); b.textContent = m[2]; parent.appendChild(b); }
       else if (m[3] != null) { const i = document.createElement('em'); i.textContent = m[3]; parent.appendChild(i); }
       else if (m[4] != null) {
-        const a = document.createElement('a'); a.textContent = m[4]; a.href = m[5];
-        a.target = '_blank'; a.rel = 'noopener noreferrer'; parent.appendChild(a);
+        const href = safeHttpUrl(m[5]);
+        if (href) {
+          const a = document.createElement('a'); a.textContent = m[4]; a.href = href;
+          a.target = '_blank'; a.rel = 'noopener noreferrer nofollow';
+          a.referrerPolicy = 'no-referrer';
+          parent.appendChild(a);
+        } else {
+          // نشانی خطرناک (javascript:/data:) به متن ساده تبدیل می‌شود
+          parent.appendChild(document.createTextNode(m[4]));
+        }
       }
       last = re.lastIndex;
     }
@@ -196,17 +291,29 @@
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
     if (m.kind === 'image') {
-      const img = document.createElement('img');
-      img.className = 'mb-img';
-      img.alt = t('mb.genImage', 'تصویر ساخته‌شده با هوش مصنوعی');
-      img.src = m.content;               // فقط از دامنه‌ی مجاز (L2/L5)
-      const a = document.createElement('a');
-      a.className = 'mb-act';
-      a.href = m.content; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.textContent = t('mb.open', 'باز کردن');
-      wrap.appendChild(bubble); bubble.appendChild(img);
-      const act = document.createElement('div'); act.className = 'mb-actions'; act.appendChild(a);
-      wrap.appendChild(act);
+      const src = safeImageUrl(m.content);
+      if (!src) {
+        // اگر داده‌ی ذخیره‌شده دست‌کاری شده باشد، هیچ نشانی اجرا/بارگذاری نمی‌شود
+        const p = document.createElement('p');
+        p.className = 'mb-blocked';
+        p.textContent = t('mb.imgBlocked', 'فایروال (L5) این نشانی تصویر را نپذیرفت؛ فقط تصویر دامنه‌ی مجاز نمایش داده می‌شود.');
+        bubble.appendChild(p);
+        wrap.appendChild(bubble);
+      } else {
+        const img = document.createElement('img');
+        img.className = 'mb-img';
+        img.alt = t('mb.genImage', 'تصویر ساخته‌شده با هوش مصنوعی');
+        img.referrerPolicy = 'no-referrer';
+        img.src = src;                     // فقط از دامنه‌ی مجاز (L2/L5)
+        const a = document.createElement('a');
+        a.className = 'mb-act';
+        a.href = src; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.referrerPolicy = 'no-referrer';
+        a.textContent = t('mb.open', 'باز کردن');
+        wrap.appendChild(bubble); bubble.appendChild(img);
+        const act = document.createElement('div'); act.className = 'mb-actions'; act.appendChild(a);
+        wrap.appendChild(act);
+      }
     } else {
       renderContent(bubble, m.content);
       wrap.appendChild(bubble);
@@ -217,8 +324,14 @@
         const chip = document.createElement('span');
         chip.className = 'att';
         if (at.kind === 'image') {
-          const im = document.createElement('img'); im.src = at.dataUrl; im.alt = '';
-          chip.appendChild(im);
+          const data = safeDataImage(at.dataUrl);
+          if (data) {
+            const im = document.createElement('img'); im.src = data; im.alt = ''; im.referrerPolicy = 'no-referrer';
+            chip.appendChild(im);
+          } else {
+            const ic = document.createElement('span'); ic.setAttribute('aria-hidden', 'true'); ic.textContent = '🖼️';
+            chip.appendChild(ic);
+          }
         }
         const nm = document.createElement('b'); nm.textContent = at.name;
         chip.appendChild(nm);
@@ -269,6 +382,7 @@
 
   /* ---------- نشست‌ها ---------- */
   function newSession() {
+    if (locked) return null;
     const s = {
       id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       title: t('mb.newChat', 'گفت‌وگوی جدید'),
@@ -279,6 +393,7 @@
     sessions.unshift(s);
     currentId = s.id;
     save(); renderSessions(); renderMessages();
+    return s;
   }
 
   function renderSessions() {
@@ -351,8 +466,11 @@
       const chip = document.createElement('span');
       chip.className = 'mb-ats';
       if (at.kind === 'image') {
-        const im = document.createElement('img'); im.src = at.dataUrl; im.alt = '';
-        chip.appendChild(im);
+        const data = safeDataImage(at.dataUrl);
+        if (data) {
+          const im = document.createElement('img'); im.src = data; im.alt = ''; im.referrerPolicy = 'no-referrer';
+          chip.appendChild(im);
+        }
       }
       const nm = document.createElement('b');
       nm.textContent = at.name + ' · ' + Math.round(at.size / 1024) + 'KB';
@@ -374,7 +492,8 @@
         if (f.size > (fw ? fw.LIMITS.fileImage : 1500 * 1024)) { toast(t('mb.imgBig', 'تصویر خیلی بزرگ است (سقف ۱٫۵ مگابایت).')); return; }
         const rd = new FileReader();
         rd.onload = () => downscale(rd.result, dataUrl => {
-          atts.push({ kind: 'image', name: f.name, dataUrl, size: Math.round(dataUrl.length * .75) });
+          const name = String(f.name || 'image').replace(/[\r\n\t]+/g, ' ').slice(0, 80);
+          atts.push({ kind: 'image', name, dataUrl, size: Math.round(dataUrl.length * .75) });
           renderAtts();
         });
         rd.readAsDataURL(f);
@@ -382,7 +501,8 @@
         if (f.size > (fw ? fw.LIMITS.fileText : 200 * 1024)) { toast(t('mb.txtBig', 'فایل متنی خیلی بزرگ است (سقف ۲۰۰ کیلوبایت).')); return; }
         const rd = new FileReader();
         rd.onload = () => {
-          atts.push({ kind: 'text', name: f.name, text: String(rd.result).slice(0, 200 * 1024), size: f.size });
+          const name = String(f.name || 'file').replace(/[\r\n\t]+/g, ' ').slice(0, 80);
+          atts.push({ kind: 'text', name, text: String(rd.result).slice(0, 200 * 1024), size: f.size });
           renderAtts();
         };
         rd.readAsText(f);
@@ -443,6 +563,8 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: m.id, messages, temperature: m.temp }),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
         signal: ctl.signal
       });
       if (!res.ok) throw new Error('http ' + res.status);
@@ -457,14 +579,17 @@
 
   async function callPollinationsGet(m, messages) {
     const fw = FW();
-    const url = 'https://text.pollinations.ai/' + encodeURIComponent(messages.map(x => x.content).join('\n').slice(0, 1500))
+    // در حالت GET فقط آخرین پیام (که خودش داخل حصار داده است) فرستاده می‌شود؛
+    // نه تاریخچه و نه دستورالعمل سیستم — تا کمترین داده در URL/لاگ بیفتد.
+    const last = messages[messages.length - 1] || { content: '' };
+    const url = 'https://text.pollinations.ai/' + encodeURIComponent(String(last.content || '').slice(0, 1500))
       + '?model=' + encodeURIComponent(m.id);
     const safe = fw ? fw.assertUrl(url, 'mahban:chat') : new URL(url);
     if (!safe) throw new Error('fw');
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 60000);
     try {
-      const res = await fetch(safe.href, { signal: ctl.signal });
+      const res = await fetch(safe.href, { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
       if (!res.ok) throw new Error('http ' + res.status);
       return await res.text();
     } finally { clearTimeout(timer); }
@@ -474,7 +599,7 @@
     const fw = FW();
     const key = store.get(LS_KEY, '').trim();
     if (!/^AIza[0-9A-Za-z_-]{10,}$/.test(key)) throw new Error('key');
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key);
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
     const safe = fw ? fw.assertUrl(url, 'mahban:gemini') : new URL(url);
     if (!safe) throw new Error('fw');
     const body = {
@@ -489,8 +614,12 @@
     const timer = setTimeout(() => ctl.abort(), 60000);
     try {
       const res = await fetch(safe.href, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body), signal: ctl.signal
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: ctl.signal
       });
       if (!res.ok) throw new Error('http ' + res.status);
       const d = await res.json();
@@ -506,6 +635,7 @@
     const ta = $('#mbInput');
     const raw = String(ta.value || '').trim();
     if (!raw || busy) return;
+    if (locked) { toast(t('mb.vaultLocked', 'گاوصندوق رمزی قفل است؛ اول عبارت رمز را از بخش «گاوصندوق» وارد کن.')); return; }
     const fw = FW();
     const s = cur() || newSession(), ss = cur();
     if (!ss) return;
@@ -545,7 +675,14 @@
     let prompt = userMsg.raw;
     const textAtts = userMsg.att.filter(a => a.kind === 'text');
     if (textAtts.length) {
-      prompt += '\n\n' + textAtts.map(a => '«پیوست: ' + a.name + '»\n' + (a.text || '')).join('\n---\n');
+      // متن پیوست هم مثل خود پیام داخل حصار داده می‌رود و اسکن می‌شود؛
+      // نام فایل هم فقط برچسب است و کنترول‌کاراکتر/خط جدید ندارد.
+      prompt += '\n\n' + textAtts.map(a => {
+        const label = String(a.name || 'file').replace(/[\r\n\t]+/g, ' ').slice(0, 80);
+        const body = fw ? fw.fencePrompt(String(a.text || '')) : String(a.text || '');
+        if (fw) fw.defend(body);
+        return '«پیوست: ' + label + '»\n' + body;
+      }).join('\n---\n');
     }
     const m = model();
     const withImg = m.vision && userMsg.att.some(a => a.kind === 'image');
@@ -591,6 +728,7 @@
   /* ---------- ساخت تصویر ---------- */
   async function genImage(prompt, ss) {
     const fw = FW();
+    if (locked) { toast(t('mb.vaultLocked', 'گاوصندوق رمزی قفل است؛ اول عبارت رمز را از بخش «گاوصندوق» وارد کن.')); return; }
     if (!prompt) { toast(t('mb.imgNeed', 'بعد از /image توضیح تصویر را بنویس.')); return; }
     if (fw && !fw.rateOk('mahban-img')) { toast(t('mb.rate', 'تعداد درخواست‌ها زیاد است؛ کمی صبر کن.')); return; }
     const cl = fw ? fw.cleanText(prompt, 800) : { text: prompt.slice(0, 800) };
@@ -649,11 +787,17 @@
     if (!fw) return;
     const v = String(p || '').trim();
     if (!v) { toast(t('mb.passNeed', 'عبارت رمز خالی است.')); return; }
-    const salt = Math.random().toString(36).slice(2);
-    const hash = await sha256(salt + '|' + v);
-    store.set(LS_VERIFIER, JSON.stringify({ salt, hash }));
-    store.set(SS_PASS, v);
+    if (!(window.crypto && crypto.subtle && crypto.getRandomValues)) {
+      toast(t('mb.passBad', 'عبارت رمز درست نیست.'));
+      return;
+    }
+    const salt = randB64(16);
+    const hash = await passHash(v, salt);
+    store.set(LS_VERIFIER, JSON.stringify({ v: 2, salt, hash }));
     pass = v;
+    vaultPresent = true;
+    locked = false;
+    unlocked = true;
     await save();
     toast(t('mb.passOnOk', 'رمزنگاری محلی فعال شد.'));
     renderSecure();
@@ -664,21 +808,29 @@
     const ver = store.get(LS_VERIFIER, '');
     if (!ver) { toast(t('mb.noVault', 'هنوز گاوصندوق رمزی ساخته نشده است.')); return; }
     try {
-      const { salt, hash } = JSON.parse(ver);
-      const got = await sha256(salt + '|' + v);
-      if (got !== hash) { toast(t('mb.passBad', 'عبارت رمز درست نیست.')); return; }
+      const parsed = JSON.parse(ver);
+      if (!parsed || typeof parsed !== 'object' || typeof parsed.hash !== 'string') throw new Error('bad-verifier');
+      const modern = parsed.v === 2 && typeof parsed.salt === 'string';
+      const got = modern ? await passHash(v, parsed.salt) : await sha256(String(parsed.salt) + '|' + v);
+      if (!sameStr(got, parsed.hash)) { toast(t('mb.passBad', 'عبارت رمز درست نیست.')); return; }
+      if (!modern) {
+        // ارتقای بی‌صدا به PBKDF2 برای گاوصندوق‌های قدیمی
+        const salt = randB64(16);
+        store.set(LS_VERIFIER, JSON.stringify({ v: 2, salt, hash: await passHash(v, salt) }));
+      }
     } catch (e) { toast(t('mb.passBad', 'عبارت رمز درست نیست.')); return; }
-    store.set(SS_PASS, v); pass = v;
+    pass = v;
     await load();
+    if (locked) { toast(t('mb.passBad', 'عبارت رمز درست نیست.')); return; }
     unlocked = true;
     toast(t('mb.passUnlock', 'گاوصندوق باز شد.'));
     renderSecure(); renderSessions(); renderMessages();
   }
   function lockNow() {
     pass = '';
-    store.del(SS_PASS);
     sessions = [];
     unlocked = false;
+    locked = vaultPresent;
     renderSecure(); renderSessions(); renderMessages();
     toast(t('mb.locked', 'قفل شد؛ گاوصندوق رمزی بسته است.'));
   }
@@ -751,7 +903,10 @@
   async function init() {
     if (!$('#mbBody')) return;
     await load();
-    if (!sessions.length) { newSessionSilent(); }
+    if (locked) {
+      currentId = null;
+      toast(t('mb.vaultLocked', 'گاوصندوق رمزی قفل است؛ اول عبارت رمز را از بخش «گاوصندوق» وارد کن.'));
+    } else if (!sessions.length) { newSessionSilent(); }
     else { currentId = sessions[0].id; }
     renderModels(); renderSessions(); renderMessages(); renderStatus(); renderSecure(); renderAtts(); renderFw();
 

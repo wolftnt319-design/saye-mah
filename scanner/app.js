@@ -25,14 +25,18 @@
   function fetchJSON(url, ms, opts) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), ms);
-    return fetch(url, Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {}))
+    return fetch(url, Object.assign({
+      signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
+    }, opts || {}))
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .finally(() => clearTimeout(timer));
   }
   function fetchAny(url, ms, opts) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), ms);
-    return fetch(url, Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {}))
+    return fetch(url, Object.assign({
+      signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
+    }, opts || {}))
       .finally(() => clearTimeout(timer));
   }
   // خواندن متن پاسخ با سقف حجم؛ اگر پاسخ بزرگ‌تر بود، فقط بخش اول خوانده می‌شود
@@ -66,10 +70,31 @@
     let u;
     try { u = new URL(s); } catch (e) { return { error: 'format' }; }
     if (!/^https?:$/.test(u.protocol)) return { error: 'protocol' };
-    const host = u.hostname.replace(/\.$/, '');
-    if (!host || (!/\./.test(host) && !/^\d+\.\d+\.\d+\.\d+$/.test(host) && host !== 'localhost')) return { error: 'format' };
+    const host = u.hostname.replace(/\.$/, '').toLowerCase();
+    if (!host) return { error: 'format' };
     if (!/^[a-z0-9.-]+$/i.test(host)) return { error: 'charset' };
+    // جلوگیری از اسکن شبکه‌ی داخلی/لوکال با سوءاستفاده از مرورگر بازدیدکننده
+    if (isPrivateHost(host)) return { error: 'private' };
+    if (!/\./.test(host) && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) return { error: 'format' };
     return { url: u, host, origin: u.origin };
+  }
+
+  // میزبان‌های داخلی، لوپ‌بک و لینک‌لوکال هرگز هدف اسکن نمی‌شوند
+  function isPrivateHost(host) {
+    const h = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
+    if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') ||
+        h.endsWith('.internal') || h.endsWith('.home.arpa')) return true;
+    if (h === '::1' || h === '::' || h.startsWith('fe80:') || /^f[cd][0-9a-f]{2}:/.test(h)) return true;
+    const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (m) {
+      const a = +m[1], b = +m[2];
+      if (a === 0 || a === 10 || a === 127) return true;
+      if (a === 169 && b === 254) return true;
+      if (a === 172 && b >= 16 && b <= 31) return true;
+      if (a === 192 && b === 168) return true;
+      if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+    }
+    return false;
   }
   // دامنه‌ی اصلی (حذف www و زیردامنه‌های معمول) برای پرس‌وجوی DMARC
   function apexDomain(host) {
@@ -167,7 +192,8 @@
         empty: pick('آدرس سایت را وارد کن.', 'Enter a website address.'),
         format: pick('آدرس معتبر نیست. نمونه: example.com یا https://www.example.com', 'Invalid address. Example: example.com or https://www.example.com'),
         protocol: pick('فقط آدرس‌های http و https پشتیبانی می‌شوند.', 'Only http and https are supported.'),
-        charset: pick('نام دامنه کاراکتر غیرمجاز دارد.', 'The domain contains invalid characters.')
+        charset: pick('نام دامنه کاراکتر غیرمجاز دارد.', 'The domain contains invalid characters.'),
+        private: pick('آدرس‌های داخلی، لوکال و شبکه‌ی خصوصی (مثل localhost یا 192.168.x) به‌دلیل امنیت اسکن نمی‌شوند.', 'Internal, loopback and private-network addresses (e.g. localhost or 192.168.x) are not scanned, for security.')
       };
       out.innerHTML = card({ status: 'bad', title: t('sp.invalid', 'آدرس نامعتبر است'), desc: map[parsed.error] });
       btn.disabled = false; btn.innerHTML = btnHTML; return;

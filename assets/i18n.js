@@ -71,7 +71,7 @@
     'nd.openMenu': ['باز کردن منو', 'Open menu'],
     'nd.closeMenu': ['بستن منو', 'Close menu'],
     'nd.close': ['بستن', 'Close'],
-    'nd.foot': ['سایه‌ی ماه · نسخه‌ی ۴٫۳', 'Saye Mah · v4.3'],
+    'nd.foot': ['سایه‌ی ماه · نسخه‌ی ۴٫۴', 'Saye Mah · v4.4'],
     'nd.version': ['نسخه‌ی سایت', 'Site version'],
 
     'svc.tag': ['// خدمات ما', '// What we do'],
@@ -204,6 +204,8 @@
 
     /* ---------- ماه‌بان ---------- */
     'mb.tag': ['// دستیار هوش مصنوعی', '// AI assistant'],
+    'mb.vaultLocked': ['گاوصندوق رمزی قفل است؛ اول عبارت رمز را از بخش «گاوصندوق» وارد کن.', 'The encrypted vault is locked — enter its passphrase in the Vault section first.'],
+    'mb.imgBlocked': ['فایروال (L5) این نشانی تصویر را نپذیرفت؛ فقط تصویر دامنه‌ی مجاز نمایش داده می‌شود.', 'Firewall (L5) rejected this image address; only allow-listed hosts are rendered.'],
     'mb.homeTitle': ['ماه‌بان — چت با مدل‌های رایگان', 'Mahban — chat with free models'],
     'mb.homeSub': ['GPT-4o mini، Llama، Mistral، DeepSeek و Gemini؛ محیط چت زیبا و امن، ارسال فایل و ساخت تصویر — بدون ثبت‌نام و بدون ذخیره‌ی داده در سرور سایت.', 'GPT-4o mini, Llama, Mistral, Deepseek and Gemini; a beautiful secure chat with file upload and image generation — no sign-up, nothing stored on the site’s server.'],
     'mb.homeCard': ['🤖 یک محیط چت کامل و امن', '🤖 A complete, secure chat space'],
@@ -378,7 +380,22 @@
     'cp.logoutDone': ['👋 از حساب خارج شدی.', '👋 Signed out.'],
     'ct.fill': ['لطفاً نام و پیام را کامل کن.', 'Please fill in your name and message.'],
     'cp.noCrypto': ['رمزنگاری مرورگر در دسترس نیست. صفحه باید با HTTPS باز شود (یا روی localhost اجرا شود).', 'Browser cryptography is unavailable. The page must be served over HTTPS (or from localhost).'],
+    'cp.noCryptoT': ['رمزنگاری در دسترس نیست', 'Cryptography unavailable'],
     'cp.locked': ['برای امنیت، بعد از بستن تب باید دوباره وارد شوی.', 'For security, closing the tab requires signing in again.'],
+    // فیلم معرفی (کنار منوی ورود)
+    'cp.filmTitle': ['سایه‌ی ماه در یک نگاه', 'Saye Mah at a glance'],
+    'cp.filmDesc': ['۴۶ ثانیه از دنیای ما: امنیت، هوش مصنوعی و کدی که در سایه‌ی ماه نوشته می‌شود — با صدا ببین.', '46 seconds of our world: security, AI and the code we write in the moonlight — watch it with sound.'],
+    'cp.filmPlay': ['پخش فیلم', 'Play film'],
+    'cp.filmPause': ['توقف فیلم', 'Pause film'],
+    'cp.filmToggle': ['پخش / توقف', 'Play / pause'],
+    'cp.filmMute': ['قطع صدا', 'Mute'],
+    'cp.filmUnmute': ['روشن کردن صدا', 'Unmute'],
+    'cp.filmFull': ['تمام‌صفحه', 'Full screen'],
+    'cp.filmExitFull': ['خروج از تمام‌صفحه', 'Exit full screen'],
+    'cp.filmSeek': ['جای فیلم', 'Seek'],
+    'cp.filmHint': ['🔊 برای شنیدن صدا روی بلندگو بزن', '🔊 Tap the speaker to hear the sound'],
+    'cp.filmNoPlay': ['پخش فیلم در این مرورگر ممکن نشد.', 'This browser could not play the film.'],
+    'cp.filmDownload': ['دانلود فیلم', 'Download the film'],
 
     /* ---------- اسکنر ---------- */
     'sp.badge': ['اسکنر آنلاین — بدون ثبت‌نام', 'Online scanner — no sign-up'],
@@ -431,6 +448,47 @@
     if (!row) return fallback !== undefined ? fallback : key;
     return lang === 'en' ? row[1] : row[0];
   }
+  /* ---------- سانیتایزر HTML برای متن‌های ترجمه ----------
+     فقط تگ‌های ساختاری ساده و کلاس‌های ظاهری شناخته‌شده اجازه دارند؛
+     هر چیز دیگری (script، iframe، on*، style، javascript:) حذف می‌شود.
+     این لایه حتی اگر روزی دیکشنری ترجمه آلوده شود، XSS را می‌بندد. */
+  const HTML_OK = { B: 1, BR: 1, STRONG: 1, EM: 1, I: 1, U: 1, SMALL: 1, MARK: 1, SPAN: 1, CODE: 1 };
+  const HTML_CLASS_OK = { grad: 1, hl: 1, mono: 1 };
+  // این تگ‌ها با محتوایشان کامل حذف می‌شوند (متن داخل script/style نمایش داده نمی‌شود)
+  const HTML_DROP = {
+    SCRIPT: 1, STYLE: 1, IFRAME: 1, FRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1,
+    BASE: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, OPTION: 1,
+    SVG: 1, MATH: 1, TEMPLATE: 1, NOSCRIPT: 1, VIDEO: 1, AUDIO: 1, SOURCE: 1, TRACK: 1
+  };
+  function sanitizeHtml(html) {
+    const raw = String(html == null ? '' : html);
+    if (!('content' in document.createElement('template'))) return raw.replace(/<[^>]*>/g, '');
+    const tpl = document.createElement('template');
+    tpl.innerHTML = raw; // محتوای template اجرا نمی‌شود؛ پس onerror/onload فعال نمی‌شود
+    Array.prototype.slice.call(tpl.content.querySelectorAll('*')).forEach(node => {
+      const tag = node.tagName;
+      if (HTML_DROP[tag]) {
+        if (node.parentNode) node.parentNode.removeChild(node);
+        return;
+      }
+      if (!HTML_OK[tag]) {
+        const txt = document.createTextNode(node.textContent || '');
+        if (node.parentNode) node.parentNode.replaceChild(txt, node);
+        return;
+      }
+      Array.prototype.slice.call(node.attributes).forEach(attr => {
+        const name = attr.name.toLowerCase();
+        if (tag === 'SPAN' && name === 'class') {
+          const keep = attr.value.split(/\s+/).filter(c => HTML_CLASS_OK[c]).join(' ');
+          if (keep) node.setAttribute('class', keep); else node.removeAttribute('class');
+          return;
+        }
+        node.removeAttribute(name);
+      });
+    });
+    return tpl.innerHTML;
+  }
+
   function apply(next) {
     if (next) lang = next;
     try { localStorage.setItem(KEY, lang); } catch (e) { /* حالت خصوصی/مسدود: زبان فقط برای همین نشست اعمال می‌شود */ }
@@ -444,7 +502,7 @@
     });
     document.querySelectorAll('[data-i18n-html]').forEach(el => {
       const v = t(el.dataset.i18nHtml, null);
-      if (v) el.innerHTML = v;
+      if (v) el.innerHTML = sanitizeHtml(v);
     });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => {
       const v = t(el.dataset.i18nPh, null);
@@ -461,7 +519,7 @@
   }
 
   window.SM = window.SM || {};
-  window.SM.i18n = { t, apply, get lang() { return lang; }, set lang(v) { lang = v; } };
+  window.SM.i18n = { t, apply, sanitizeHtml, get lang() { return lang; }, set lang(v) { lang = v; } };
   // اجرا بعد از آماده‌شدن DOM
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => apply());
   else apply();

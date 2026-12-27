@@ -15,7 +15,8 @@
 │  scanner/   ── اسکنر امنیت سایت + QR (سمت‌کاربر)        │
 │  assets/    ── i18n.js · app.js · firewall.js ·          │
 │                browser.js · security.js · weather.js     │
-│                · ai.js · chat.js                         │
+│                · ai.js · chat.js · film.js               │
+│  assets/video/ ── فیلم معرفی (mp4 + poster)              │
 │  sw.js      ── Service Worker (کش آفلاین)                │
 └─────────────────────────────────────────────────────────┘
         │ HTTPS (فقط وقتی کاربر فعالش کند)
@@ -24,6 +25,33 @@
         ├─► api.allorigins.win                   (پروکسی اختیاری اسکنر)
         └─► generativelanguage.googleapis.com    (دستیار آنلاین، اختیاری)
 ```
+
+## فیلم معرفی (صفحه‌ی چت)
+
+| مورد | مقدار |
+| --- | --- |
+| فایل | `assets/video/moonshadow.mp4` — H.264/AAC، ۱۲۸۰×۷۲۰، ۲۴fps، ≈۵MB، `+faststart` |
+| پوستر | `assets/video/moonshadow-poster.jpg` (فریم ۱۲ ثانیه) |
+| پخش‌کننده | `assets/film.js` — پخش خودکار بی‌صدا، کنترل سفارشی، نبود `innerHTML` |
+| جایگاه | `chat/index.html` → `.auth-grid` (کنار فرم ورود) |
+| سیاست CSP | `media-src 'self'`؛ فایل از همان مبدأ سرو می‌شود |
+| کش | Service Worker ویدیو/Range/206 را کش نمی‌کند؛ کش HTTP یک‌ساله در `_headers` |
+
+پخش خودکار فقط برای ویدیوی `muted` مجاز است؛ صدا با کلیک کاربر روشن می‌شود.
+با `prefers-reduced-motion: reduce` یا `Save-Data`/شبکه‌ی ۲G، پخش خودکار انجام نمی‌شود
+و کاربر با دکمه‌ی ▶ فیلم را شروع می‌کند. وقتی فیلم از دید خارج شود یا تب پنهان شود،
+پخش متوقف می‌شود تا پردازنده/باتری/داده هدر نرود.
+
+## سخت‌سازی نسخه‌ی ۴٫۴
+
+- CSP: بدون `'unsafe-inline'` در `script-src`؛ `frame-src 'none'`؛ `media-src 'self'`.
+- سانیتایزر allow-list برای متن‌های `data-i18n-html` (تگ‌های `b/br/strong/em/i/u/small/mark/span/code` و کلاس‌های `grad/hl/mono`).
+- هر نشانی برگشتی از API/مدل با `safeHttp`/`safeImageUrl`/`safeDataImage` بررسی می‌شود.
+- تطبیق دامنه‌ی فایروال (L2) دقیق است؛ زیردامنه‌های ناشناس رد می‌شوند.
+- اسکنر میزبان‌های خصوصی/لوپ‌بک را رد می‌کند (ضد SSRF/اسکن شبکه‌ی داخلی).
+- گاوصندوق ماه‌بان: PBKDF2 ۲۱۰k + نمک تصادفی ۱۶ بایتی، سازگار با گاوصندوق قدیمی.
+- نشست‌ها/حساب‌ها/پیام‌های خوانده‌شده از `localStorage` از نظر ساختار اعتبارسنجی می‌شوند.
+- ضد Clickjacking: `frame-ancestors 'none'` + `X-Frame-Options: DENY` در `_headers` (روی GitHub Pages هدر سفارشی اعمال نمی‌شود؛ برای اعمال کامل از Cloudflare Pages/Netlify استفاده کن).
 
 ## نقشه‌ی ذخیره‌سازی مرورگر
 
@@ -35,7 +63,7 @@
 | `sm_key_v3` | `sessionStorage` | کلید خام AES-GCM (base64) برای بازگشایی پیام‌ها | تا بستن تب |
 | `sm_ai_key` | `localStorage` | کلید API شخصی Gemini کاربر (اختیاری) | دائمی (روی همان دستگاه) |
 | `sm_theme` / `sm_lang` / `sm_mode` / `sm_last_target` | `localStorage` | تم، زبان، حالت ظاهری (شیشه‌ای/کپسولی)، آخرین آدرس اسکن‌شده | دائمی |
-| `sm_mahban_sessions` / `sm_mahban_vault` | `localStorage` | نشست‌های ماه‌بان؛ با عبارت رمز به‌صورت رمزنگاری‌شده (AES-GCM) ذخیره می‌شوند | دائمی (روی همان دستگاه) |
+| `sm_mahban_sessions` / `sm_mahban_vault` | `localStorage` | نشست‌های ماه‌بان؛ با عبارت رمز به‌صورت رمزنگاری‌شده (AES-GCM + PBKDF2 ۲۱۰k + نمک تصادفی) ذخیره می‌شوند. **عبارت رمز هرگز ذخیره نمی‌شود و در گاوصندوق قفل هیچ نوشتنی انجام نمی‌شود.** | دائمی (روی همان دستگاه) |
 | `sm_mahban_key` | `localStorage` | کلید Gemini شخصی کاربر (فقط اگر خودش وارد کند) | دائمی |
 | `sm_fw_log` | `localStorage` | گزارش رویدادهای فایروال (۶۰ رکورد آخر) | دائمی |
 | `sm_browser_hist` | `localStorage` | تاریخچه‌ی جستجو | دائمی |

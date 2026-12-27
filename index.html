@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سایه‌ی ماه | هوش مصنوعی، امنیت شبکه و برنامه‌نویسی</title>
 <meta name="description" content="گروه سایه‌ی ماه — هوش مصنوعی، هک اخلاقی، امنیت شبکه با لینوکس، برنامه‌نویسی پایتون و C++، ساخت سایت، چت رمزنگاری‌شده و اسکنر امنیتی.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.duckduckgo.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
-<meta http-equiv="Permissions-Policy" content="camera=(self), microphone=(), geolocation=(self), payment=()">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.duckduckgo.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-src 'none'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(self), payment=(), usb=(), serial=(), hid=(), display-capture=()">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <meta name="color-scheme" content="dark">
@@ -75,20 +75,20 @@
     <div class="nd-body">
       <div class="nd-group">
         <span class="nd-label" data-i18n="nd.sections">بخش‌ها</span>
-        <a class="nd-link" href="#services"><i>🛠️</i><b data-i18n="nav.services">خدمات</b><small data-i18n="nd.servicesD">هوش مصنوعی، امنیت، پایتون و C++</small></a>
-        <a class="nd-link" href="#projects"><i>💼</i><b data-i18n="nav.projects">پروژه‌ها</b><small data-i18n="nd.projectsD">نمونه کارهای تیم</small></a>
-        <a class="nd-link" href="#skills"><i>⚡</i><b data-i18n="nav.skills">مهارت‌ها</b><small data-i18n="nd.skillsD">میزان تخصص تیم</small></a>
-        <a class="nd-link" href="#about"><i>🌙</i><b data-i18n="nav.about">درباره</b><small data-i18n="nd.aboutD">داستان و باورهای تیم</small></a>
-        <a class="nd-link" href="#weather"><i>🌦️</i><b data-i18n="nav.weather">آب و هوا</b><small data-i18n="nd.wxD">دمای لحظه‌ای و رطوبت</small></a>
-        <a class="nd-link" href="#contact"><i>📮</i><b data-i18n="nav.contact">تماس</b><small data-i18n="nd.contactD">ارسال پیام از طریق جیمیل</small></a>
+        <a class="nd-link" href="#services"><span class="ic" aria-hidden="true">🛠️</span><span class="tx"><b data-i18n="nav.services">خدمات</b><small data-i18n="nd.servicesD">هوش مصنوعی، امنیت، پایتون و C++</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="#projects"><span class="ic" aria-hidden="true">💼</span><span class="tx"><b data-i18n="nav.projects">پروژه‌ها</b><small data-i18n="nd.projectsD">نمونه کارهای تیم</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="#skills"><span class="ic" aria-hidden="true">⚡</span><span class="tx"><b data-i18n="nav.skills">مهارت‌ها</b><small data-i18n="nd.skillsD">میزان تخصص تیم</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="#about"><span class="ic" aria-hidden="true">🌙</span><span class="tx"><b data-i18n="nav.about">درباره</b><small data-i18n="nd.aboutD">داستان و باورهای تیم</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="#weather"><span class="ic" aria-hidden="true">🌦️</span><span class="tx"><b data-i18n="nav.weather">آب و هوا</b><small data-i18n="nd.wxD">دمای لحظه‌ای و رطوبت</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="#contact"><span class="ic" aria-hidden="true">📮</span><span class="tx"><b data-i18n="nav.contact">تماس</b><small data-i18n="nd.contactD">ارسال پیام از طریق جیمیل</small></span><span class="ar" aria-hidden="true">←</span></a>
       </div>
       <div class="nd-group">
         <span class="nd-label" data-i18n="nd.tools">ابزارها</span>
-        <a class="nd-link" href="#browser"><i>🌐</i><b data-i18n="nav.browser">مرورگر و جستجو</b><small data-i18n="nd.brD">گوگل، داک‌داک‌گو و بینگ</small></a>
-        <a class="nd-link" href="mahban/"><i>🤖</i><b data-i18n="mb.sideTitle">ماه‌بان (چت هوش مصنوعی)</b><small data-i18n="nd.mbD">مدل‌های رایگان، فایل و تصویر</small></a>
-        <a class="nd-link" href="#security"><i>🛡️</i><b data-i18n="fw.title">فایروال و امنیت</b><small data-i18n="nd.fwD">هفت لایه‌ی دفاعی</small></a>
-        <a class="nd-link" href="chat/"><i>💬</i><b data-i18n="chat.title">چت رمزنگاری‌شده</b><small data-i18n="nd.chatD">AES-GCM-256 و PBKDF2</small></a>
-        <a class="nd-link" href="scanner/"><i>🔍</i><b data-i18n="sc.title">اسکنر امنیتی</b><small data-i18n="nd.scanD">HTTPS، CSP و هدرهای امنیتی</small></a>
+        <a class="nd-link" href="#browser"><span class="ic" aria-hidden="true">🌐</span><span class="tx"><b data-i18n="nav.browser">مرورگر و جستجو</b><small data-i18n="nd.brD">گوگل، داک‌داک‌گو و بینگ</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="mahban/"><span class="ic" aria-hidden="true">🤖</span><span class="tx"><b data-i18n="mb.sideTitle">ماه‌بان (چت هوش مصنوعی)</b><small data-i18n="nd.mbD">مدل‌های رایگان، فایل و تصویر</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="#security"><span class="ic" aria-hidden="true">🛡️</span><span class="tx"><b data-i18n="fw.title">فایروال و امنیت</b><small data-i18n="nd.fwD">هفت لایه‌ی دفاعی</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="chat/"><span class="ic" aria-hidden="true">💬</span><span class="tx"><b data-i18n="chat.title">چت رمزنگاری‌شده</b><small data-i18n="nd.chatD">AES-GCM-256 و PBKDF2</small></span><span class="ar" aria-hidden="true">←</span></a>
+        <a class="nd-link" href="scanner/"><span class="ic" aria-hidden="true">🔍</span><span class="tx"><b data-i18n="sc.title">اسکنر امنیتی</b><small data-i18n="nd.scanD">HTTPS، CSP و هدرهای امنیتی</small></span><span class="ar" aria-hidden="true">←</span></a>
       </div>
       <div class="nd-group">
         <span class="nd-label" data-i18n="nd.look">ظاهر</span>

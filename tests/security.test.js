@@ -377,16 +377,126 @@ test('mahban keeps the site theme/mode and registers the service worker', () => 
   const a = read('assets/app.js');
   assert.match(a, /\(chat\|scanner\|mahban\)/, 'service worker path must cover mahban');
   const sw = read('sw.js');
-  assert.match(sw, /VERSION = 'sm-v4\.3\.0'/, 'service worker version must match the release');
+  assert.match(sw, /VERSION = 'sm-v4\.4\.0'/, 'service worker version must match the release');
 });
 
 test('package version matches the release', () => {
   const p = JSON.parse(read('package.json'));
-  assert.equal(p.version, '4.3.0');
-  assert.match(read('assets/i18n.js'), /۴٫۳|v4\.3/, 'footer version should reflect 4.3');
+  assert.equal(p.version, '4.4.0');
+  assert.match(read('assets/i18n.js'), /۴٫۴|v4\.4/, 'footer version should reflect 4.4');
 });
 
 test('site metadata mentions mahban', () => {
   assert.match(read('manifest.webmanifest'), /mahban/);
   assert.match(read('sitemap.xml'), /mahban/);
+});
+
+// ============================================================
+// نسخه‌ی ۴٫۴ — فیلم معرفی + سخت‌سازی امنیتی
+// ============================================================
+test('intro film asset and poster exist and stay light', () => {
+  const mp4 = path.join(ROOT, 'assets/video/moonshadow.mp4');
+  const poster = path.join(ROOT, 'assets/video/moonshadow-poster.jpg');
+  assert.ok(fs.existsSync(mp4), 'the film must be part of the site');
+  assert.ok(fs.existsSync(poster), 'the poster must exist');
+  const size = fs.statSync(mp4).size;
+  assert.ok(size > 200 * 1024, 'film looks empty');
+  assert.ok(size < 8 * 1024 * 1024, 'film must stay under 8MB for slow networks');
+  assert.ok(fs.readFileSync(mp4).subarray(4, 12).toString('latin1').includes('ftyp'),
+    'film must be a valid mp4 (ftyp box)');
+});
+
+test('chat login page plays the film next to the sign-in form', () => {
+  const h = read('chat/index.html');
+  assert.match(h, /<video[^>]*data-film-video/);
+  assert.match(h, /poster="\.\.\/assets\/video\/moonshadow-poster\.jpg"/);
+  assert.match(h, /<source src="\.\.\/assets\/video\/moonshadow\.mp4" type="video\/mp4">/);
+  assert.match(h, /\bmuted\b/);
+  assert.match(h, /\bplaysinline\b/);
+  assert.match(h, /\bloop\b/);
+  assert.match(h, /assets\/film\.js/);
+  assert.match(h, /class="auth-grid"/);
+  assert.match(h, /data-film-track/);
+  assert.match(h, /id="authForm"/);
+  const media = h.match(/media-src ([^;"]+)/);
+  assert.ok(media && media[1].includes("'self'"), 'media-src must allow the film from self');
+  const f = read('assets/film.js');
+  assert.ok(!/\.innerHTML\s*=/.test(f), 'film.js must not write HTML');
+  assert.match(f, /prefers-reduced-motion/);
+  assert.match(f, /IntersectionObserver/);
+  assert.match(read('_headers'), /\/assets\/video\/\*/);
+});
+
+test('service worker never caches media or partial (206) responses', () => {
+  const sw = read('sw.js');
+  assert.match(sw, /req\.destination === 'video'/);
+  assert.match(sw, /headers\.has\('range'\)/);
+  assert.match(sw, /res\.status === 200/);
+  assert.match(sw, /status === 200/, 'partial responses must not be cached');
+});
+
+test('translated HTML is sanitised before it reaches innerHTML', () => {
+  const s = read('assets/i18n.js');
+  assert.match(s, /function sanitizeHtml/);
+  assert.match(s, /el\.innerHTML = sanitizeHtml\(v\)/);
+  assert.match(s, /HTML_OK/);
+  assert.match(s, /on\*/, 'sanitizer doc must mention stripping handlers');
+});
+
+test('v4.4: strict scripts and exact host allow-list', () => {
+  assert.ok(!/script-src 'self' 'unsafe-inline'/.test(read('mahban/index.html')),
+    'mahban must not allow inline scripts');
+  assert.ok(!/script-src 'self' 'unsafe-inline'/.test(read('_headers')));
+  assert.match(read('assets/firewall.js'), /ALLOWED_HOSTS\.some\(h => host === h\)/);
+  assert.match(read('scanner/app.js'), /isPrivateHost/);
+  assert.match(read('scanner/app.js'), /error: 'private'/);
+});
+
+test('remote API links are scheme-checked before becoming href', () => {
+  const b = read('assets/browser.js');
+  assert.match(b, /safeHttp\(x\.FirstURL\)/);
+  const m = read('mahban/app.js');
+  assert.match(m, /safeImageUrl/);
+  assert.match(m, /safeHttpUrl/);
+  assert.match(m, /safeDataImage/);
+});
+
+test('Gemini keys travel in a header, never in the URL', () => {
+  for (const f of ['assets/ai.js', 'mahban/app.js']) {
+    const s = read(f);
+    assert.ok(!/generateContent\?key=/.test(s), `${f}: key must not be in the query string`);
+    assert.match(s, /x-goog-api-key/, `${f}: key header required`);
+  }
+});
+
+test('vault verifier uses PBKDF2 with a random salt', () => {
+  const s = read('mahban/app.js');
+  assert.match(s, /VERIFIER_ITER = 210000/);
+  assert.match(s, /randB64\(16\)/);
+  assert.ok(!/Math\.random\(\)\.toString\(36\)\.slice\(2\)/.test(s), 'Math.random is not a salt source');
+  const fw = read('assets/firewall.js');
+  assert.match(fw, /PBKDF2_ITER = 210000/);
+  assert.match(fw, /v: ENC_VERSION/);
+  assert.match(fw, /crypto\.getRandomValues\(new Uint8Array\(16\)\)/);
+});
+
+test('chat data read from localStorage is shape-checked', () => {
+  const s = read('assets/chat.js');
+  assert.match(s, /function getUsers\(\)/);
+  assert.match(s, /function getMsgs\(\)/);
+  assert.match(s, /Object\.create\(null\)/);
+});
+
+test('prompt fence markers cannot be spoofed', () => {
+  const s = read('assets/firewall.js');
+  assert.match(s, /fence-escape/, 'marker spoofing must be detected');
+  assert.match(s, /\[SM_DATA_MARKER\]/, 'markers inside user data must be neutralised');
+});
+
+test('a locked vault is never overwritten or wiped', () => {
+  const s = read('mahban/app.js');
+  assert.match(s, /if \(locked\) return;/, 'save() must be a no-op while locked');
+  assert.match(s, /vaultPresent/, 'vault presence must be tracked');
+  assert.match(s, /mb\.vaultLocked/);
+  assert.ok(!/store\.set\(SS_PASS/.test(s), 'the vault passphrase must stay in memory only');
 });

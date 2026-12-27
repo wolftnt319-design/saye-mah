@@ -5,7 +5,7 @@
      • صفحات (navigation): network-first با fallback از کش
      • فایل‌های ثابت (css/js/font/img): stale-while-revalidate
    ============================================================ */
-const VERSION = 'sm-v4.3.0';
+const VERSION = 'sm-v4.4.0';
 const CORE = `${VERSION}-core`;
 const RUNTIME = `${VERSION}-runtime`;
 // پیشوند کش‌های همین پروژه؛ فقط کش‌هایی با این پیشوند پاک می‌شوند تا
@@ -21,7 +21,8 @@ const CORE_FILES = [
   'mahban/', 'mahban/index.html', 'mahban/style.css', 'mahban/app.js',
   'assets/style.css', 'assets/i18n.js', 'assets/app.js', 'assets/weather.js',
   'assets/firewall.js', 'assets/browser.js', 'assets/security.js',
-  'assets/ai.js', 'assets/chat.js',
+  'assets/ai.js', 'assets/chat.js', 'assets/film.js',
+  'assets/video/moonshadow-poster.jpg',
   'assets/fonts/vazirmatn.woff2', 'assets/fonts/inter.woff2', '404.html',
   'scanner/style.css', 'scanner/app.js', 'scanner/vendor/jsQR.js',
   'manifest.webmanifest', 'images/hero-aurora.jpg',
@@ -59,6 +60,13 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // درخواست‌های خارجی را دست نمی‌زنیم
 
+  // ویدیو/صدا و درخواست‌های Range را هرگز کش نمی‌کنیم:
+  // پاسخ ۲۰۶ (Partial Content) نباید جای پاسخ کامل ذخیره شود، وگرنه
+  // پخش فیلم معرفی در بازدید دوم خراب می‌شود. مرورگر خودش این‌ها را
+  // با کش HTTP مدیریت می‌کند.
+  if (req.destination === 'video' || req.destination === 'audio' || req.headers.has('range')) return;
+  if (/\.(mp4|webm|m4v|mov|mp3|ogg|oga|opus)(\?|$)/i.test(url.pathname)) return;
+
   // ناوبری: شبکه اول، در نبود شبکه از کش
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
@@ -84,7 +92,10 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cached = await caches.match(req, { ignoreSearch: false });
     const network = fetch(req).then(res => {
-      if (res && res.ok) caches.open(RUNTIME).then(c => c.put(req, res.clone()));
+      // فقط پاسخ کامل ۲۰۰ و پاسخ‌های بایتی معتبر کش می‌شوند (نه ۲۰۶/۲۰۴)
+      if (res && res.ok && res.status === 200 && res.type !== 'opaque') {
+        caches.open(RUNTIME).then(c => c.put(req, res.clone())).catch(() => {});
+      }
       return res;
     }).catch(() => null);
     return cached || (await network) || new Response('', { status: 504, statusText: 'offline' });

@@ -131,8 +131,8 @@
 
   /* ---------- حالت آنلاین اختیاری ---------- */
   // کلید Gemini کاربر است و فقط در localStorage همین مرورگر می‌ماند؛
-  // هرگز در کد یا مخزن قرار نمی‌گیرد. توجه: کلید در URL درخواست (پارامتر ?key=)
-  // ارسال می‌شود که محدودیت API گوگل است؛ در لاگ‌های سمت گوگل دیده می‌شود.
+  // هرگز در کد یا مخزن قرار نمی‌گیرد و در هدر x-goog-api-key (نه در URL) ارسال
+  // می‌شود تا در تاریخچه‌ی مرورگر و لاگ‌های میانی ثبت نشود.
   function apiKey() { try { return localStorage.getItem(KEY_SLOT) || ''; } catch (e) { return ''; } }
   const validKey = k => typeof k === 'string' && /^AIza[0-9A-Za-z_-]{10,}$/.test(k.trim());
   async function onlineAnswer(q) {
@@ -150,14 +150,22 @@
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 9000);
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal
+      // کلید در هدر فرستاده می‌شود (نه در query) تا در لاگ‌ها/تاریخچه‌ی URL نیفتد
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: ctl.signal
       });
       if (!r.ok) return null;
       const data = await r.json();
       const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content
         && data.candidates[0].content.parts && data.candidates[0].content.parts.map(p => p.text).join(' ');
-      return txt ? txt.trim() : null;
+      if (!txt) return null;
+      const out = String(txt).trim().slice(0, 4000); // سقف طول پاسخ مدل
+      return out || null;
     } catch (e) { return null; }
     finally { clearTimeout(timer); }
   }

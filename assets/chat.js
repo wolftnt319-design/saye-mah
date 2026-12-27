@@ -73,9 +73,34 @@
     num(k, d) { const v = parseInt(localStorage.getItem(k) || '', 10); return isNaN(v) ? d : v; },
     numSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
   };
-  const getUsers = () => store.get(LS.users, {});
+  // داده‌های localStorage ممکن است دست‌کاری شوند؛ قبل از استفاده شکل آن‌ها
+  // اعتبارسنجی می‌شود تا نه خطای زمان اجرا بدهند و نه داده‌ی خراب رندر شود.
+  function getUsers() {
+    const raw = store.get(LS.users, {});
+    const out = Object.create(null);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(k => {
+      const u = raw[k];
+      if (u && typeof u === 'object' && typeof u.gmail === 'string' &&
+          typeof u.salt === 'string' && typeof u.hash === 'string') {
+        out[k] = u;
+      }
+    });
+    return out;
+  }
   const saveUsers = u => store.set(LS.users, u);
-  const getMsgs = () => store.get(LS.msgs, {});
+  function getMsgs() {
+    const raw = store.get(LS.msgs, {});
+    const out = Object.create(null);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    ROOMS.forEach(room => {
+      if (Array.isArray(raw[room])) {
+        out[room] = raw[room].filter(m => m && typeof m === 'object' &&
+          typeof m.ct === 'string' && typeof m.iv === 'string' && typeof m.name === 'string');
+      }
+    });
+    return out;
+  }
   const saveMsgs = m => store.set(LS.msgs, m);
 
   /* ---------------- اعتبارسنجی ایمیل (ضد جعلی) ---------------- */
@@ -206,6 +231,9 @@
     const nf = $('#nameField'), name = $('#name'), submit = $('#authSubmit');
     if (nf) nf.style.display = m === 'register' ? 'block' : 'none';
     if (name) name.required = m === 'register';
+    // مرورگر برای ثبت‌نام پیشنهاد رمز جدید و برای ورود رمز ذخیره‌شده بدهد
+    const pwEl = $('#password');
+    if (pwEl) pwEl.setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
     if (submit) submit.textContent = m === 'register' ? t('cp.registerBtn', 'ساخت حساب') : t('cp.loginBtn', 'ورود');
     hideErr();
   }
@@ -219,6 +247,7 @@
     if (issue) return showErr(emailErrorMsg(issue));
 
     if (pw.length < 8) return showErr('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+    if (pw.length > 128) return showErr('رمز عبور نباید بیشتر از ۱۲۸ کاراکتر باشد.');
     if (strength(pw) < 2) return showErr('رمز عبور ضعیف است؛ حرف بزرگ، عدد یا نماد اضافه کن.');
 
     // تکراری بودن پیش از محدودیت‌های دستگاه بررسی می‌شود تا پیام دقیق‌تری ببیند
@@ -254,6 +283,7 @@
     gmail = String(gmail || '').trim().toLowerCase();
     const issue = emailIssue(gmail);
     if (issue) return showErr(emailErrorMsg(issue));
+    if (String(pw || '').length > 128) return showErr('رمز عبور نباید بیشتر از ۱۲۸ کاراکتر باشد.');
     const lock = lockState();
     if (lock.locked) return showErr('به‌خاطر تلاش‌های ناموفق، ' + lock.sec + ' ثانیه صبر کن و دوباره تلاش کن.');
     const users = getUsers();
@@ -282,12 +312,14 @@
   // حتماً به عدد ۰ تا ۳۵۹ محدود شود تا تزریق CSS از طریق localStorage ممکن نباشد.
   const safeColor = c => { const n = Number(c); return isFinite(n) ? ((Math.round(n) % 360) + 360) % 360 : 210; };
   function renderAll() {
-    const gate = $('#authGate'), app = $('#chatApp'), side = $('#profilePanel'), top = $('#chatTop');
+    const gate = $('#authGate'), app = $('#chatApp'), side = $('#profilePanel');
+    // در حالت مهمان، ستون پروفایل پنهان است؛ شبکه‌ی چیدمان هم تک‌ستونه
+    // می‌شود تا صفحه‌ی ورود تمام عرض و وسط‌چین باشد (بدون ستون خالی ۳۳۰px).
+    document.body.classList.toggle('chat-guest', !current);
     if (current) {
       if (gate) gate.style.display = 'none';
       if (app) app.style.display = 'flex';
       if (side) side.style.display = 'flex';
-      if (top) top.style.display = 'flex';
       const u = current.user;
       const av = $('#pAvatar');
       if (av) {
@@ -308,7 +340,6 @@
       if (gate) gate.style.display = 'flex';
       if (app) app.style.display = 'none';
       if (side) side.style.display = 'none';
-      if (top) top.style.display = 'none';
     }
   }
   function renderUsers() {
@@ -380,9 +411,27 @@
   function bind() {
     if (!cryptoOK) {
       const g = $('#authGate');
-      if (g) g.innerHTML = '<div class="big">🔒</div><h2>Cryptography unavailable</h2><p class="sub">' +
-        (t('cp.noCrypto', 'رمزنگاری مرورگر در دسترس نیست. صفحه باید با HTTPS باز شود (یا روی localhost اجرا شود).'), 'Browser cryptography is unavailable. The page must be served over HTTPS (or from localhost).') +
-        '</p><a class="btn btn-primary" href="../">' + t('cp.back', 'بازگشت') + '</a>';
+      if (g) {
+        // فقط ستون فرم جایگزین می‌شود تا فیلم معرفی کنار آن سر جایش بماند
+        const host = g.querySelector('.auth-panel') || g;
+        host.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'auth-panel';
+        const ic = document.createElement('div');
+        ic.className = 'big';
+        ic.textContent = '🔒';
+        const h = document.createElement('h2');
+        h.textContent = t('cp.noCryptoT', 'رمزنگاری در دسترس نیست');
+        const p = document.createElement('p');
+        p.className = 'sub';
+        p.textContent = t('cp.noCrypto', 'رمزنگاری مرورگر در دسترس نیست. صفحه باید با HTTPS باز شود (یا روی localhost اجرا شود).');
+        const a = document.createElement('a');
+        a.className = 'btn btn-primary';
+        a.href = '../';
+        a.textContent = t('cp.back', 'بازگشت به سایت');
+        wrap.appendChild(ic); wrap.appendChild(h); wrap.appendChild(p); wrap.appendChild(a);
+        host.appendChild(wrap);
+      }
       return;
     }
     $$('.tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -414,6 +463,7 @@
       if (!current) return;
       const users = getUsers();
       const k = Object.keys(users).find(x => emailKey(users[x].gmail) === emailKey(current.user.gmail));
+      if (!k) { toast(t('cp.sessionNote', 'نشست منقضی شده؛ دوباره وارد شو.')); logout(); return; }
       users[k].bio = ($('#pBio').value || '').trim().slice(0, 200);
       saveUsers(users); current.user.bio = users[k].bio;
       toast('✅ ' + t('cp.saved', 'پروفایل ذخیره شد.'));
@@ -426,6 +476,7 @@
       toast('🗑️ ' + t('cp.cleared', 'پیام‌ها پاک شدند.'));
     });
     setMode('login');
+    renderAll();       // حالت مهمان: تک‌ستونه شدن چیدمان و نمایش فرم ورود
     restoreSession();
     // با تغییر زبان، تاریخ‌ها و متن‌ها به‌روز شوند
     document.addEventListener('sm:lang', () => {

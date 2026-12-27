@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>چت رمزنگاری‌شده | سایه‌ی ماه</title>
 <meta name="description" content="چت رمزنگاری‌شده‌ی سایه‌ی ماه — ثبت‌نام با جیمیل، پروفایل اختصاصی و پیام‌های AES-GCM-256.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
-<meta http-equiv="Permissions-Policy" content="camera=(self), microphone=(), geolocation=(), payment=()">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), display-capture=()">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#05070f">
 <link rel="icon" href="../images/icon-32.png" sizes="32x32" type="image/png">
@@ -92,34 +92,83 @@
       <section class="panel chat-main" aria-label="گفت‌وگو">
         <!-- ورود / ثبت‌نام -->
         <div class="auth-gate" id="authGate">
-          <div class="big"><span class="logo-mark" style="width:92px;height:92px;margin:0 auto"><img src="../images/logo-badge.webp" alt="لوگوی سایه‌ی ماه" width="92" height="92"></span></div>
-          <h2 data-i18n="cp.authTitle">ورود به چت</h2>
-          <p class="sub" data-i18n="cp.authSub">با ایمیل جیمیل حساب بساز؛ پروفایل اختصاصی داشته باش.</p>
+          <div class="auth-grid">
 
-          <div class="tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
-            <button type="button" data-mode="login" role="tab" aria-selected="true" class="active" data-i18n="cp.loginTab">ورود</button>
-            <button type="button" data-mode="register" role="tab" aria-selected="false" data-i18n="cp.registerTab">ثبت‌نام با جیمیل</button>
+            <!-- فرم ورود / ثبت‌نام -->
+            <section class="auth-panel" aria-labelledby="authTitle">
+              <div class="auth-head">
+                <span class="logo-mark auth-logo"><img src="../images/logo-badge.webp" alt="لوگوی سایه‌ی ماه" width="64" height="64" decoding="async"></span>
+                <div>
+                  <h2 id="authTitle" data-i18n="cp.authTitle">ورود به چت</h2>
+                  <p class="sub" data-i18n="cp.authSub">با ایمیل جیمیل حساب بساز؛ پروفایل اختصاصی داشته باش.</p>
+                </div>
+              </div>
+
+              <div class="tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
+                <button type="button" data-mode="login" role="tab" aria-selected="true" class="active" data-i18n="cp.loginTab">ورود</button>
+                <button type="button" data-mode="register" role="tab" aria-selected="false" data-i18n="cp.registerTab">ثبت‌نام با جیمیل</button>
+              </div>
+
+              <form id="authForm" novalidate>
+                <div id="nameField" style="display:none">
+                  <label for="name" data-i18n="cp.name">نام نمایشی</label>
+                  <input type="text" id="name" placeholder="مثلاً: علی رضایی" data-i18n-ph="cp.namePh" autocomplete="name" maxlength="40">
+                </div>
+                <label for="gmail" data-i18n="cp.gmail">ایمیل جیمیل</label>
+                <input type="email" id="gmail" placeholder="you@gmail.com" data-i18n-ph="cp.gmailPh" autocomplete="email" dir="ltr" required maxlength="60">
+                <label for="password" data-i18n="cp.pass">رمز عبور</label>
+                <input type="password" id="password" placeholder="حداقل ۸ کاراکتر" data-i18n-ph="cp.passPh" autocomplete="current-password" dir="ltr" required minlength="8" maxlength="128">
+                <div class="strength" aria-hidden="true"><i id="pwBar"></i></div>
+                <div class="err" id="authErr" role="alert"></div>
+                <button type="submit" class="btn btn-primary btn-block" id="authSubmit" style="margin-top:18px" data-i18n="cp.loginBtn">ورود به چت</button>
+              </form>
+
+              <p class="note" data-i18n="cp.authNote">رمز عبور با PBKDF2-SHA256 هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
+              <ul class="hint-list">
+                <li data-i18n="cp.gmailOnly">فقط ایمیل‌های واقعی @gmail.com پذیرفته می‌شوند؛ ایمیل‌های موقت، تکراری و جعلی رد می‌شوند.</li>
+                <li data-i18n="cp.locked">برای امنیت، بعد از بستن تب باید دوباره وارد شوی.</li>
+              </ul>
+            </section>
+
+            <!-- فیلم معرفی، کنار منوی ورود -->
+            <aside class="auth-film" aria-labelledby="filmTitle">
+              <figure class="film" data-film>
+                <div class="film-stage">
+                  <video class="film-video" data-film-video
+                         poster="../assets/video/moonshadow-poster.jpg"
+                         preload="metadata" muted loop playsinline webkit-playsinline
+                         disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"
+                         tabindex="-1" aria-label="فیلم معرفی سایه‌ی ماه">
+                    <source src="../assets/video/moonshadow.mp4" type="video/mp4">
+                  </video>
+
+                  <div class="film-fallback" data-film-fallback hidden>
+                    <b data-i18n="cp.filmNoPlay">پخش فیلم در این مرورگر ممکن نشد.</b>
+                    <a class="btn btn-ghost btn-sm" href="../assets/video/moonshadow.mp4" download data-i18n="cp.filmDownload">دانلود فیلم</a>
+                  </div>
+
+                  <span class="film-chip" aria-hidden="true">MOONSHADOW · 00:46</span>
+
+                  <button type="button" class="film-big" data-film-toggle aria-label="پخش فیلم">▶</button>
+
+                  <div class="film-controls">
+                    <button type="button" class="film-btn" data-film-toggle aria-label="پخش فیلم">▶</button>
+                    <div class="film-track" data-film-track role="slider" tabindex="0"
+                         aria-valuemin="0" aria-valuemax="46" aria-valuenow="0" aria-label="جای فیلم"><i data-film-fill></i></div>
+                    <span class="film-time" data-film-time dir="ltr">0:00 / 0:46</span>
+                    <button type="button" class="film-btn" data-film-mute aria-label="روشن کردن صدا" aria-pressed="false">🔇</button>
+                    <button type="button" class="film-btn" data-film-fs aria-label="تمام‌صفحه">⛶</button>
+                  </div>
+                </div>
+                <figcaption class="film-cap">
+                  <b id="filmTitle" data-i18n="cp.filmTitle">سایه‌ی ماه در یک نگاه</b>
+                  <span data-i18n="cp.filmDesc">۴۶ ثانیه از دنیای ما: امنیت، هوش مصنوعی و کدی که در سایه‌ی ماه نوشته می‌شود — با صدا ببین.</span>
+                  <span class="film-sound" data-film-hint data-i18n="cp.filmHint">🔊 برای شنیدن صدا روی بلندگو بزن</span>
+                </figcaption>
+              </figure>
+            </aside>
+
           </div>
-
-          <form id="authForm" novalidate>
-            <div id="nameField" style="display:none">
-              <label for="name" data-i18n="cp.name">نام نمایشی</label>
-              <input type="text" id="name" placeholder="مثلاً: علی رضایی" data-i18n-ph="cp.namePh" autocomplete="name" maxlength="40">
-            </div>
-            <label for="gmail" data-i18n="cp.gmail">ایمیل جیمیل</label>
-            <input type="email" id="gmail" placeholder="you@gmail.com" data-i18n-ph="cp.gmailPh" autocomplete="email" dir="ltr" required>
-            <label for="password" data-i18n="cp.pass">رمز عبور</label>
-            <input type="password" id="password" placeholder="حداقل ۸ کاراکتر" data-i18n-ph="cp.passPh" autocomplete="current-password" dir="ltr" required minlength="8">
-            <div class="strength" aria-hidden="true"><i id="pwBar"></i></div>
-            <div class="err" id="authErr" role="alert"></div>
-            <button type="submit" class="btn btn-primary btn-block" id="authSubmit" style="margin-top:18px" data-i18n="cp.loginBtn">ورود به چت</button>
-          </form>
-
-          <p class="note" data-i18n="cp.authNote">رمز عبور با PBKDF2-SHA256 هش می‌شود و پیام‌ها با AES-GCM-256 رمزنگاری می‌شوند.</p>
-          <ul class="hint-list">
-            <li data-i18n="cp.gmailOnly">فقط ایمیل‌های واقعی @gmail.com پذیرفته می‌شوند؛ ایمیل‌های موقت، تکراری و جعلی رد می‌شوند.</li>
-            <li data-i18n="cp.locked">برای امنیت، بعد از بستن تب باید دوباره وارد شوی.</li>
-          </ul>
         </div>
 
         <!-- گفت‌وگو -->
@@ -150,6 +199,7 @@
 
 <script src="../assets/i18n.js" defer></script>
 <script src="../assets/app.js" defer></script>
+<script src="../assets/film.js" defer></script>
 <script src="../assets/chat.js" defer></script>
 </body>
 </html>

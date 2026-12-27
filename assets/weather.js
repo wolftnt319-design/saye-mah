@@ -90,7 +90,9 @@
     const ctrl = ('AbortController' in window) ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
     try {
-      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      const res = await fetch(url, Object.assign({
+        credentials: 'omit', referrerPolicy: 'no-referrer'
+      }, ctrl ? { signal: ctrl.signal } : {}));
       if (!res.ok) throw new Error('http ' + res.status);
       const json = await res.json();
       if (!json || !json.current) throw new Error('bad payload');

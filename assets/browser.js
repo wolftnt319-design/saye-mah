@@ -29,6 +29,17 @@
 
   function escHost(u) { try { return new URL(u).hostname; } catch (e) { return ''; } }
 
+  // نشانی‌های برگشتی از API بیرونی هرگز مستقیم در href قرار نمی‌گیرند:
+  // فقط http/https بدون اعتبارنامه پذیرفته می‌شود (javascript:/data: رد).
+  function safeHttp(url) {
+    try {
+      const u = new URL(String(url == null ? '' : url));
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      if (u.username || u.password) return '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+
   function pushHistory(item) {
     const h = store.get(HIST_KEY, []);
     const next = [item].concat(h.filter(x => x.q !== item.q)).slice(0, 8);
@@ -143,7 +154,11 @@
     head.textContent = t('br.answerTitle', 'پاسخ سریع');
     box.appendChild(head);
     try {
-      const res = await fetch(safe.href, ctl ? { signal: ctl.signal } : undefined);
+      const res = await fetch(safe.href, Object.assign({
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        mode: 'cors'
+      }, ctl ? { signal: ctl.signal } : {}));
       if (!res.ok) throw new Error('http ' + res.status);
       const data = await res.json();
       const clean = fw ? fw.cleanOutput(JSON.stringify(data), 4000) : JSON.stringify(data);
@@ -172,12 +187,15 @@
         const ul = document.createElement('div');
         ul.className = 'br-ans-list';
         flat.slice(0, 8).forEach(x => {
+          const href = safeHttp(x.FirstURL);
+          if (!href) return; // پیوند غیرمجاز نمایش داده نمی‌شود
           const a = document.createElement('a');
           a.className = 'br-ans-item';
           a.textContent = x.Text;
-          a.href = x.FirstURL || '#';
+          a.href = href;
           a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+          a.rel = 'noopener noreferrer nofollow';
+          a.referrerPolicy = 'no-referrer';
           ul.appendChild(a);
         });
         box.appendChild(ul);
@@ -246,7 +264,9 @@
     if (!a.ok) { toast(a.reason || t('br.urlBad', 'آدرس نامعتبر است')); return; }
     let full = urlInput.value.trim();
     if (!/^https?:\/\//i.test(full)) full = 'https://' + full;
-    window.open(full, '_blank', 'noopener');
+    const target = safeHttp(full);
+    if (!target) { toast(t('br.urlBad', 'آدرس نامعتبر است')); return; }
+    window.open(target, '_blank', 'noopener,noreferrer');
   }
 
   window.SMBrowser = { init, analyseUrl, engines: ENGINES };

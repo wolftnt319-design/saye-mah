@@ -282,3 +282,5 @@ body[data-mode="capsule"] .mb-hero,
 body[data-mode="capsule"] .mb-fw{border-radius:var(--r-xl)}
 body[data-mode="capsule"] .mb-send,
 body[data-mode="capsule"] .mb-new{border-radius:var(--r-pill)}
+
+.mb-blocked{margin:0;padding:10px 13px;border-radius:14px;border:1px solid rgba(251,113,133,.35);background:rgba(251,113,133,.12);color:var(--danger,#fb7185);font-size:.82rem;line-height:1.8}

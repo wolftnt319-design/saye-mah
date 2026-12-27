@@ -25,6 +25,7 @@
   const fsBtn = root.querySelector('[data-film-fs]');
   const hint = root.querySelector('[data-film-hint]');
   const fallback = root.querySelector('[data-film-fallback]');
+  const stage = root.querySelector('.film-stage') || root;
   const smallToggle = toggles.filter(b => !b.classList.contains('film-big'))[0] || null;
 
   const t = (k, f) => (window.SM && window.SM.i18n && window.SM.i18n.t ? window.SM.i18n.t(k, f) : f);
@@ -168,8 +169,10 @@
         if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
         return;
       }
-      if (video.requestFullscreen) {
-        const p = video.requestFullscreen();
+      // تمام‌صفحه روی صحنه (نه خود ویدیو) تا کنترل‌های سفارشی هم دیده شوند
+      const target = stage || video;
+      if (target.requestFullscreen) {
+        const p = target.requestFullscreen();
         if (p && p.catch) p.catch(() => {});
       } else if (video.webkitEnterFullscreen) {
         video.webkitEnterFullscreen(); // iOS Safari
